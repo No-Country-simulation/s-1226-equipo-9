@@ -85,17 +85,41 @@ Lista el historial médico de una mascota (se puede filtrar por `?type=VACCINE`)
 
 ### `POST /pets/:petId/health-records`
 Agrega una vacuna, desparasitación o cita veterinaria.
-* **Request Body:**
+**Reglas de validación y valores permitidos:**
+* `type` *(obligatorio)*: `"VACCINE"` | `"DEWORMING"` | `"VET_VISIT"`.
+* `title` *(obligatorio)*: Nombre comercial de vacuna/desparasitante o título breve de la consulta.
+* `visitReason` *(condicional)*: **Obligatorio** cuando `type` es `"VET_VISIT"` (`"GENERAL"` | `"FOLLOW_UP"` | `"SURGERY"` | `"URGENCY"`). Debe enviarse como `null` u omitirse cuando `type` es `"VACCINE"` o `"DEWORMING"`.
+* `dosage` *(opcional)*: Dosis aplicada (útil principalmente para `"DEWORMING"`, `null` si no aplica).
+* `appliedDate` *(obligatorio)*: Fecha en formato `YYYY-MM-DD`.
+* `nextDueDate` *(opcional)*: Fecha en formato `YYYY-MM-DD`. Si se incluye, genera recordatorio automático.
+* `notes` *(opcional)*: Texto libre para tratamiento, analgésicos o datos del veterinario.
+* `attachmentUrl` *(opcional)*: URL de receta o cartilla médica.
+
+**Request Body (Ejemplo Vacuna):**
 ```json
 {
-  "type": "VACCINE", // Enum: "VACCINE" | "DEWORMING" | "VET_VISIT"
-  "title": "Vacuna Séxtuple", // Nombre comercial o motivo de consulta
-  "visitReason": null, // Opcional si type="VET_VISIT": "GENERAL" | "FOLLOW_UP" | "SURGERY" | "URGENCY"
-  "dosage": null, // Opcional (útil para desparasitantes)
+  "type": "VACCINE",
+  "title": "Vacuna Séxtuple",
+  "visitReason": null,
+  "dosage": null,
   "appliedDate": "2026-12-07",
-  "nextDueDate": "2027-12-07", // Opcional: si existe, genera recordatorio automático
+  "nextDueDate": "2027-12-07",
   "notes": "Aplicada sin reacciones adversas. Dr. Pérez (Tel: 555-1234).",
-  "attachmentUrl": null // Opcional: URL de receta o cartilla
+  "attachmentUrl": null
+}
+```
+
+**Request Body (Ejemplo Cita Veterinaria):**
+```json
+{
+  "type": "VET_VISIT",
+  "title": "Control post-esterilización",
+  "visitReason": "FOLLOW_UP",
+  "dosage": null,
+  "appliedDate": "2026-12-07",
+  "nextDueDate": "2026-12-14",
+  "notes": "Retiro de puntos en 7 días. Continuar con analgésico cada 12h.",
+  "attachmentUrl": null
 }
 ```
 * **Response (`201 Created`):** Registro creado con su `id`.
@@ -109,15 +133,24 @@ Obtiene los planes alimenticios activos de la mascota.
 
 ### `POST /pets/:petId/nutrition`
 Registra una dieta y sus horarios.
-* **Request Body:**
+Registra una dieta y sus horarios.
+
+**Reglas de validación y valores permitidos:**
+* `dietType` *(obligatorio)*: `"BALANCED"` | `"SOFT"` | `"LOW_CARB"` | `"SUPPLEMENT"` | `"OTHER"`.
+* `foodDescription` *(obligatorio)*: Detalle del alimento o suplementación.
+* `feedingTimes` *(obligatorio)*: Arreglo de strings con horas en formato 24h (`HH:mm`).
+* `reminderActive` *(obligatorio)*: Booleano (`true` | `false`).
+
+**Request Body:**
 ```json
 {
-  "dietType": "LOW_CARB", // Enum: "BALANCED" | "SOFT" | "LOW_CARB" | "SUPPLEMENT" | "OTHER"
+  "dietType": "LOW_CARB",
   "foodDescription": "Croquetas bajas en carbohidratos + 1 cápsula de Omega 3",
   "feedingTimes": ["08:00", "20:00"],
   "reminderActive": true
 }
 ```
+
 * **Response (`201 Created`):** Plan nutricional creado con su `id`.
 
 ---
@@ -147,6 +180,20 @@ Devuelve el resumen general de todas las mascotas del usuario y alertas de los p
 ## 6. Espacio Reservado: Inteligencia Artificial (`/ai`)
 *(A definir en conjunto con el AI Engineer del equipo)*
 
-### `POST /ai/nutrition-suggestion` *(Ejemplo sugerido)*
-* **Request Body:** `{ "petId": "pet-001", "goal": "Control de peso" }`
-* **Response (`200 OK`):** `{ "suggestion": "Texto o JSON estructurado con recomendación..." }`
+### `POST /ai/nutrition-suggestion` 
+Endpoint sugerido para generar recomendaciones nutricionales personalizadas.
+
+**Request Body:**
+```json
+{
+  "petId": "pet-001",
+  "goal": "Control de peso"
+}
+```
+
+**Response (`200 OK`):**
+```json
+{
+  "suggestion": "Se recomienda dieta baja en carbohidratos dividida en dos tomas diarias de 150g."
+}
+```
