@@ -1,0 +1,51 @@
+# Reglas de Negocio y Validaciones (MVP) - Pet Health Tracker
+
+> **Propósito:** Documentar las definiciones funcionales, validaciones de formularios, mensajes de error y comportamiento de datos acordados para el MVP, sirviendo como guía única para **Frontend, Backend y QA**.
+
+---
+
+## 1. Autenticación y Gestión de Contraseñas
+
+* **Reglas de contraseña:**
+  * Longitud mínima: **8 caracteres**.
+  * Longitud máxima: **50 caracteres**.
+  * Complejidad: Debe incluir al menos **una letra mayúscula**, **una minúscula** y **un número** (no se exigen caracteres especiales para reducir fricción en el registro).
+* **Validación en tiempo real (Bloqueo de envío):** Si el campo de correo o contraseña está vacío o no cumple el formato, el botón de envío se bloquea en Frontend y muestra un mensaje de error debajo del campo correspondiente.
+* **Mensajes de error en Login:** Por seguridad estándar, tanto si la contraseña es incorrecta como si el correo no existe en la base de datos, se muestra el mismo mensaje genérico: `"Correo o contraseña incorrectos"`.
+* **Feedback al registrarse exitosamente:** Se muestra una notificación tipo *Toast* verde (`"¡Cuenta creada con éxito!"`) y se redirige automáticamente al **Dashboard** con la sesión iniciada.
+* **Recuperación de contraseña:** En el MVP se gestiona mediante flujo de solicitud por correo electrónico (`POST /auth/forgot-password` / modal de recuperación).
+
+---
+
+## 2. Perfil de Mascotas (`/pets`)
+
+* **Especies soportadas:** `Perro`, `Gato` y `Otro`.
+* **Uniformidad del formulario:** El formulario de creación y edición **es idéntico para todas las especies** (no cambian ni se ocultan campos según el tipo de animal).
+* **Campos Obligatorios vs. Opcionales:**
+  * **Obligatorios** *(identificados visualmente con `*` en su etiqueta)*: Nombre, Especie, Raza, Edad y Peso (kg).
+  * **Opcionales:** Fotografía de la mascota (se sube directamente desde Frontend a **Cloudinary** y se envía la URL resultante al servidor).
+  * **Comportamiento ante datos faltantes:** Si falta algún dato obligatorio, se impide el envío del formulario y se resalta cada campo faltante con el mensaje `"Este campo es obligatorio"`.
+* **Edición de perfil:** En el MVP **todos los datos** del perfil de la mascota son editables.
+* **Eliminación de perfil con historial:**
+  * Sí se permite eliminar una mascota aunque tenga registros médicos o nutricionales asociados.
+  * **Confirmación obligatoria:** Antes de ejecutar el borrado, se despliega un modal de advertencia (`"¿Estás seguro de eliminar a [Nombre]? Se perderá todo su historial médico y nutricional"`).
+  * Al confirmar, el Backend elimina el perfil y sus registros asociados en cascada.
+
+---
+
+## 3. Registro de Salud (`/health-records`)
+
+* **Categorías disponibles:** `Vacuna` (`VACCINE`), `Desparasitación` (`DEWORMING`) y `Cita Veterinaria` (`VET_VISIT`).
+* **Validación condicional:**
+  * El campo **Motivo de consulta** (`visitReason`) es **obligatorio únicamente** cuando la categoría es `VET_VISIT` (`GENERAL`, `FOLLOW_UP`, `SURGERY`, `URGENCY`).
+  * El campo **Dosis** (`dosage`) es opcional (habilitado para desparasitaciones).
+  * Los archivos adjuntos (recetas o cartillas) son opcionales y se gestionan vía **Cloudinary**.
+
+---
+
+## 4. Seguimiento Nutricional, Horarios y Zonas Horarias
+
+* **Formato de hora:** Todos los horarios de alimentación y recordatorios se registran y visualizan en **formato 24 horas (`HH:mm`)** (ejemplo: `08:00`, `20:30`).
+* **Manejo de Zonas Horarias (Multi-país):**
+  * **Backend (PostgreSQL en Neon):** Almacena todas las fechas y marcas de tiempo en formato estándar **UTC (ISO 8601)**.
+  * **Frontend:** Convierte y muestra automáticamente las fechas y alertas según la **zona horaria local del navegador** del usuario (`Intl.DateTimeFormat`), garantizando consistencia sin importar el país desde donde se conecte el usuario.
