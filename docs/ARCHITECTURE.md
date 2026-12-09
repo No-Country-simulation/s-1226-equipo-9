@@ -1,35 +1,67 @@
-# Arquitectura Frontend - Pet Health Tracker
+# Arquitectura del Proyecto - Pet Health Tracker
 
-## 1. Stack Tecnológico (Propuesta Base)
-* **Core:** React + TypeScript (Vite o Next.js según acuerdo con Backend)
-* **Estilos y UI:** Tailwind CSS + Shadcn/ui (componentes accesibles y rápidos)
+## 1. Estructura Global del Repositorio
+El repositorio separa el cliente y el servidor en dos directorios principales para facilitar el desarrollo y despliegue independiente:
+
+```text
+s-1226-equipo-9/
+├── .github/                  # Plantillas de PR y automatizaciones
+├── docs/                     # Documentación viva (API Contract, Flujos, Reglas, Arquitectura)
+├── web/                      # Frontend (React + Vite + TypeScript)
+└── api/                      # Backend (PostgreSQL en Neon + ORM por definir)
+```
+
+---
+
+## 2. Stack Tecnológico Frontend (`/web`)
+* **Core & Build:** React + Vite + TypeScript
+* **Estilos & UI:** Tailwind CSS + Shadcn/ui + Lucide React
+* **Enrutamiento:** React Router DOM (rutas públicas y protegidas por JWT)
+* **Estado Global:** Zustand (gestión ligera de sesión de usuario y estado UI)
+* **Data Fetching & Caché:** TanStack Query (React Query) + Axios (con interceptores JWT)
 * **Manejo de Formularios y Validación:** React Hook Form + Zod
-* **Estado Global / Fetching:** TanStack Query (React Query) o Context API
-* **Enrutamiento:** React Router DOM (si es Vite) / App Router (si es Next.js)
+* **Almacenamiento de Archivos:** Cloudinary (Upload Preset *unsigned* desde cliente para fotos de mascotas y recetas)
 
-## 2. Estructura de Carpetas (Feature-Based)
+---
+
+## 3. Estructura de Carpetas Frontend (`/web/src`)
 Para evitar conflictos en Git entre desarrolladores Frontend, organizamos el código por módulos funcionales:
 
 ```text
-src/
+web/src/
 ├── components/       # Componentes UI reutilizables (Botones, Modales, Inputs, Navbar)
 ├── features/         # Módulos divididos por flujo de negocio
-│   ├── auth/         # Login, Registro, Recuperación de contraseña
-│   ├── pets/         # CRUD de Perfil de Mascota
-│   ├── dashboard/    # Vista general, alertas activas y resumen
-│   ├── health/       # Vacunas, desparasitación y citas veterinarias
-│   ├── nutrition/    # Planes de alimentación y horarios
-│   └── reminders/    # Calendario de eventos y notificaciones
-├── services/         # Configuración de Axios/Fetch e interceptores JWT
+│   ├── auth/         # Login, Registro, Recuperación de contraseña (Bloque A)
+│   ├── pets/         # CRUD de Perfil de Mascota (Bloque A)
+│   ├── dashboard/    # Vista general, alertas activas y resumen (Bloque A)
+│   ├── health/       # Vacunas, desparasitación y citas veterinarias (Bloque B)
+│   ├── nutrition/    # Planes de alimentación y horarios (Bloque B)
+│   └── reminders/    # Calendario de eventos y notificaciones (Bloque B)
+├── hooks/            # Custom hooks globales
+├── lib/              # Configuración de Axios, TanStack Query y helper de Cloudinary
+├── router/           # Definición de rutas públicas y privadas
+├── store/            # Store global de autenticación (Zustand)
 ├── types/            # Interfaces de TypeScript compartidas (alineadas al API Contract)
-└── utils/            # Formateadores de fechas, validadores y constantes
+└── utils/            # Formateadores de fechas (UTC a local), validadores y constantes
 ```
 
-## 3. División de Trabajo Propuesta (Frontend)
+---
+
+## 4. División de Trabajo Frontend
 * **Bloque A (Identidad y Resumen):** `auth/`, `pets/`, `dashboard/`
 * **Bloque B (Gestión Clínica y Alertas):** `health/`, `nutrition/`, `reminders/`
 
-## 4. Convenciones de Git y Pull Requests
-* **Ramas:** `feature/nombre-modulo` (ej. `feature/health-vaccines`)
-* **Commits:** Convencionales (`feat:`, `fix:`, `docs:`, `style:`)
-* **Regla de Merge:** Ningún PR se fusiona a `main` o `develop` sin revisión de la otra desarrolladora Frontend.
+---
+
+## 5. Arquitectura Backend (`/api`)
+*(Sección reservada para que el equipo de Backend complete su framework, ORM y estructura de carpetas)*
+* **Base de Datos confirmada:** PostgreSQL alojado en **Neon**.
+
+---
+
+## 6. Consideraciones de Despliegue y Git
+* **Vercel (Frontend):** Configurar `Root Directory` apuntando a `web/` e incluir `web/vercel.json` con *rewrites* hacia `/index.html`.
+* **Ramas principales:** `main` (producción/demo) y `develop` (integración).
+* **Ramas de trabajo:** `feature/nombre-modulo` (ej. `feature/health-vaccines`) o `fix/descripcion-corta`.
+* **Commits:** Convencionales (`feat:`, `fix:`, `docs:`, `chore:`).
+* **Regla de Merge:** Todo PR debe incluir `Closes #<numero-issue>` y contar con revisión antes de fusionarse a `develop` o `main`.
