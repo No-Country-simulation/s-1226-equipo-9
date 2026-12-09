@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colores Base */
+  --color-background: #f8fafc;
+  --color-foreground: #1e293b;
+  --color-card: #ffffff;
+  --color-card-foreground: #1e293b;
+
+  /* Identidad Principal (Teal v0) */
+  --color-primary: #0d9488;
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: #e6f4f2;
+
+  /* Secundarios y Neutros */
+  --color-secondary: #f1f5f9;
+  --color-secondary-foreground: #1e293b;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #64748b;
+  --color-accent: #e6f4f2;
+  --color-accent-foreground: #0f766e;
+
+  /* Alertas y Recordatorios (Amber v0) */
+  --color-alert: #f59e0b;
+  --color-alert-foreground: #92400e;
+  --color-alert-soft: #fef3c7;
+
+  /* Errores y Bordes */
+  --color-destructive: #dc2626;
+  --color-border: #e2e8f0;
+  --color-input: #e2e8f0;
+  --color-ring: #0d9488;
+
+  /* Bordes Redondeados v0 */
+  --radius-lg: 0.875rem;
+  --radius-md: calc(0.875rem - 2px);
+  --radius-sm: calc(0.875rem - 4px);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+}
