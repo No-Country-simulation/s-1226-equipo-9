@@ -1,0 +1,12 @@
+﻿Genera un archivo .env.example para el backend. Contiene variables de entorno
+con valores de ejemplo. El archivo .env real lo crea el usuario manualmente.
+
+CONTENIDO EXACTO (respetar nombres de variables y orden):
+
+PORT=3000
+DATABASE_URL=postgresql://postgres:devpass@localhost:5432/pethealth
+CORS_ORIGIN=http://localhost:5173
+NODE_ENV=development
+
+Responde con un solo bloque de codigo (sin lenguaje, solo texto plano),
+que contenga exactamente estas 4 lineas. Sin comentarios, sin explicaciones.

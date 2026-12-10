@@ -1,0 +1,27 @@
+﻿BUG:
+src/db.ts falla tsc con: src/db.ts(1,16): error TS6133: 'PoolConfig' is declared but its value is never read.
+
+REPRODUCCION:
+npx tsc --noEmit
+-> src/db.ts(1,16): error TS6133: 'PoolConfig' is declared but its value is never read.
+
+WHERE:
+Linea 1 del archivo, el import de "pg".
+
+EXPECTED:
+Eliminar "PoolConfig" del import. El import actual es:
+
+  import { Pool, PoolConfig } from "pg"
+
+Debe quedar:
+
+  import { Pool } from "pg"
+
+NO agregar PoolConfig en otra parte del codigo. NO tipar nada con PoolConfig.
+Solo eliminar el identificador del import.
+
+DO NOT CHANGE:
+- La configuracion del Pool
+- Las funciones testConnection y closePool
+- El manejo de DATABASE_URL
+- Cualquier otra linea del archivo

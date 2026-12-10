@@ -1,0 +1,2 @@
+# Edita DATABASE_URL con las credenciales reales de tu PostgreSQL
+# Edita CORS_ORIGIN con la URL real del frontend

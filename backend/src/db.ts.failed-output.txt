@@ -1,0 +1,10 @@
+ERROR: Post-edit audit failed in --strict-audit mode; rolling back.
+
+=== RAW MODEL OUTPUT ===
+```python
+<<<<<<< SEARCH
+import { Pool, PoolConfig } from 'pg';
+=======
+import { Pool } from 'pg';
+>>>>>>> REPLACE
+```

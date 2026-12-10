@@ -1,0 +1,34 @@
+﻿Genera src/routes/health.ts. Router Express con un solo endpoint GET /.
+
+IMPORTS:
+- { Router, Request, Response } de "express"
+- pool de "../db" (default import)
+
+COMPORTAMIENTO DEL ENDPOINT GET /:
+1. Intenta ejecutar SELECT 1 contra la base de datos
+2. Si exito: responde con status 200 y JSON:
+     {
+       "status": "ok",
+       "database": "connected",
+       "timestamp": "<fecha ISO 8601 actual>"
+     }
+3. Si fallo: responde con status 503 y JSON:
+     {
+       "status": "degraded",
+       "database": "disconnected",
+       "error": "<mensaje de error>",
+       "timestamp": "<fecha ISO 8601 actual>"
+     }
+4. Usar try/catch para manejar errores de base de datos
+5. Tipos explicitos en los parametros: (req: Request, res: Response) => Promise<void>
+
+ESTRUCTURA:
+- Imports
+- const router = Router()
+- router.get("/", async (req, res) => { ... })
+- export default router
+
+noUnusedParameters: el parametro req se usa como _req o req; si no se usa, prefijar con _ para que el linter no falle.
+
+Responde con un unico bloque de codigo typescript (con ```typescript).
+Solo el codigo, sin explicaciones fuera del bloque.
