@@ -22,7 +22,7 @@
 * **Especies soportadas:** `Perro`, `Gato` y `Otro`.
 * **Uniformidad del formulario:** El formulario de creación y edición **es idéntico para todas las especies** (no cambian ni se ocultan campos según el tipo de animal).
 * **Campos Obligatorios vs. Opcionales:**
-  * **Obligatorios** *(identificados visualmente con `*` en su etiqueta)*: Nombre, Especie, Raza, Edad y Peso (kg).
+  * **Obligatorios** *(identificados visualmente con `*` en su etiqueta)*: Nombre, Especie, Raza, Edad (expresada en meses enteros, ej. 6, 14) y Peso (kg).
   * **Opcionales:** Fotografía de la mascota (se sube directamente desde Frontend a **Cloudinary** y se envía la URL resultante al servidor).
   * **Comportamiento ante datos faltantes:** Si falta algún dato obligatorio, se impide el envío del formulario y se resalta cada campo faltante con el mensaje `"Este campo es obligatorio"`.
 * **Edición de perfil:** En el MVP **todos los datos** del perfil de la mascota son editables.
@@ -46,6 +46,7 @@
 ## 4. Seguimiento Nutricional, Horarios y Zonas Horarias
 
 * **Formato de hora:** Todos los horarios de alimentación y recordatorios se registran y visualizan en **formato 24 horas (`HH:mm`)** (ejemplo: `08:00`, `20:30`).
+* **Unidad de medida de raciones:** La cantidad de alimento de cada plan nutricional se registra en **gramos (`portionGrams`)**.
 * **Manejo de Zonas Horarias (Multi-país):**
   * **Backend (PostgreSQL en Neon):** Almacena todas las fechas y marcas de tiempo en formato estándar **UTC (ISO 8601)**.
   * **Frontend:** Convierte y muestra automáticamente las fechas y alertas según la **zona horaria local del navegador** del usuario (`Intl.DateTimeFormat`), garantizando consistencia sin importar el país desde donde se conecte el usuario.

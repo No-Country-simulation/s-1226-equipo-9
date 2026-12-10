@@ -16,13 +16,14 @@ export interface Pet {
   name: string;
   species: PetSpecies;
   breed: string;
-  age: number;
+  /** Edad de la mascota en meses enteros (ej. 6, 18) */
+  ageInMonths: number;
   weight: number;
   photoUrl?: string | null;
 }
 
-export type HealthRecordType = 'VACCINE' | 'DEWORMING' | 'VET_VISIT';
-export type VisitReason = 'GENERAL' | 'FOLLOW_UP' | 'SURGERY' | 'URGENCY';
+export type HealthRecordType = "VACCINE" | "DEWORMING" | "VET_VISIT";
+export type VisitReason = "GENERAL" | "FOLLOW_UP" | "SURGERY" | "URGENCY";
 
 export interface HealthRecord {
   id: string;
@@ -37,13 +38,20 @@ export interface HealthRecord {
   attachmentUrl?: string | null;
 }
 
-export type DietType = 'BALANCED' | 'SOFT' | 'LOW_CARB' | 'SUPPLEMENT' | 'OTHER';
+export type DietType =
+  | "BALANCED"
+  | "SOFT"
+  | "LOW_CARB"
+  | "SUPPLEMENT"
+  | "OTHER";
 
 export interface NutritionPlan {
   id: string;
   petId: string;
   dietType: DietType;
   foodDescription: string;
+  /** Cantidad de la ración en gramos (ej. 150) */
+  portionGrams: number;
   feedingTimes: string[];
   reminderActive: boolean;
 }

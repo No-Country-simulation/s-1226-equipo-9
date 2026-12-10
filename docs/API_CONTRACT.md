@@ -51,7 +51,7 @@ Obtiene todas las mascotas del usuario autenticado.
     "name": "Max",
     "species": "Perro",
     "breed": "Labrador",
-    "age": 3,
+    "ageInMonths": 3,
     "weight": 28.5,
     "photoUrl": "https://cloudinary.com"
   }
@@ -60,13 +60,19 @@ Obtiene todas las mascotas del usuario autenticado.
 
 ### `POST /pets`
 Crea un nuevo perfil de mascota.
+
+**Reglas de validación y valores permitidos:**
+* `name`, `species`, `breed`, `ageInMonths`, `weight`: Obligatorios.
+* `ageInMonths`: Número entero (`integer`) mayor o igual a 0, expresado en meses.
+* `photoUrl` *(opcional)*: URL segura generada por Cloudinary (`string` o `null`).
+
 * **Request Body:**
 ```json
 {
   "name": "Max",
   "species": "Perro",
   "breed": "Labrador",
-  "age": 3,
+  "ageInMonths": 3,
   "weight": 28.5,
   "photoUrl": "https://cloudinary.com"
 }
@@ -133,11 +139,11 @@ Obtiene los planes alimenticios activos de la mascota.
 
 ### `POST /pets/:petId/nutrition`
 Registra una dieta y sus horarios.
-Registra una dieta y sus horarios.
 
 **Reglas de validación y valores permitidos:**
 * `dietType` *(obligatorio)*: `"BALANCED"` | `"SOFT"` | `"LOW_CARB"` | `"SUPPLEMENT"` | `"OTHER"`.
 * `foodDescription` *(obligatorio)*: Detalle del alimento o suplementación.
+* `portionGrams` *(obligatorio)*: Número mayor a 0 con la cantidad de la ración medida en gramos (ej. `150`).
 * `feedingTimes` *(obligatorio)*: Arreglo de strings con horas en formato 24h (`HH:mm`).
 * `reminderActive` *(obligatorio)*: Booleano (`true` | `false`).
 
@@ -146,6 +152,7 @@ Registra una dieta y sus horarios.
 {
   "dietType": "LOW_CARB",
   "foodDescription": "Croquetas bajas en carbohidratos + 1 cápsula de Omega 3",
+  "portionGrams": 180,
   "feedingTimes": ["08:00", "20:00"],
   "reminderActive": true
 }
