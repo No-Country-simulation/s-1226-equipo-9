@@ -1,0 +1,163 @@
+INSTRUCCION CRITICA - LEER PRIMERO
+
+El texto debajo es una ESPECIFICACION. No es el documento de salida.
+
+Tu tarea: PRODUCIR un documento markdown DIFERENTE que cumpla con lo que
+la especificacion describe. NO copies esta especificacion como respuesta.
+
+Diferencia los dos niveles:
+
+  La especificacion (este texto) usa separadores asi:
+      === OBJETIVO ===
+      === ENDPOINTS ===
+      === REGLAS ===
+
+  El documento de salida debe usar headers asi:
+      # Contrato de API - Pet Health Tracker
+      ## Seccion 1: Autenticacion
+      ### POST /autenticacion/registro
+
+El documento de salida tiene EXACTAMENTE:
+  - 1 header con un solo # (el titulo del documento)
+  - 6 headers con ## (uno por seccion)
+  - 12 headers con ### (uno por endpoint)
+  - 20+ bloques que empiezan con tres backticks seguido de json
+
+Si tu respuesta no tiene esos numeros, no es la respuesta correcta.
+
+---
+
+=== OBJETIVO ===
+Producir el archivo docs/API_CONTRACT.md del proyecto "Pet Health Tracker".
+Documenta 12 endpoints. Cada endpoint incluye: metodo, ruta, autenticacion,
+ejemplo JSON de solicitud, ejemplo JSON de respuesta, notas opcionales.
+Las rutas son placeholders (no implementadas aun), pero la documentacion es
+completa.
+
+=== EJEMPLO LITERAL DEL FORMATO DE UN ENDPOINT ===
+Cada endpoint en el documento de salida debe verse EXACTAMENTE asi:
+
+    ### POST /autenticacion/registro
+    Registra un nuevo usuario en la plataforma.
+
+    **Autenticacion:** No requiere
+
+    **Cuerpo de la solicitud:**
+    [bloque json con nombre, correo, contrasena]
+
+    **Respuesta (201 Created):**
+    [bloque json con usuario y token]
+
+    **Notas:** Devuelve 400 si el correo ya existe.
+
+Cada endpoint ocupa entre 15 y 25 lineas. Si ocupa menos de 10, esta incompleto.
+
+=== SECCIONES Y ENDPOINTS (exactamente estos 12, ni mas ni menos) ===
+
+## Seccion 1: Autenticacion
+### POST /autenticacion/registro
+### POST /autenticacion/iniciar-sesion
+
+## Seccion 2: Perfil de Mascotas
+### GET /mascotas
+### POST /mascotas
+### PUT /mascotas/:id_mascota
+### DELETE /mascotas/:id_mascota
+
+## Seccion 3: Registro de Salud
+### GET /mascotas/:id_mascota/registros-salud
+### POST /mascotas/:id_mascota/registros-salud
+
+## Seccion 4: Seguimiento Nutricional
+### GET /mascotas/:id_mascota/nutricion
+### POST /mascotas/:id_mascota/nutricion
+
+## Seccion 5: Panel
+### GET /panel/resumen
+
+## Seccion 6: Espacio IA
+### POST /ia/sugerencia-nutricional
+
+=== MAPEO DE CAMPOS (usar SIEMPRE la columna derecha en los JSON) ===
+name -> nombre
+email -> correo
+password -> contrasena
+id -> id
+token -> token
+species -> especie
+breed -> raza
+age -> edad
+weight -> peso
+photoUrl -> url_foto
+type -> tipo
+title -> titulo
+visitReason -> motivo_visita
+dosage -> dosis
+appliedDate -> fecha_aplicacion
+nextDueDate -> proxima_dosis
+notes -> notas
+attachmentUrl -> url_adjunto
+dietType -> tipo_dieta
+foodDescription -> descripcion_alimento
+feedingTimes -> horarios_comida
+reminderActive -> recordatorio_activo
+totalPets -> total_mascotas
+upcomingReminders -> recordatorios_proximos
+petName -> nombre_mascota
+dueDate -> fecha_vencimiento
+petId -> id_mascota
+goal -> objetivo
+
+=== ENUMS (MAYUSCULAS sin acentos) ===
+tipo: VACUNA | DESPARASITACION | VISITA_VETERINARIA
+motivo_visita: GENERAL | SEGUIMIENTO | CIRUGIA | URGENCIA
+tipo_dieta: BALANCEADA | SUAVE | BAJA_EN_CARBOHIDRATOS | SUPLEMENTO | OTRA
+
+=== CODIGOS HTTP ===
+200 para GET y PUT, 201 para POST de creacion, 400 validacion,
+401 no autenticado, 404 no encontrado.
+
+=== REGLAS PARA LOS BLOQUES JSON ===
+- Cada bloque es JSON valido (parseable).
+- Sin puntos suspensivos dentro del JSON.
+- Sin <placeholder> dentro del JSON.
+- Sin comentarios // dentro del JSON.
+- Valores realistas: nombre "Max", fecha "2026-12-15", id "pet-001",
+  correo "aracely@example.com", token "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...".
+- PUT y DELETE sin cuerpo de respuesta: usar el bloque json con {"ok": true}.
+
+=== SECCION 6 (IA) - requisitos especificos ===
+- Endpoint: POST /ia/sugerencia-nutricional
+- Incluir la frase exacta: "A definir en conjunto con el AI Engineer del equipo."
+- Cuerpo: {"id_mascota": "pet-001", "objetivo": "Control de peso"}
+- Respuesta: {"sugerencia": "Reducir porciones..."}
+- NO especificar proveedor IA, latencia, costo ni rate limits.
+
+=== TONO ===
+- Tercera persona impersonal: "Registra un usuario", no "Vos registras".
+- Sin emojis.
+- Titulos con ## y ###, nunca # salvo el titulo del documento.
+
+=== NO HACER ===
+- NO copiar este spec como respuesta.
+- NO usar los === de este spec en la salida. La salida usa ## y ###.
+- NO escribir solo el nombre del endpoint sin bloques json. Cada ### requiere
+  al menos dos bloques json (solicitud y respuesta).
+- NO inventar endpoints fuera de los 12 listados.
+- NO inventar secciones fuera de las 6 listadas.
+- NO usar nombres en ingles (name, email, petId) en los JSON. Solo espanol.
+- NO usar la palabra "placeholder" dentro del documento generado.
+- NO especificar frameworks, base de datos ni proveedor IA.
+- NO agregar secciones "Notas", "Apendice", "Cambios".
+
+=== LONGITUD OBJETIVO ===
+250-400 lineas. Si el documento supera 500 lineas, esta bien. Si tiene menos
+de 200, esta incompleto y hay que reescribirlo.
+
+=== DONE WHEN ===
+- El documento tiene 1 header #, 6 headers ##, 12 headers ###.
+- Tiene al menos 20 bloques json.
+- Todos los bloques json son parseables con json.loads.
+- Todos los campos JSON estan en espanol segun MAPEO.
+- No aparece la palabra "placeholder" en el documento.
+- La seccion 6 contiene la frase del AI Engineer.

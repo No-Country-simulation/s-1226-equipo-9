@@ -1,0 +1,18 @@
+﻿=== Sprint 1 Verification ===
+Fecha: 2026-12-10 12:04
+
+=== Criterio 1: /health responde 200 ===
+FAIL: No es posible conectar con el servidor remoto
+
+=== Criterio 2: DB conectada ===
+DB connection failed: error: la autentificaciï¿½n password fallï¿½ para el usuario ï¿½postgresï¿½ FAIL
+
+=== Criterio 3: CORS habilitado ===
+FAIL: No es posible conectar con el servidor remoto
+
+=== tsc --noEmit ===
+
+Exit: 0
+
+=== smoke.py ===
+  OK   package.json exists   OK   tsconfig.json exists   OK   .env.example exists   OK   src/db.ts exists   OK   src/app.ts exists   OK   src/server.ts exists   OK   src/routes/health.ts exists   OK   dependency express   OK   dependency cors   OK   dependency pg   OK   dependency dotenv   OK   devDependency typescript   OK   devDependency tsx   OK   devDependency @types/express   OK   script dev exists   OK   tsconfig strict   OK   tsconfig include src/**/*   OK   .env.example has PORT=   OK   .env.example has DATABASE_URL=   OK   .env.example has CORS_ORIGIN=   OK   health.ts imports Router   OK   health.ts defines GET /   OK   health.ts exports router   OK   health.ts checks database   OK   health.ts returns 200 or 503   OK   app.ts uses cors   OK   app.ts mounts /health   OK   app.ts exports app   OK   app.ts does NOT call listen   OK   server.ts calls listen   OK   server.ts uses PORT   OK   server.ts calls testConnection   OK   db.ts uses Pool   OK   db.ts reads DATABASE_URL   OK   db.ts exports testConnection  SMOKE OK

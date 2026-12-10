@@ -1,0 +1,31 @@
+﻿Genera src/server.ts. Punto de entrada del servidor.
+
+IMPORTS:
+- dotenv de "dotenv" (ejecutar dotenv.config() al inicio)
+- app from "./app" (default import)
+- testConnection, closePool from "./db" (named imports)
+
+CONFIGURACION:
+1. dotenv.config() al inicio, ANTES de cualquier otra importacion que use process.env
+   (si es necesario, usar require("dotenv").config() o mover este archivo a cargar dotenv primero)
+2. const PORT = parseInt(process.env.PORT || "3000", 10)
+3. Funcion async startServer(): Promise<void> que:
+   - Llama testConnection()
+   - Si testConnection retorna false: imprimir "Database connection failed, exiting" y process.exit(1)
+   - Si testConnection retorna true: app.listen(PORT, () => console.log(`Server on http://localhost:${PORT}`))
+4. Manejo de SIGTERM y SIGINT:
+   - Al recibir cualquiera, llamar closePool() y luego process.exit(0)
+5. Llamar startServer() al final
+
+MANEJO DE ERRORES:
+- try/catch alrededor de startServer, imprimir error y process.exit(1)
+
+ESTRUCTURA:
+- Imports
+- dotenv.config()
+- startServer()
+- Signal handlers
+- startServer() invocation
+
+Responde con un unico bloque de codigo typescript.
+Solo el codigo.

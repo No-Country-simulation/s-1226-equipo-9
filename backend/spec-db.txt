@@ -1,0 +1,28 @@
+﻿Genera src/db.ts. Modulo de conexion PostgreSQL usando el paquete pg.
+
+REQUISITOS:
+1. Importar { Pool, PoolConfig } de "pg"
+2. Importar dotenv y ejecutar dotenv.config() para cargar .env
+3. Crear un Pool con connectionString = process.env.DATABASE_URL
+4. Configurar el pool con: max 10 conexiones, idleTimeoutMillis 30000, connectionTimeoutMillis 5000
+5. Exportar el pool como default export
+6. Exportar una funcion async testConnection(): Promise<boolean> que:
+   - Ejecuta "SELECT 1" contra la base de datos
+   - Retorna true si la conexion es exitosa
+   - Imprime "DB connected" y retorna true en exito
+   - Imprime "DB connection failed: <error>" y retorna false en fallo
+7. Exportar una funcion async closePool(): Promise<void> que llama a pool.end()
+
+MANEJO DE ERRORES:
+- Si DATABASE_URL no esta definido, imprimir "DATABASE_URL not set" y llamar process.exit(1)
+
+ESTRUCTURA:
+- Imports al inicio
+- Configuracion del pool
+- Funciones exportadas al final
+- Tipos TypeScript explicitos en cada funcion
+
+El archivo debe compilar con strict:true, noUnusedLocals:true, noUnusedParameters:true.
+
+Responde con un unico bloque de codigo typescript (con ```typescript ... ```).
+Solo el codigo del archivo, sin explicaciones fuera del bloque.

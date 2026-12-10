@@ -1,0 +1,5 @@
+target=server.ts
+project=pethealth
+blocks=no-top-wrap
+mode=diff
+smoke=python smoke.py

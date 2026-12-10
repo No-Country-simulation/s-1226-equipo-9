@@ -1,0 +1,29 @@
+﻿Genera src/app.ts. Aplicacion Express principal.
+
+IMPORTS:
+- express de "express"
+- cors de "cors"
+- healthRouter from "./routes/health" (default import)
+
+CONFIGURACION:
+1. const app = express()
+2. CORS middleware: cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173", credentials: true })
+3. express.json() para parsear JSON bodies
+4. express.urlencoded({ extended: true })
+5. Montar healthRouter en "/health"
+6. Endpoint 404 catch-all: app.use((req, res) => { res.status(404).json({ error: "Not found", path: req.originalUrl }) })
+
+EXPORT:
+- export default app
+
+NO HACER:
+- No llamar app.listen() — eso va en server.ts
+- No importar db.ts — app.ts solo maneja routing
+- No agregar mas endpoints — solo /health en este sprint
+
+noUnusedParameters: usar "req" en el 404 handler, es parte de la respuesta.
+
+El archivo debe compilar con strict:true.
+
+Responde con un unico bloque de codigo typescript.
+Solo el codigo.
