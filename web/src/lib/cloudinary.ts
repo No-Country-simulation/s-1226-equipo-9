@@ -11,11 +11,11 @@ export const uploadToCloudinary = async (file: File): Promise<string> => {
   formData.append('upload_preset', uploadPreset);
 
   const response = await fetch(
-    `https://cloudinary.com{cloudName}/auto/upload`,
+    `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
     {
-      method: 'POST',
+      method: "POST",
       body: formData,
-    }
+    },
   );
 
   if (!response.ok) {
