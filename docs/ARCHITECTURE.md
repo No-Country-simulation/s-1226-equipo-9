@@ -33,8 +33,10 @@ web/src/
 ├── features/         # Módulos divididos por flujo de negocio
 │   ├── auth/         # Login, Registro, Recuperación de contraseña (Bloque A)
 │   ├── pets/         # CRUD de Perfil de Mascota (Bloque A)
+│   ├── professionals/ # Agenda personal de veterinarias y clínicas (Bloque B)
 │   ├── dashboard/    # Vista general, alertas activas y resumen (Bloque A)
-│   ├── health/       # Vacunas, desparasitación y citas veterinarias (Bloque B)
+│   ├── health/       # Vacunas, desparasitación y visitas realizadas (Bloque B)
+│   ├── appointments/ # Turnos futuros, estados y vinculación con profesionales (Bloque B)
 │   ├── nutrition/    # Planes de alimentación y horarios (Bloque B)
 │   └── reminders/    # Calendario de eventos y notificaciones (Bloque B)
 ├── hooks/            # Custom hooks globales
@@ -49,13 +51,14 @@ web/src/
 
 ## 4. División de Trabajo Frontend
 * **Bloque A (Identidad y Resumen):** `auth/`, `pets/`, `dashboard/`
-* **Bloque B (Gestión Clínica y Alertas):** `health/`, `nutrition/`, `reminders/`
+* **Bloque B (Gestión Clínica y Alertas):** `professionals/`, `health/`, `appointments/`, `nutrition/`, `reminders/`
 
 ---
 
 ## 5. Arquitectura Backend (`/api`)
 *(Sección reservada para que el equipo de Backend complete su framework, ORM y estructura de carpetas)*
 * **Base de Datos confirmada:** PostgreSQL alojado en **Neon**.
+* **Entidades funcionales requeridas:** `Professional` (agenda privada del usuario), `Appointment` (turno futuro asociado a una mascota y opcionalmente a un profesional) y `HealthRecord` (`VET_VISIT` para visitas realizadas). El backend debe evitar duplicar los datos del profesional dentro del turno, salvo el snapshot definido para preservar contexto histórico al eliminarlo.
 
 ---
 

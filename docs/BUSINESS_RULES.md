@@ -23,9 +23,14 @@
 * **Uniformidad del formulario:** El formulario de creación y edición **es idéntico para todas las especies** (no cambian ni se ocultan campos según el tipo de animal).
 * **Campos Obligatorios vs. Opcionales:**
   * **Obligatorios** *(identificados visualmente con `*` en su etiqueta)*: Nombre, Especie, Raza, Edad (expresada en meses enteros, ej. 6, 14) y Peso (kg).
-  * **Opcionales:** Fotografía de la mascota (se sube directamente desde Frontend a **Cloudinary** y se envía la URL resultante al servidor).
+  * **Opcionales:** Fotografía de la mascota (se sube directamente desde Frontend a **Cloudinary** y se envía la URL resultante al servidor) y antecedentes de salud (`healthBackground`): condiciones diagnosticadas, alergias o reacciones conocidas y medicación actual.
   * **Comportamiento ante datos faltantes:** Si falta algún dato obligatorio, se impide el envío del formulario y se resalta cada campo faltante con el mensaje `"Este campo es obligatorio"`.
 * **Edición de perfil:** En el MVP **todos los datos** del perfil de la mascota son editables.
+* **Antecedentes de salud dentro del perfil:** Las enfermedades o condiciones diagnosticadas, alergias o reacciones conocidas y medicación actual pertenecen al perfil de la mascota. Son datos opcionales, pueden registrarse durante el alta o después y pueden editarse sin crear un registro médico.
+  * Se permite registrar más de una condición, alergia o medicación.
+  * Cada condición puede incluir nombre, fecha aproximada de diagnóstico, estado (`ACTIVE`, `CONTROLLED`, `RESOLVED`) y notas.
+  * Las alergias y medicaciones se presentan como información declarada por la persona usuaria; la app no diagnostica ni recomienda tratamientos.
+  * Estos antecedentes no reemplazan vacunas, desparasitaciones ni visitas veterinarias del historial de salud.
 * **Eliminación de perfil con historial:**
   * Sí se permite eliminar una mascota aunque tenga registros médicos o nutricionales asociados.
   * **Confirmación obligatoria:** Antes de ejecutar el borrado, se despliega un modal de advertencia (`"¿Estás seguro de eliminar a [Nombre]? Se perderá todo su historial médico y nutricional"`).
@@ -33,9 +38,28 @@
 
 ---
 
-## 3. Registro de Salud (`/health-records`)
+## 3. Profesionales y clínicas (`/professionals`)
 
-* **Categorías disponibles:** `Vacuna` (`VACCINE`), `Desparasitación` (`DEWORMING`) y `Cita Veterinaria` (`VET_VISIT`).
+* **Propiedad y privacidad:** Cada profesional pertenece al usuario autenticado y no puede consultarse, editarse ni asignarse desde otra cuenta.
+* **Campos MVP:** `name`, `type`, `phone` y `address` son obligatorios. `type` solo admite `VETERINARIAN` o `CLINIC`.
+* **Campos opcionales:** `email`, `website` y `notes` pueden omitirse si no forman parte del alcance aprobado.
+* **Validación:** No se exige un formato telefónico internacional único; se aceptan números con código de país, espacios, guiones y paréntesis. El nombre y la dirección no pueden quedar vacíos.
+* **Eliminación:** El borrado requiere confirmación y no elimina turnos ni registros de salud. Si existe un turno asociado, el backend debe conservar un snapshot de nombre, teléfono y dirección para proteger el contexto histórico, o definir explícitamente otra estrategia antes de implementar.
+
+## 4. Turnos veterinarios (`/appointments`)
+
+* **Separación conceptual:** Un turno futuro no es un registro médico realizado. Los turnos se modelan aparte de `VET_VISIT`.
+* **Campos obligatorios:** `petId`, `title` o motivo breve, `scheduledAt` y `status`.
+* **Estados permitidos:** `PENDING`, `COMPLETED`, `CANCELLED`, `RESCHEDULED`.
+* **Profesional opcional:** Un turno puede crearse sin `professionalId`; si se informa, el profesional debe pertenecer al usuario autenticado.
+* **Transición a realizado:** Solo un turno `PENDING` o `RESCHEDULED` puede marcarse como `COMPLETED`. La app debe pedir confirmación antes de crear o vincular el registro `VET_VISIT`.
+* **Reprogramación:** Reprogramar actualiza fecha/hora y conserva el historial de cambios si el backend decide auditarlo; no debe crear recordatorios duplicados.
+* **Cancelación:** Un turno `CANCELLED` deja de aparecer como próximo, pero permanece consultable en el historial de turnos.
+* **Recordatorios:** Los turnos pendientes o reprogramados futuros generan recordatorio; los cancelados no. El Dashboard prioriza eventos dentro de los próximos 7 días y marca como vencidos los pendientes cuya fecha ya pasó.
+
+## 5. Registro de Salud (`/health-records`)
+
+* **Categorías disponibles:** `Vacuna` (`VACCINE`), `Desparasitación` (`DEWORMING`) y `Visita Veterinaria` (`VET_VISIT`).
 * **Validación condicional:**
   * El campo **Motivo de consulta** (`visitReason`) es **obligatorio únicamente** cuando la categoría es `VET_VISIT` (`GENERAL`, `FOLLOW_UP`, `SURGERY`, `URGENCY`).
   * El campo **Dosis** (`dosage`) es opcional (habilitado para desparasitaciones).
@@ -43,7 +67,7 @@
 
 ---
 
-## 4. Seguimiento Nutricional, Horarios y Zonas Horarias
+## 6. Seguimiento Nutricional, Horarios y Zonas Horarias
 
 * **Formato de hora:** Todos los horarios de alimentación y recordatorios se registran y visualizan en **formato 24 horas (`HH:mm`)** (ejemplo: `08:00`, `20:30`).
 * **Unidad de medida de raciones:** La cantidad de alimento de cada plan nutricional se registra en **gramos (`portionGrams`)**.
