@@ -1,0 +1,28 @@
+.landing {
+  --color-secondary: #e7f5f3;
+  --color-accent: #f8d928;
+  --color-accent-foreground: #173331;
+  --radius-xl: 1.4rem;
+  --radius-2xl: 1.8rem;
+  --radius-3xl: 2.2rem;
+}
+
+@keyframes landing-marquee {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.landing-marquee {
+  animation: landing-marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-marquee {
+    animation: none;
+    transform: none;
+  }
+}
