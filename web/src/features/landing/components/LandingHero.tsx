@@ -66,7 +66,7 @@ export function LandingHero() {
         <div className="relative aspect-[1.13/1]">
           <img
             src="/landing/dog-cutout.png"
-            alt="Perro sentado junto a su recipiente de agua"
+            alt="Perro sentado"
             fetchPriority="high"
             className="absolute inset-0 h-full w-full object-contain object-left-bottom"
           />
