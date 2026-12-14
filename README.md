@@ -21,6 +21,7 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
 * 🔄 **[Flujos de Usuario (`USER_FLOWS.md`)](./docs/USER_FLOWS.md):** Recorridos principales de la aplicación y definición de campos MVP.
 * 🔌 **[Contrato de API (`API_CONTRACT.md`)](./docs/API_CONTRACT.md):** Especificación de endpoints, métodos y ejemplos de JSON (Request/Response).
 * 📋 **[Reglas de Negocio (`BUSINESS_RULES.md`)](./docs/BUSINESS_RULES.md):** Validaciones de formularios, mensajes de error y manejo de zonas horarias para QA.
+* 🎨 **[Propuesta de mejoras UX/UI (`PROPUESTA_MEJORAS_UX_UI.md`)](./docs/PROPUESTA_MEJORAS_UX_UI.md):** Mejoras propuestas para antecedentes, profesionales, turnos, recordatorios e historial.
 
 
 ---
