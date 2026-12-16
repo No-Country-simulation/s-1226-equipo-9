@@ -90,6 +90,31 @@ Inicia sesión y devuelve el token JWT.
 }
 ```
 
+### Autenticación de rutas privadas
+Las rutas privadas requieren el encabezado:
+```http
+Authorization: Bearer <token>
+```
+El token debe estar firmado con `JWT_SECRET`, no estar expirado e incluir el identificador del usuario en el claim `sub`.
+
+**Errores (`401`):**
+| Caso | `code` | `message` |
+|---|---|---|
+| Falta el header | `AUTH_TOKEN_REQUIRED` | `Token de autenticación requerido` |
+| Formato distinto a Bearer | `INVALID_AUTH_FORMAT` | `Formato de autenticación inválido. Use Bearer <token>` |
+| Firma inválida, token expirado o sin `sub` | `INVALID_TOKEN` | `Token inválido o expirado` |
+
+```json
+{
+  "error": {
+    "code": "INVALID_TOKEN",
+    "message": "Token inválido o expirado"
+  }
+}
+```
+
+Las rutas `/health` y `/auth/*` son públicas y no requieren token.
+
 ---
 
 ## 2. Perfil de Mascotas (`/pets`)

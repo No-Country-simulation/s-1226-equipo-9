@@ -8,3 +8,19 @@ export const signAuthToken = (userId: string): string => {
     expiresIn: env.jwtExpiresIn as SignOptions['expiresIn'],
   });
 };
+
+export const verifyAuthToken = (token: string): string => {
+  const payload = jwt.verify(token, env.jwtSecret, {
+    algorithms: ['HS256'],
+  });
+
+  if (
+    typeof payload === 'string' ||
+    typeof payload.sub !== 'string' ||
+    !payload.sub
+  ) {
+    throw new Error('Token sin subject');
+  }
+
+  return payload.sub;
+};

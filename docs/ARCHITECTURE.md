@@ -67,10 +67,11 @@ api/src/
 ├── controllers/      # Manejo de request/response
 ├── errors/           # Errores controlados de la aplicación
 ├── generated/        # Cliente Prisma generado (no editar manualmente)
-├── middlewares/      # Validación de body, errores y rutas no encontradas
+├── middlewares/      # Validación de body, autenticación JWT y errores
 ├── routes/           # Definición de rutas versionadas bajo /api/v1
 ├── services/         # Lógica de negocio y acceso a datos
-├── utils/            # Utilidades compartidas (firma de JWT)
+├── types/            # Augmentación de tipos de Express (req.userId)
+├── utils/            # Utilidades compartidas (firma y verificación de JWT)
 ├── validators/       # Esquemas Zod de entrada
 ├── app.ts            # Configuración de Express
 └── server.ts         # Arranque y apagado del servidor

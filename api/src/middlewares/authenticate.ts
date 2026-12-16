@@ -1,0 +1,41 @@
+import type { RequestHandler } from 'express';
+
+import { AppError } from '../errors/AppError.js';
+import { verifyAuthToken } from '../utils/jwt.js';
+
+const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
+
+export const authenticate: RequestHandler = (req, _res, next) => {
+  const authorization = req.headers.authorization?.trim();
+
+  if (!authorization) {
+    next(
+      new AppError(
+        401,
+        'AUTH_TOKEN_REQUIRED',
+        'Token de autenticación requerido'
+      )
+    );
+    return;
+  }
+
+  const match = BEARER_PATTERN.exec(authorization);
+
+  if (!match) {
+    next(
+      new AppError(
+        401,
+        'INVALID_AUTH_FORMAT',
+        'Formato de autenticación inválido. Use Bearer <token>'
+      )
+    );
+    return;
+  }
+
+  try {
+    req.userId = verifyAuthToken(match[1]);
+    next();
+  } catch {
+    next(new AppError(401, 'INVALID_TOKEN', 'Token inválido o expirado'));
+  }
+};
