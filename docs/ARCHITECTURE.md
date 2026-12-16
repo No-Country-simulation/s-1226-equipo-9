@@ -54,8 +54,30 @@ web/src/
 ---
 
 ## 5. Arquitectura Backend (`/api`)
-*(Sección reservada para que el equipo de Backend complete su framework, ORM y estructura de carpetas)*
-* **Base de Datos confirmada:** PostgreSQL alojado en **Neon**.
+* **Stack:** Node.js + Express 5 + TypeScript.
+* **ORM:** Prisma 7.
+* **Base de Datos:** PostgreSQL (Neon en producción o Docker Compose en local).
+* **Adaptador de base de datos:** se selecciona automáticamente según `DATABASE_URL`: hosts `*.neon.tech` usan `PrismaNeon`; cualquier otro host (localhost, Docker, etc.) usa `PrismaPg`. No requiere cambios de código entre entornos.
+* **Validación:** Zod (esquemas por módulo).
+* **Autenticación:** Contraseñas con bcrypt y sesiones mediante JWT.
+
+```text
+api/src/
+├── config/           # Variables de entorno y conexión a la base de datos
+├── controllers/      # Manejo de request/response
+├── errors/           # Errores controlados de la aplicación
+├── generated/        # Cliente Prisma generado (no editar manualmente)
+├── middlewares/      # Validación de body, errores y rutas no encontradas
+├── routes/           # Definición de rutas versionadas bajo /api/v1
+├── services/         # Lógica de negocio y acceso a datos
+├── utils/            # Utilidades compartidas (firma de JWT)
+├── validators/       # Esquemas Zod de entrada
+├── app.ts            # Configuración de Express
+└── server.ts         # Arranque y apagado del servidor
+```
+
+* **Convención de respuestas de error:** `{ "error": { "code": "...", "message": "...", "details": [...] } }`.
+* **Migraciones:** viven en `api/prisma/migrations` y se aplican con `npx prisma migrate deploy`.
 
 ---
 

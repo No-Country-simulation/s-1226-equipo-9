@@ -18,6 +18,12 @@ Registra un nuevo usuario en la plataforma.
   "password": "Password123!"
 }
 ```
+
+**Reglas de validación:**
+* `name`: Obligatorio, entre 2 y 100 caracteres.
+* `email`: Obligatorio, con formato de correo válido. Se normaliza a minúsculas y debe ser único.
+* `password`: Obligatoria, entre 8 y 50 caracteres, con al menos una mayúscula, una minúscula y un número.
+
 * **Response (`201 Created`):**
 ```json
 {
@@ -25,6 +31,30 @@ Registra un nuevo usuario en la plataforma.
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 ```
+
+**Errores:**
+* `400 VALIDATION_ERROR`: Datos inválidos.
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Datos inválidos",
+    "details": [
+      { "field": "password", "message": "La contraseña debe incluir al menos una mayúscula, una minúscula y un número" }
+    ]
+  }
+}
+```
+* `409 EMAIL_ALREADY_REGISTERED`: El correo ya está registrado.
+```json
+{
+  "error": {
+    "code": "EMAIL_ALREADY_REGISTERED",
+    "message": "El correo ya está registrado"
+  }
+}
+```
+* `500 INTERNAL_ERROR`: Error interno genérico, sin detalles sensibles.
 
 ### `POST /auth/login`
 Inicia sesión y devuelve el token JWT.
