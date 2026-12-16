@@ -6,10 +6,12 @@ Plataforma web *mobile-first* para que los dueños de mascotas gestionen de form
 
 ## 🚀 Stack Tecnológico
 
-* **Frontend:** React, TypeScript, Tailwind CSS*(por confirmar con equipo Frontend)*
-* **Backend:** Node.js / Express *(por confirmar con equipo Backend)*
-* **Base de Datos:** PostgreSQL / MySQL *(por confirmar)*
-* **QA & Testing:** Postman, Playwright
+* **Frontend:** React, TypeScript, Tailwind CSS.
+* **Backend:** Node.js, Express, TypeScript, Prisma ORM.
+* **Base de Datos:** PostgreSQL (Docker para desarrollo local y Neon para entorno compartido).
+* **QA & Testing:** Postman, Playwright.
+* **Documentación API:** Swagger / OpenAPI.
+* **Infraestructura:** Docker, Docker Compose.
 
 ---
 
@@ -22,6 +24,9 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
 * 🔌 **[Contrato de API (`API_CONTRACT.md`)](./docs/API_CONTRACT.md):** Especificación de endpoints, métodos y ejemplos de JSON (Request/Response).
 * 📋 **[Reglas de Negocio (`BUSINESS_RULES.md`)](./docs/BUSINESS_RULES.md):** Validaciones de formularios, mensajes de error y manejo de zonas horarias para QA.
 * 🎨 **[Propuesta de mejoras UX/UI (`PROPUESTA_MEJORAS_UX_UI.md`)](./docs/PROPUESTA_MEJORAS_UX_UI.md):** Mejoras propuestas para antecedentes, profesionales, turnos, recordatorios e historial.
+* 🔎 **Documentación interactiva API (`SWAGGER.md`):**
+  Instrucciones para acceder a Swagger UI, consultar los endpoints
+  y mantener actualizada la especificación OpenAPI.
 
 
 ---
