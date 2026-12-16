@@ -65,7 +65,30 @@ Inicia sesión y devuelve el token JWT.
   "password": "Password123!"
 }
 ```
-* **Response (`200 OK`):** Misma estructura que `/auth/register`.
+
+**Reglas de validación:**
+* `email`: Obligatorio, con formato de correo válido. Se normaliza a minúsculas y se eliminan espacios.
+* `password`: Obligatoria, no vacía y con un máximo de 50 caracteres. En login no se exige la complejidad del registro.
+
+* **Response (`200 OK`):**
+```json
+{
+  "user": { "id": "uuid-123", "name": "Aracely", "email": "aracely@example.com" },
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**Errores:**
+* `400 VALIDATION_ERROR`: Datos inválidos.
+* `401 INVALID_CREDENTIALS`: Se devuelve el mismo mensaje tanto si el correo no existe como si la contraseña es incorrecta.
+```json
+{
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Correo o contraseña incorrectos"
+  }
+}
+```
 
 ---
 
