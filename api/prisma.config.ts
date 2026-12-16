@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { defineConfig, env } from 'prisma/config';
 
 export default defineConfig({
@@ -10,3 +9,5 @@ export default defineConfig({
     url: env('DIRECT_URL'),
   },
 });
+
+
