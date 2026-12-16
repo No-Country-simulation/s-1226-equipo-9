@@ -24,10 +24,7 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
 * 🔌 **[Contrato de API (`API_CONTRACT.md`)](./docs/API_CONTRACT.md):** Especificación de endpoints, métodos y ejemplos de JSON (Request/Response).
 * 📋 **[Reglas de Negocio (`BUSINESS_RULES.md`)](./docs/BUSINESS_RULES.md):** Validaciones de formularios, mensajes de error y manejo de zonas horarias para QA.
 * 🎨 **[Propuesta de mejoras UX/UI (`PROPUESTA_MEJORAS_UX_UI.md`)](./docs/PROPUESTA_MEJORAS_UX_UI.md):** Mejoras propuestas para antecedentes, profesionales, turnos, recordatorios e historial.
-* 🔎 **Documentación interactiva API (`SWAGGER.md`):**
-  Instrucciones para acceder a Swagger UI, consultar los endpoints
-  y mantener actualizada la especificación OpenAPI.
-
+* 🔎 **[Documentación interactiva de la API (`SWAGGER.md`)](./docs/SWAGGER.md):** Instrucciones para acceder a Swagger UI, consultar los endpoints y mantener actualizada la especificación OpenAPI.
 
 ---
 
