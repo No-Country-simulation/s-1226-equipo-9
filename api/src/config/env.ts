@@ -5,6 +5,7 @@ const requiredVariables = [
   'PORT',
   'JWT_SECRET',
   'NODE_ENV',
+  'FRONTEND_URL',
 ] as const;
 
 const missingVariables = requiredVariables.filter(
@@ -34,6 +35,7 @@ export const env = {
   port,
   jwtSecret: process.env.JWT_SECRET!,
   nodeEnv: nodeEnv as 'development' | 'production' | 'test',
+  frontendUrl: process.env.FRONTEND_URL!,
 
   isDevelopment: nodeEnv === 'development',
   isProduction: nodeEnv === 'production',
