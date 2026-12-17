@@ -1,7 +1,11 @@
 import { apiClient } from "@/lib/api";
 import type { AuthResponse } from "@/types/api";
 import type { LoginPayload, RegisterPayload } from "../types/auth.types";
-import { mapLoginError, mapRegisterError } from "./auth.errors";
+import {
+  mapForgotPasswordError,
+  mapLoginError,
+  mapRegisterError,
+} from "./auth.errors";
 import { authMockService } from "./auth.mock";
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === "true";
@@ -37,11 +41,14 @@ export const authService = {
 
   async requestPasswordReset(email: string): Promise<{ message: string }> {
     if (USE_MOCKS) return authMockService.requestPasswordReset(email);
-
-    const { data } = await apiClient.post<{ message: string }>(
-      "/auth/forgot-password",
-      { email },
-    );
-    return data;
+    try {
+      const { data } = await apiClient.post<{ message: string }>(
+        "/auth/forgot-password",
+        { email },
+      );
+      return data;
+    } catch (error) {
+      throw mapForgotPasswordError(error);
+    }
   },
 };
