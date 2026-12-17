@@ -53,32 +53,104 @@ web/src/
 
 ---
 
+
 ## 5. Arquitectura Backend (`/api`)
-* **Stack:** Node.js + Express 5 + TypeScript.
-* **ORM:** Prisma 7.
-* **Base de Datos:** PostgreSQL (Neon en producción o Docker Compose en local).
-* **Adaptador de base de datos:** se selecciona automáticamente según `DATABASE_URL`: hosts `*.neon.tech` usan `PrismaNeon`; cualquier otro host (localhost, Docker, etc.) usa `PrismaPg`. No requiere cambios de código entre entornos.
-* **Validación:** Zod (esquemas por módulo).
-* **Autenticación:** Contraseñas con bcrypt y sesiones mediante JWT.
+
+### Stack tecnológico
+
+- **Runtime:** Node.js.
+- **Framework:** Express 5.
+- **Lenguaje:** TypeScript.
+- **ORM:** Prisma 7.
+- **Base de datos:** PostgreSQL (Neon para entorno compartido y Docker Compose para desarrollo local).
+- **Validación:** Zod.
+- **Autenticación:** JWT.
+- **Hash de contraseñas:** bcrypt.
+- **Documentación:** Swagger / OpenAPI.
+
+### Organización del código
+
+El backend utiliza una organización modular por dominio para agrupar los componentes relacionados con cada funcionalidad.
+
+Los módulos contienen sus propias rutas, controladores, servicios, validaciones y tipos. Los componentes compartidos permanecen en carpetas globales.
 
 ```text
 api/src/
-├── config/           # Variables de entorno y conexión a la base de datos
-├── controllers/      # Manejo de request/response
-├── errors/           # Errores controlados de la aplicación
-├── generated/        # Cliente Prisma generado (no editar manualmente)
-├── middlewares/      # Validación de body, autenticación JWT y errores
-├── routes/           # Definición de rutas versionadas bajo /api/v1
-├── services/         # Lógica de negocio y acceso a datos
-├── types/            # Augmentación de tipos de Express (req.userId)
-├── utils/            # Utilidades compartidas (firma y verificación de JWT)
-├── validators/       # Esquemas Zod de entrada
-├── app.ts            # Configuración de Express
-└── server.ts         # Arranque y apagado del servidor
+├── config/
+├── errors/
+├── middlewares/
+├── modules/
+│   ├── pets/
+│   │   ├── pets.controller.ts
+│   │   ├── pets.routes.ts
+│   │   ├── pets.service.ts
+│   │   ├── pets.types.ts
+│   │   └── pets.validation.ts
+│   └── auth/                 # Pendiente de modularización
+├── routes/
+│   ├── auth.routes.ts        # Estructura legacy temporal
+│   └── index.ts
+├── types/
+├── utils/
+├── app.ts
+└── server.ts
 ```
 
-* **Convención de respuestas de error:** `{ "error": { "code": "...", "message": "...", "details": [...] } }`.
-* **Migraciones:** viven en `api/prisma/migrations` y se aplican con `npx prisma migrate deploy`.
+### Responsabilidades
+
+- **modules/**: agrupa la implementación de cada dominio funcional.
+- **config/**: centraliza la configuración y conexión a servicios externos.
+- **middlewares/**: contiene validaciones de solicitudes, autenticación y manejo de errores.
+- **routes/index.ts**: registra los routers de los distintos módulos y centraliza las rutas de la API.
+- **errors/**: define errores controlados de la aplicación.
+- **utils/**: contiene funciones reutilizables.
+- **docs/**: mantiene la documentación OpenAPI.
+- **generated/**: contiene el cliente Prisma generado automáticamente.
+
+La organización modular se irá extendiendo a medida que se incorporen nuevas funcionalidades y se refactoricen los componentes existentes.
+
+### Flujo de una petición HTTP
+
+1. La solicitud ingresa a Express mediante `app.ts`.
+2. Se ejecutan los middlewares globales.
+3. La solicitud se deriva al router principal `routes/index.ts`.
+4. El router principal delega en el módulo correspondiente.
+5. Las rutas ejecutan los middlewares de validación o autenticación que correspondan.
+6. El controlador recibe la solicitud y delega la operación al servicio.
+7. El servicio ejecuta la lógica de negocio y accede a la base de datos mediante Prisma.
+8. La respuesta se devuelve al cliente o se deriva al middleware centralizado de errores.
+
+### Base de datos y migraciones
+
+PostgreSQL se utiliza como sistema de persistencia.
+
+El proyecto contempla:
+- PostgreSQL local mediante Docker Compose.
+- PostgreSQL compartido mediante Neon.
+
+Prisma administra el esquema, las migraciones y el acceso a los datos.
+
+Las migraciones se almacenan en `api/prisma/migrations` y se aplican mediante:
+
+```bash
+npx prisma migrate deploy
+```
+
+### Manejo de errores
+
+Las excepciones controladas se gestionan mediante `AppError` y un middleware centralizado.
+
+La estructura de respuesta de error sigue el formato:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Descripción del error",
+    "details": []
+  }
+}
+```
 
 ---
 

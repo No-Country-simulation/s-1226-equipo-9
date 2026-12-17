@@ -34,27 +34,43 @@ api/
 │   └── schema.prisma
 │
 ├── src/
-│   ├── config/          # Configuración y variables de entorno
-│   ├── controllers/     # Controladores HTTP
-│   ├── docs/            # Documentación OpenAPI
-│   ├── middlewares/     # Middlewares de Express
-│   ├── routes/          # Definición de rutas
-│   ├── services/        # Lógica de negocio
-│   ├── validators/      # Esquemas de validación Zod
-│   ├── app.ts           # Configuración de Express
-│   └── server.ts        # Inicio del servidor
+│   ├── modules/
+│   │   └── pets/
+│   │       ├── pets.controller.ts
+│   │       ├── pets.routes.ts
+│   │       ├── pets.service.ts
+│   │       ├── pets.types.ts
+│   │       └── pets.validation.ts
+│   │
+│   ├── config/
+│   ├── controllers/
+│   ├── docs/
+│   ├── errors/
+│   ├── generated/
+│   ├── middlewares/
+│   ├── routes/
+│   │   ├── auth.routes.ts
+│   │   └── index.ts
+│   ├── services/
+│   ├── types/
+│   ├── utils/
+│   ├── validators/
+│   ├── app.ts
+│   └── server.ts
 │
-├── tests/               # Pruebas automatizadas (si corresponde)
-├── .env.example        # Plantilla de variables de entorno
-├── .env.local          # Variables locales (no versionar)
-├── .env.neon           # Variables Neon (no versionar)
+├── tests/
+├── .env.example
 ├── package.json
 ├── package-lock.json
 ├── prisma.config.ts
 └── tsconfig.json
 ```
 
-*La estructura puede ampliarse a medida que se incorporen nuevos módulos funcionales.*
+### Organización modular
+
+El backend adopta una arquitectura modular por dominio.
+
+Cada módulo agrupa sus rutas, controladores, servicios, validaciones y tipos. Los componentes compartidos, como middlewares, configuración, errores y utilidades, permanecen fuera de los módulos.
 
 ---
 
