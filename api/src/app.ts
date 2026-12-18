@@ -34,11 +34,7 @@ app.get('/api-docs.json', (_req, res) => {
   res.status(200).json(openApiSpec);
 });
 
-app.use(
-  '/api-docs',
-  swaggerUi.serve,
-  swaggerUi.setup(openApiSpec)
-);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 app.use('/api/v1', apiRouter);
 

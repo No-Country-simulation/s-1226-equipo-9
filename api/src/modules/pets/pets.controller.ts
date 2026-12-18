@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import * as petsService from './pets.service.js';
+import { AppError } from '../../errors/AppError.js';
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -8,13 +9,15 @@ interface AuthenticatedRequest extends Request {
 }
 
 const getUserId = (req: Request): string => {
-  const user = (req as AuthenticatedRequest).user;
-
-  if (!user?.id) {
-    throw new Error('Usuario autenticado no encontrado');
+  if (!req.userId) {
+    throw new AppError(
+      401,
+      'AUTH_TOKEN_REQUIRED',
+      'Usuario autenticado no encontrado',
+    );
   }
 
-  return user.id;
+  return req.userId;
 };
 
 const getPetId = (req: Request): string => {
@@ -30,18 +33,12 @@ const getPetId = (req: Request): string => {
 export const createPet = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
-    const pet = await petsService.createPet(
-      getUserId(req),
-      req.body,
-    );
+    const pet = await petsService.createPet(getUserId(req), req.body);
 
-    res.status(201).json({
-      message: 'Mascota creada correctamente',
-      data: pet,
-    });
+    res.status(201).json(pet);
   } catch (error) {
     next(error);
   }
@@ -50,16 +47,12 @@ export const createPet = async (
 export const getPets = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
-    const pets = await petsService.getPetsByUser(
-      getUserId(req),
-    );
+    const pets = await petsService.getPetsByUser(getUserId(req));
 
-    res.status(200).json({
-      data: pets,
-    });
+    res.status(200).json(pets);
   } catch (error) {
     next(error);
   }
@@ -68,17 +61,12 @@ export const getPets = async (
 export const getPetById = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
-    const pet = await petsService.getPetById(
-      getPetId(req),
-      getUserId(req),
-    );
+    const pet = await petsService.getPetById(getPetId(req), getUserId(req));
 
-    res.status(200).json({
-      data: pet,
-    });
+    res.status(200).json(pet);
   } catch (error) {
     next(error);
   }
@@ -87,19 +75,16 @@ export const getPetById = async (
 export const updatePet = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
     const pet = await petsService.updatePet(
       getPetId(req),
       getUserId(req),
-      req.body,
+      req.body
     );
 
-    res.status(200).json({
-      message: 'Mascota actualizada correctamente',
-      data: pet,
-    });
+    res.status(200).json(pet);
   } catch (error) {
     next(error);
   }
@@ -108,17 +93,13 @@ export const updatePet = async (
 export const deletePet = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): Promise<void> => {
   try {
-    await petsService.deletePet(
-      getPetId(req),
-      getUserId(req),
-    );
+    await petsService.deletePet(getPetId(req), getUserId(req));
 
     res.status(204).send();
   } catch (error) {
     next(error);
   }
 };
-

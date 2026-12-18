@@ -27,22 +27,20 @@ model User {
 }
 
 model Pet {
-  id        String     @id @default(uuid())
-  name      String
-  species   PetSpecies
-  breed     String?
-  age       Int?
-  birthDate DateTime?  @map("birth_date")
-  weight    Float
-  photoUrl  String?    @map("photo_url")
+  id           String     @id @default(uuid())
+  name         String
+  species      PetSpecies
+  breed        String
+  ageInMonths  Int         @map("age_in_months")
+  weight       Float
+  photoUrl     String?     @map("photo_url")
 
-  userId String @map("user_id")
-  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  userId       String      @map("user_id")
+  user         User        @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
 
   @@index([userId])
   @@map("pets")
 }
-

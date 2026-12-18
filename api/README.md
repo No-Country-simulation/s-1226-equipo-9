@@ -8,20 +8,20 @@ Este servicio proporciona la lógica de negocio, autenticación, persistencia de
 
 ## 🚀 Stack Tecnológico
 
-| Tecnología | Descripción |
-|---|---|
-| Node.js | Entorno de ejecución |
-| Express 5 | Framework para API REST |
-| TypeScript | Lenguaje de desarrollo |
-| PostgreSQL | Base de datos relacional |
-| Prisma ORM 7 | ORM y gestión de acceso a datos |
-| Zod | Validación de datos |
-| JWT | Autenticación mediante tokens |
-| Bcrypt | Hash de contraseñas |
-| Docker / Docker Compose | Entorno local de base de datos |
-| Swagger / OpenAPI | Documentación interactiva |
-| Vitest | Testing |
-| Supertest | Pruebas HTTP |
+| Tecnología              | Descripción                     |
+| ----------------------- | ------------------------------- |
+| Node.js                 | Entorno de ejecución            |
+| Express 5               | Framework para API REST         |
+| TypeScript              | Lenguaje de desarrollo          |
+| PostgreSQL              | Base de datos relacional        |
+| Prisma ORM 7            | ORM y gestión de acceso a datos |
+| Zod                     | Validación de datos             |
+| JWT                     | Autenticación mediante tokens   |
+| Bcrypt                  | Hash de contraseñas             |
+| Docker / Docker Compose | Entorno local de base de datos  |
+| Swagger / OpenAPI       | Documentación interactiva       |
+| Vitest                  | Testing                         |
+| Supertest               | Pruebas HTTP                    |
 
 ---
 
@@ -156,10 +156,10 @@ Los datos deben persistir mediante el volumen configurado en Docker Compose.
 
 El proyecto contempla dos entornos de conexión:
 
-| Entorno | Base de datos | Archivo |
-|---|---|---|
-| Local | PostgreSQL en Docker | `.env.local` |
-| Compartido | PostgreSQL en Neon | `.env.neon` |
+| Entorno    | Base de datos        | Archivo      |
+| ---------- | -------------------- | ------------ |
+| Local      | PostgreSQL en Docker | `.env.local` |
+| Compartido | PostgreSQL en Neon   | `.env.neon`  |
 
 ### Desarrollo local
 

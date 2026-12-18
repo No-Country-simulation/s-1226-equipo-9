@@ -12,7 +12,6 @@ Permite gestionar la salud, nutrición y seguimiento de mascotas.
 Base de API: /api/v1
 
 Los endpoints protegidos utilizan autenticación JWT Bearer.
-
     `,
   },
 
@@ -158,8 +157,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       post: {
         tags: ['Pets'],
         summary: 'Registrar una mascota',
-        description:
-          'Crea una mascota asociada al usuario autenticado.',
+        description: 'Crea una mascota asociada al usuario autenticado.',
         operationId: 'createPet',
         security: [{ bearerAuth: [] }],
         requestBody: {
@@ -173,9 +171,10 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
                 name: 'Luna',
                 species: 'Perro',
                 breed: 'Golden Retriever',
-                age: 3,
+                ageInMonths: 36,
                 weight: 25.5,
-                photoUrl: 'https://example.com/luna.jpg',
+                photoUrl:
+                  'https://res.cloudinary.com/example/image/upload/luna.jpg',
               },
             },
           },
@@ -186,7 +185,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/PetMutationResponse',
+                  $ref: '#/components/schemas/Pet',
                 },
               },
             },
@@ -216,7 +215,10 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/PetListResponse',
+                  type: 'array',
+                  items: {
+                    $ref: '#/components/schemas/Pet',
+                  },
                 },
               },
             },
@@ -258,7 +260,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/PetDataResponse',
+                  $ref: '#/components/schemas/Pet',
                 },
               },
             },
@@ -302,7 +304,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             content: {
               'application/json': {
                 schema: {
-                  $ref: '#/components/schemas/PetMutationResponse',
+                  $ref: '#/components/schemas/Pet',
                 },
               },
             },
@@ -431,7 +433,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         properties: {
           id: {
             type: 'string',
-            example: '550e8400-e29b-41d4-a716-446655440000',
+            format: 'uuid',
           },
           name: {
             type: 'string',
@@ -461,7 +463,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
 
       CreatePetRequest: {
         type: 'object',
-        required: ['name', 'species', 'weight'],
+        required: ['name', 'species', 'breed', 'ageInMonths', 'weight'],
         properties: {
           name: {
             type: 'string',
@@ -475,31 +477,26 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           breed: {
             type: 'string',
+            minLength: 1,
             example: 'Golden Retriever',
           },
-          age: {
+          ageInMonths: {
             type: 'integer',
             minimum: 0,
-            example: 3,
-            description:
-              'Edad en años. Se debe indicar age o birthDate.',
-          },
-          birthDate: {
-            type: 'string',
-            format: 'date-time',
-            example: '2023-05-10T00:00:00.000Z',
-            description:
-              'Fecha de nacimiento. Se debe indicar age o birthDate.',
+            example: 36,
+            description: 'Edad de la mascota expresada en meses.',
           },
           weight: {
             type: 'number',
-            exclusiveMinimum: 0,
+            exclusiveMinimum: true,
+            minimum: 0,
             example: 25.5,
           },
           photoUrl: {
             type: 'string',
             format: 'uri',
-            example: 'https://example.com/luna.jpg',
+            nullable: true,
+            example: 'https://res.cloudinary.com/example/image/upload/luna.jpg',
           },
         },
       },
@@ -519,21 +516,18 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           breed: {
             type: 'string',
+            minLength: 1,
             example: 'Golden Retriever',
           },
-          age: {
+          ageInMonths: {
             type: 'integer',
             minimum: 0,
-            nullable: true,
-          },
-          birthDate: {
-            type: 'string',
-            format: 'date-time',
-            nullable: true,
+            example: 36,
           },
           weight: {
             type: 'number',
-            exclusiveMinimum: 0,
+            exclusiveMinimum: true,
+            minimum: 0,
           },
           photoUrl: {
             type: 'string',
@@ -545,6 +539,17 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
 
       Pet: {
         type: 'object',
+        required: [
+          'id',
+          'name',
+          'species',
+          'breed',
+          'ageInMonths',
+          'weight',
+          'userId',
+          'createdAt',
+          'updatedAt',
+        ],
         properties: {
           id: {
             type: 'string',
@@ -557,19 +562,17 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           species: {
             type: 'string',
             enum: ['Perro', 'Gato', 'Otro'],
+            example: 'Perro',
           },
           breed: {
             type: 'string',
-            nullable: true,
+            example: 'Golden Retriever',
           },
-          age: {
+          ageInMonths: {
             type: 'integer',
-            nullable: true,
-          },
-          birthDate: {
-            type: 'string',
-            format: 'date-time',
-            nullable: true,
+            minimum: 0,
+            example: 36,
+            description: 'Edad de la mascota expresada en meses.',
           },
           weight: {
             type: 'number',
@@ -577,8 +580,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           photoUrl: {
             type: 'string',
+            format: 'uri',
             nullable: true,
-            example: 'https://example.com/luna.jpg',
+            example: 'https://res.cloudinary.com/example/image/upload/luna.jpg',
           },
           userId: {
             type: 'string',
@@ -591,40 +595,6 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           updatedAt: {
             type: 'string',
             format: 'date-time',
-          },
-        },
-      },
-
-      PetDataResponse: {
-        type: 'object',
-        properties: {
-          data: {
-            $ref: '#/components/schemas/Pet',
-          },
-        },
-      },
-
-      PetListResponse: {
-        type: 'object',
-        properties: {
-          data: {
-            type: 'array',
-            items: {
-              $ref: '#/components/schemas/Pet',
-            },
-          },
-        },
-      },
-
-      PetMutationResponse: {
-        type: 'object',
-        properties: {
-          message: {
-            type: 'string',
-            example: 'Mascota creada correctamente',
-          },
-          data: {
-            $ref: '#/components/schemas/Pet',
           },
         },
       },

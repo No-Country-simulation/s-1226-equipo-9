@@ -4,27 +4,22 @@ import { AppError } from '../../errors/AppError.js';
 interface CreatePetInput {
   name: string;
   species: 'Perro' | 'Gato' | 'Otro';
-  breed?: string;
-  age?: number;
-  birthDate?: Date;
+  breed: string;
+  ageInMonths: number;
   weight: number;
-  photoUrl?: string;
+  photoUrl?: string | null;
 }
 
 interface UpdatePetInput {
   name?: string;
   species?: 'Perro' | 'Gato' | 'Otro';
-  breed?: string | null;
-  age?: number | null;
-  birthDate?: Date | null;
+  breed?: string;
+  ageInMonths?: number;
   weight?: number;
   photoUrl?: string | null;
 }
 
-export const createPet = async (
-  userId: string,
-  data: CreatePetInput
-) => {
+export const createPet = async (userId: string, data: CreatePetInput) => {
   return prisma.pet.create({
     data: {
       ...data,
