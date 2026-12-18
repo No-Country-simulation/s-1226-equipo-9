@@ -1,21 +1,32 @@
-import { Button } from '@/components/ui';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from "@/store/authStore";
+import { DashboardKpis } from "../components/DashboardKpis";
+import { PetsCarouselSection } from "../components/PetsCarouselSection";
+import { UpcomingRemindersSlot } from "../components/UpcomingRemindersSlot";
 
 export function DashboardPlaceholder() {
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
+
+  const todayFormatted = new Intl.DateTimeFormat("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
 
   return (
-    <div className="min-h-screen bg-background p-6 flex flex-col items-center justify-center gap-4 text-center">
-      <h1 className="text-2xl font-bold text-foreground">
-        ¡Hola, {user?.name ?? 'Usuario'}! 🐾
-      </h1>
-      <p className="text-sm text-muted-foreground">
-        Sesión iniciada correctamente. Aquí irá el Dashboard y la gestión de mascotas.
-      </p>
-      <Button variant="outline" onClick={logout}>
-        Cerrar sesión
-      </Button>
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col gap-1">
+        <p className="text-sm text-muted-foreground capitalize">
+          {todayFormatted}
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-balance">
+          Hola, <span className="capitalize">{user?.name || "Usuario"}</span>.
+          Así están tus mascotas.
+        </h1>
+      </section>
+
+      <DashboardKpis />
+      <PetsCarouselSection />
+      <UpcomingRemindersSlot />
     </div>
   );
 }
