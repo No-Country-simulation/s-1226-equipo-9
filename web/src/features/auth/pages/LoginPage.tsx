@@ -23,10 +23,16 @@ export function LoginPage() {
       title="Bienvenido de nuevo"
       subtitle="Ingresa a tu cuenta para cuidar la salud de tus mascotas"
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form
+        data-testid="login-form"
+        onSubmit={onSubmit}
+        className="space-y-4"
+        noValidate
+      >
         {serverError && (
           <div
             role="alert"
+            data-testid="login-error-message"
             className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
           >
             {serverError}
@@ -34,19 +40,22 @@ export function LoginPage() {
         )}
 
         <Input
+          data-testid="login-email-input"
           label="Correo electrónico"
           type="email"
           autoComplete="email"
           placeholder="aracely@example.com"
           error={errors.email?.message}
-          {...register('email')}
+          {...register("email")}
         />
-          <PasswordInput
+        <PasswordInput
+          data-testid="login-password-input"
           autoComplete="current-password"
           error={errors.password?.message}
-          {...register('password')}
+          {...register("password")}
         />
-         <button
+        <button
+          data-testid="login-forgot-password-button"
           type="button"
           onClick={() => setIsForgotOpen(true)}
           className="self-end text-sm font-medium text-primary hover:underline cursor-pointer"
@@ -55,6 +64,7 @@ export function LoginPage() {
         </button>
 
         <Button
+          data-testid="login-submit-button"
           type="submit"
           className="w-full"
           size="lg"
@@ -63,12 +73,11 @@ export function LoginPage() {
         >
           Iniciar sesión
         </Button>
-       
       </form>
-       <ForgotPasswordModal
-          isOpen={isForgotOpen}
-          onClose={() => setIsForgotOpen(false)}
-        />
+      <ForgotPasswordModal
+        isOpen={isForgotOpen}
+        onClose={() => setIsForgotOpen(false)}
+      />
     </AuthLayout>
   );
 }

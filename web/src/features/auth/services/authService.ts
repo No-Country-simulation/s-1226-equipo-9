@@ -2,7 +2,7 @@ import { apiClient } from "@/lib/api";
 import type { AuthResponse } from "@/types/api";
 import type { LoginPayload, RegisterPayload } from "../types/auth.types";
 import {
-  mapForgotPasswordError,
+  // mapForgotPasswordError, // TODO: Descomentar cuando backend despliegue /auth/forgot-password
   mapLoginError,
   mapRegisterError,
 } from "./auth.errors";
@@ -40,15 +40,18 @@ export const authService = {
   },
 
   async requestPasswordReset(email: string): Promise<{ message: string }> {
-    if (USE_MOCKS) return authMockService.requestPasswordReset(email);
-    try {
-      const { data } = await apiClient.post<{ message: string }>(
-        "/auth/forgot-password",
-        { email },
-      );
-      return data;
-    } catch (error) {
-      throw mapForgotPasswordError(error);
-    }
+    // TODO: Usar endpoint real cuando backend despliegue POST /api/v1/auth/forgot-password
+    return authMockService.requestPasswordReset(email);
+
+    // if (USE_MOCKS) return authMockService.requestPasswordReset(email);
+    // try {
+    //   const { data } = await apiClient.post<{ message: string }>(
+    //     "/auth/forgot-password",
+    //     { email },
+    //   );
+    //   return data;
+    // } catch (error) {
+    //   throw mapForgotPasswordError(error);
+    // }
   },
 };
