@@ -5,10 +5,14 @@
 ---
 
 ## Flujo 1: Autenticación y Perfil de Mascota
-1. **Registro / Login:** El usuario ingresa correo y contraseña -> Recibe token JWT -> Redirige a Dashboard.
+1. **Registro / Login/ recuperación **
+  * **Registro:** El usuario ingresa nombre, correo y contraseña (validada en tiempo real) -> Recibe token JWT -> Muestra notificación *Toast* (`"¡Cuenta creada con éxito!"`) -> Redirige a Dashboard.
+   * **Login:** El usuario ingresa correo y contraseña -> Recibe token JWT persistido -> Redirige a Dashboard (protegido contra acceso sin sesión).
+   * **Recuperación de contraseña:** Desde Login, abre modal de recuperación -> Ingresa correo -> Solicita enlace (`POST /auth/forgot-password`) -> Muestra confirmación y regresa a Login.
 2. **Crear Mascota:** El usuario completa el formulario de mascota.
-   * *Campos MVP:* Nombre, Especie (Perro, Gato, Otro), Raza, Edad (o fecha nacimiento), Peso (kg), Foto (URL o archivo opcional).
+   * *Campos MVP:* Nombre, Especie (Perro, Gato, Otro), Raza, Edad (en meses enteros, `ageInMonths`), Peso (kg), Foto (URL de Cloudinary o archivo opcional).
 
+   
 ## Flujo 2: Registro de Salud (Vacunas, Desparasitación, Citas)
 1. El usuario selecciona una mascota y hace clic en **"Agregar Registro Médico"**.
 2. Selecciona la categoría (`type`): `VACCINE` | `DEWORMING` | `VET_VISIT`.
