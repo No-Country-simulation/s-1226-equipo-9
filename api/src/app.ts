@@ -12,9 +12,21 @@ const app = express();
 
 app.use(express.json());
 
+const allowedOrigins = [
+  env.frontendUrl.replace(/\/+$/, ''),
+  'http://localhost:5173',
+];
+
 app.use(
   cors({
-    origin: env.frontendUrl,
+    origin: (origin, callback) => {
+      const isAllowed =
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+
+      callback(null, isAllowed);
+    },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
@@ -34,11 +46,7 @@ app.get('/api-docs.json', (_req, res) => {
   res.status(200).json(openApiSpec);
 });
 
-app.use(
-  '/api-docs',
-  swaggerUi.serve,
-  swaggerUi.setup(openApiSpec)
-);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 app.use('/api/v1', apiRouter);
 
