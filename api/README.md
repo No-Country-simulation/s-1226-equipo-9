@@ -8,20 +8,20 @@ Este servicio proporciona la lógica de negocio, autenticación, persistencia de
 
 ## 🚀 Stack Tecnológico
 
-| Tecnología | Descripción |
-|---|---|
-| Node.js | Entorno de ejecución |
-| Express 5 | Framework para API REST |
-| TypeScript | Lenguaje de desarrollo |
-| PostgreSQL | Base de datos relacional |
-| Prisma ORM 7 | ORM y gestión de acceso a datos |
-| Zod | Validación de datos |
-| JWT | Autenticación mediante tokens |
-| Bcrypt | Hash de contraseñas |
-| Docker / Docker Compose | Entorno local de base de datos |
-| Swagger / OpenAPI | Documentación interactiva |
-| Vitest | Testing |
-| Supertest | Pruebas HTTP |
+| Tecnología              | Descripción                     |
+| ----------------------- | ------------------------------- |
+| Node.js                 | Entorno de ejecución            |
+| Express 5               | Framework para API REST         |
+| TypeScript              | Lenguaje de desarrollo          |
+| PostgreSQL              | Base de datos relacional        |
+| Prisma ORM 7            | ORM y gestión de acceso a datos |
+| Zod                     | Validación de datos             |
+| JWT                     | Autenticación mediante tokens   |
+| Bcrypt                  | Hash de contraseñas             |
+| Docker / Docker Compose | Entorno local de base de datos  |
+| Swagger / OpenAPI       | Documentación interactiva       |
+| Vitest                  | Testing                         |
+| Supertest               | Pruebas HTTP                    |
 
 ---
 
@@ -34,27 +34,43 @@ api/
 │   └── schema.prisma
 │
 ├── src/
-│   ├── config/          # Configuración y variables de entorno
-│   ├── controllers/     # Controladores HTTP
-│   ├── docs/            # Documentación OpenAPI
-│   ├── middlewares/     # Middlewares de Express
-│   ├── routes/          # Definición de rutas
-│   ├── services/        # Lógica de negocio
-│   ├── validators/      # Esquemas de validación Zod
-│   ├── app.ts           # Configuración de Express
-│   └── server.ts        # Inicio del servidor
+│   ├── modules/
+│   │   └── pets/
+│   │       ├── pets.controller.ts
+│   │       ├── pets.routes.ts
+│   │       ├── pets.service.ts
+│   │       ├── pets.types.ts
+│   │       └── pets.validation.ts
+│   │
+│   ├── config/
+│   ├── controllers/
+│   ├── docs/
+│   ├── errors/
+│   ├── generated/
+│   ├── middlewares/
+│   ├── routes/
+│   │   ├── auth.routes.ts
+│   │   └── index.ts
+│   ├── services/
+│   ├── types/
+│   ├── utils/
+│   ├── validators/
+│   ├── app.ts
+│   └── server.ts
 │
-├── tests/               # Pruebas automatizadas (si corresponde)
-├── .env.example        # Plantilla de variables de entorno
-├── .env.local          # Variables locales (no versionar)
-├── .env.neon           # Variables Neon (no versionar)
+├── tests/
+├── .env.example
 ├── package.json
 ├── package-lock.json
 ├── prisma.config.ts
 └── tsconfig.json
 ```
 
-*La estructura puede ampliarse a medida que se incorporen nuevos módulos funcionales.*
+### Organización modular
+
+El backend adopta una arquitectura modular por dominio.
+
+Cada módulo agrupa sus rutas, controladores, servicios, validaciones y tipos. Los componentes compartidos, como middlewares, configuración, errores y utilidades, permanecen fuera de los módulos.
 
 ---
 
@@ -140,10 +156,10 @@ Los datos deben persistir mediante el volumen configurado en Docker Compose.
 
 El proyecto contempla dos entornos de conexión:
 
-| Entorno | Base de datos | Archivo |
-|---|---|---|
-| Local | PostgreSQL en Docker | `.env.local` |
-| Compartido | PostgreSQL en Neon | `.env.neon` |
+| Entorno    | Base de datos        | Archivo      |
+| ---------- | -------------------- | ------------ |
+| Local      | PostgreSQL en Docker | `.env.local` |
+| Compartido | PostgreSQL en Neon   | `.env.neon`  |
 
 ### Desarrollo local
 
