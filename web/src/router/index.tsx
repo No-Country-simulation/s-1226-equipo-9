@@ -28,6 +28,11 @@ const loadDashboardPlaceholder = async () => {
   return { Component: DashboardPlaceholder };
 };
 
+const loadPetsPage = async () => {
+  const { PetsPage } = await import("@/features/pets/pages/PetsPage");
+  return { Component: PetsPage };
+};
+
 export const router = createBrowserRouter([
   {
     element: (
@@ -65,9 +70,13 @@ export const router = createBrowserRouter([
               },
               {
                 path: ROUTES.pets,
+                lazy: loadPetsPage,
+              },
+              {
+                path: ROUTES.petDetail,
                 element: (
-                  <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-500">
-                    Módulo de Mascotas (en construcción)
+                  <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
+                    Detalle de Mascota (en construcción - FE-03.4)
                   </div>
                 ),
               },
