@@ -14,6 +14,7 @@ s-1226-equipo-9/
     .eslintrc.js
     .eslintrc.js.bak
     .gitignore
+    .gitignore.bak
     .prettierrc
     .prettierrc.bak
     package-lock.json
@@ -23,9 +24,11 @@ s-1226-equipo-9/
     tsconfig.json.bak
     src/
       app.ts
+      app.ts.bak
       config
       controllers
       index.ts
+      index.ts.bak
       lib
       middlewares
       routes
@@ -104,9 +107,9 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
 ## api\package.json
 ```
 {
-  "name": "pet-health-tracker-api",
+  "name": "backend",
   "version": "1.0.0",
-  "description": "Backend for Pet Health Tracker",
+  "description": "",
   "main": "src/index.ts",
   "scripts": {
     "dev": "ts-node-dev src/app.ts",
@@ -118,26 +121,16 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "bcrypt": "^5.0.1",
-    "express": "^4.18.2",
-    "jsonwebtoken": "^9.0.0",
-    "prisma": "^4.7.0",
-    "reflect-metadata": "^0.1.13",
-    "@prisma/client": "^4.16.2",
-    "dotenv": "^16.3.1"
+    "express": "^4.17.1",
+    "typescript": "^4.6.2",
+    "@types/express": "^4.17.13"
   },
   "devDependencies": {
-    "@types/bcrypt": "^5.0.0",
-    "@types/express": "^4.17.18",
-    "@types/jsonwebtoken": "^9.0.2",
-    "@types/node": "^18.11.9",
-    "eslint": "^8.38.0",
-    "eslint-config-prettier": "^8.8.0",
-    "eslint-plugin-import": "^2.27.5",
-    "eslint-plugin-node": "^11.1.0",
-    "eslint-plugin-prettier": "^4.0.0",
-    "ts-node-dev": "^2.0.0",
-    "typescript": "^4.8.3"
+    "@types/node": "^18.0.0",
+    "eslint": "^8.23.1",
+    "eslint-config-prettier": "^8.5.0",
+    "eslint-plugin-import": "^2.6.0",
+    "ts-node-dev": "^2.0.0"
   }
 }
 
@@ -154,10 +147,10 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "outDir": "./dist",
-    "moduleResolution": "node"
+    "rootDir": "./src"
   },
   "include": [
-    "src"
+    "src/**/*"
   ]
 }
 
@@ -346,5 +339,17 @@ Devuelve el resumen general de todas las mascotas del usuario y alertas de los p
       "petName": "Max",
       "type": "VACCINE",
       "title": "Refuerzo Rabia",
-      "dueDa
-... [TRUNCADO]
+      "dueDate": "2026-12-12"
+    }
+  ]
+}
+```
+
+---
+
+## 6. Espacio Reservado: Inteligencia Artificial (`/ai`)
+*(A definir en conjunto con el AI Engineer del equipo)*
+
+### `POST /ai/nutrition-suggestion` 
+Endpoint sugeri
+```
