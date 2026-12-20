@@ -1,0 +1,111 @@
+BE-001 - Inicializar proyecto Backend (Node.js + Express + TypeScript) en la carpeta api/.
+Crear api/package.json con scripts dev/build/start/lint, api/tsconfig.json, estructura de carpetas
+src/routes, src/controllers, src/services, src/middlewares, src/config, src/lib, api/src/app.ts
+(creacion de la app) y api/src/index.ts (arranque del servidor, separados), config ESLint + Prettier.
+Criterios: TypeScript compila sin errores, sin secretos en el repo.
+---
+BE-002 - Configuracion centralizada de variables de entorno.
+Crear api/src/config/env.ts: carga dotenv, valida DATABASE_URL, PORT y JWT_SECRET al iniciar
+(error claro nombrando la variable que falta), distingue desarrollo/produccion.
+Crear api/.env.example sin credenciales reales. Verificar .env en .gitignore.
+---
+BE-003 - Servidor Express y middleware globales.
+api/src/app.ts: express.json(), CORS para el dominio del frontend, logging de solicitudes,
+endpoint GET /health que devuelve 200. La creacion de la app separada del listen (index.ts).
+Puerto desde variables de entorno, nada hardcodeado.
+---
+BE-005 - Configurar Prisma y conectar PostgreSQL (Neon).
+Instalar prisma y @prisma/client. api/prisma/schema.prisma con datasource postgresql usando
+env(DATABASE_URL). Crear api/src/lib/prisma.ts con instancia reutilizable de PrismaClient,
+conexion/desconexion controlada y manejo de errores de conexion.
+---
+BE-006 - Modelo de datos inicial en Prisma.
+Modelos User, Pet, HealthRecord, NutritionPlan con UUIDs. Enums: Species (DOG, CAT, OTHER),
+HealthCategory (VACCINE, DEWORMING, VET_VISIT), DietType (BALANCED, SOFT, LOW_CARB, SUPPLEMENT, OTHER).
+Relaciones con claves foraneas, eliminacion en cascada de registros al borrar mascota,
+indices para consultas frecuentes. Campos obligatorios y opcionales segun el MVP.
+---
+BE-007 - Migraciones de base de datos con Prisma.
+Scripts npm migrate:dev y migrate:deploy. Documentar el flujo de migraciones en api/README.md.
+Nunca usar prisma db push como despliegue habitual.
+---
+BE-008 - Registro de usuarios. POST /api/v1/auth/register
+Entrada: nombre, email, password. Validar datos, rechazar email duplicado (409),
+hashear con bcrypt, persistir en PostgreSQL, devolver usuario + token JWT con HTTP 201.
+Nunca exponer el hash ni informacion sensible.
+---
+BE-009 - Inicio de sesion. POST /api/v1/auth/login
+Validar email y password con bcrypt compare. Mismo mensaje de error para email inexistente
+y password incorrecta (401). JWT con el id del usuario, secreto desde env, expiracion configurable.
+Devuelve usuario + token.
+---
+BE-010 - Middleware de autenticacion JWT.
+Leer el header Authorization con formato Bearer, validar firma y expiracion.
+401 si falta, es invalido o esta vencido. Inyectar el usuario autenticado en el request.
+Las rutas publicas de auth siguen funcionando sin token.
+---
+BE-011 - Recuperacion de contraseña. POST /api/v1/auth/forgot-password y POST /api/v1/auth/reset-password
+Forgot genera token temporal unico con expiracion, almacenado hasheado, de un solo uso.
+Reset valida el token y establece la nueva contraseña hasheada. Envio de correo via servicio
+configurable (si no hay SMTP, log por consola).
+---
+BE-012 - Autorizacion y aislamiento de datos por usuario.
+Validacion centralizada de propiedad de recursos: cada usuario solo accede a sus mascotas y
+registros. Aplicar en lectura, actualizacion y eliminacion de mascotas, historial medico y
+nutricion. 403 o 404 segun politica. La autorizacion se verifica en el backend.
+---
+BE-013 - Crear mascota. POST /api/v1/pets
+Campos: nombre, especie (DOG/CAT/OTHER), raza, fecha de nacimiento o edad, peso (positivo),
+photoUrl opcional. Validar obligatorios, asociar al usuario autenticado, devolver 201 con datos.
+---
+BE-014 - Listar y consultar mascotas. GET /api/v1/pets y GET /api/v1/pets/:id
+Solo mascotas del usuario autenticado. 404 si no existe o no pertenece al usuario.
+---
+BE-015 - Actualizar mascota. PUT /api/v1/pets/:id
+Solo el propietario. Validar datos antes de persistir, manejar inexistentes (404),
+devolver la informacion actualizada.
+---
+BE-016 - Eliminar mascota. DELETE /api/v1/pets/:id
+Solo el propietario. Eliminacion en cascada de registros medicos y nutricionales asociados,
+integridad referencial intacta, devolver 204.
+---
+BE-017 - Crear registro medico. POST /api/v1/pets/:petId/health-records
+Categorias VACCINE, DEWORMING, VET_VISIT. Campos: type, title, visitReason (obligatorio solo
+si VET_VISIT), dosage opcional, appliedDate, nextDate, notes, fileUrl.
+Validar propiedad de la mascota. Devolver 201.
+---
+BE-018 - Listar y filtrar registros medicos. GET /api/v1/pets/:petId/health-records
+Filtros por categoria, fecha y proxima fecha. Ordenados cronologicamente.
+Lista vacia si no hay registros. Validar propiedad.
+---
+BE-019 - Actualizar y eliminar registro medico.
+PUT y DELETE /api/v1/pets/:petId/health-records/:recordId
+Solo propietario. Validaciones segun categoria. Manejar registros inexistentes (404).
+---
+BE-020 - Crear plan nutricional. POST /api/v1/pets/:petId/nutrition
+Campos: dietType (enum), description obligatoria, schedule[] en formato HH:mm (se admite mas
+de un horario), reminderActive obligatorio. Validar propiedad de la mascota. Devolver 201.
+---
+BE-021 - Gestionar planes nutricionales.
+GET /api/v1/pets/:petId/nutrition, PUT y DELETE /api/v1/pets/:petId/nutrition/:planId
+Validar propiedad y reusar las validaciones de horarios y tipos de dieta al actualizar.
+---
+BE-023 - Generacion de eventos y recordatorios.
+Servicio que construye eventos proximos a partir de nextDate de los registros medicos y los
+horarios de alimentacion activos. Eventos con fecha, categoria y mascota asociada, sin
+duplicados, zona horaria consistente. Base para el calendario.
+---
+BE-024 - Calendario. GET /api/v1/calendar?startDate=&endDate=
+Eventos de las mascotas del usuario autenticado dentro del rango pedido.
+Validar fechas, ordenar por fecha.
+---
+BE-004 - Dockerizar el backend.
+api/Dockerfile: imagen base Node.js, instalacion reproducible de dependencias, build de
+TypeScript, comando de arranque. api/.dockerignore excluyendo node_modules y .env.
+Variables inyectadas por entorno, DATABASE_URL para conectar Neon. Documentar build y run
+en api/README.md.
+---
+BE-022 - Documentar el backend.
+api/README.md con instalacion, configuracion, entornos Docker y Neon, comandos npm y prisma,
+estructura de carpetas. api/.env.example completo sin secretos. Swagger/OpenAPI en /api-docs
+documentando los endpoints implementados con esquemas y codigos HTTP. Actualizar .gitignore.
