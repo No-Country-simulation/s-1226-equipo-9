@@ -8,6 +8,28 @@ s-1226-equipo-9/
   issues.txt
   .github/
     pull_request_template.md
+  api/
+    .env
+    .env.example
+    .eslintrc.js
+    .eslintrc.js.bak
+    .gitignore
+    .prettierrc
+    .prettierrc.bak
+    package-lock.json
+    package.json
+    package.json.bak
+    tsconfig.json
+    tsconfig.json.bak
+    src/
+      app.ts
+      config
+      controllers
+      index.ts
+      lib
+      middlewares
+      routes
+      services
   docs/
     API_CONTRACT.md
     ARCHITECTURE.md
@@ -76,6 +98,78 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
 2. Crea una rama desde `develop` siguiendo el formato `feature/nombre-modulo`.
 3. Asegúrate de que tu código pase el *linter* antes de abrir un Pull Request.
 4. Solicita revisión de al menos un compañero de área antes de hacer *merge*.
+
+```
+
+## api\package.json
+```
+{
+  "name": "pet-health-tracker-api",
+  "version": "1.0.0",
+  "description": "Backend for Pet Health Tracker",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "ts-node-dev src/app.ts",
+    "build": "tsc --skipLibCheck",
+    "start": "node dist/app.js",
+    "lint": "eslint . --ext .js,.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.0.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.0",
+    "prisma": "^4.7.0",
+    "reflect-metadata": "^0.1.13",
+    "@prisma/client": "^4.16.2",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.0",
+    "@types/express": "^4.17.18",
+    "@types/jsonwebtoken": "^9.0.2",
+    "@types/node": "^18.11.9",
+    "eslint": "^8.38.0",
+    "eslint-config-prettier": "^8.8.0",
+    "eslint-plugin-import": "^2.27.5",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-prettier": "^4.0.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^4.8.3"
+  }
+}
+
+```
+
+## api\tsconfig.json
+```
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "commonjs",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "outDir": "./dist",
+    "moduleResolution": "node"
+  },
+  "include": [
+    "src"
+  ]
+}
+
+```
+
+## api\.env.example
+```
+# Copiar a .env y completar
+NODE_ENV=development
+PORT=3000
+DATABASE_URL=postgresql://usuario:password@localhost:5432/pettracker
+JWT_SECRET=cambiar-este-secreto
 
 ```
 
@@ -252,17 +346,5 @@ Devuelve el resumen general de todas las mascotas del usuario y alertas de los p
       "petName": "Max",
       "type": "VACCINE",
       "title": "Refuerzo Rabia",
-      "dueDate": "2026-12-12"
-    }
-  ]
-}
-```
-
----
-
-## 6. Espacio Reservado: Inteligencia Artificial (`/ai`)
-*(A definir en conjunto con el AI Engineer del equipo)*
-
-### `POST /ai/nutrition-suggestion` 
-Endpoint sugeri
-```
+      "dueDa
+... [TRUNCADO]
