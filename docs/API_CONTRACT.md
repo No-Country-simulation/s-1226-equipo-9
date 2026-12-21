@@ -89,6 +89,23 @@ Inicia sesión y devuelve el token JWT.
   }
 }
 ```
+### `POST /auth/forgot-password` *(Pendiente de implementación en Backend)*
+Solicita el envío de un enlace de recuperación de contraseña al correo registrado.
+* **Request Body:**
+```json
+{
+  "email": "aracely@example.com"
+}
+```
+* **Response (`200 OK`):**
+```json
+{
+  "message": "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+}
+```
+
+
+
 
 ### Autenticación de rutas privadas
 Las rutas privadas requieren el encabezado:
