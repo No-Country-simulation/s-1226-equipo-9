@@ -33,6 +33,11 @@ const loadPetsPage = async () => {
   return { Component: PetsPage };
 };
 
+const loadPetDetailPage = async () => {
+  const { PetDetailPage } = await import("@/features/pets/pages/PetDetailPage");
+  return { Component: PetDetailPage };
+};
+
 export const router = createBrowserRouter([
   {
     element: (
@@ -71,6 +76,10 @@ export const router = createBrowserRouter([
               {
                 path: ROUTES.pets,
                 lazy: loadPetsPage,
+              },
+              {
+                path: ROUTES.petDetail,
+                lazy: loadPetDetailPage,
               },
               {
                 path: ROUTES.petDetail,

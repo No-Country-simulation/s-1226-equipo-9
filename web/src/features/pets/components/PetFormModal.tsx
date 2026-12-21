@@ -34,7 +34,7 @@ export function PetFormModal({
     <Modal
       isOpen={isOpen}
       onClose={() => !isSubmitting && onClose()}
-      title={isEditing ? `Editar a ${petToEdit?.name}` : 'Agregar Mascota'}
+      title={isEditing ? `Editar a ${petToEdit?.name}` : "Agregar Mascota"}
       description="Completa los datos básicos de tu compañero."
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-1">
@@ -54,23 +54,7 @@ export function PetFormModal({
           onError={setSubmitError}
         />
 
-        <PetFormFields
-          name={values.name}
-          species={values.species}
-          breed={values.breed}
-          birthDate={values.birthDate}
-          ageYears={values.ageYears}
-          ageMonths={values.ageMonths}
-          weight={values.weight}
-          errors={errors}
-          onNameChange={setters.setName}
-          onSpeciesChange={setters.setSpecies}
-          onBreedChange={setters.setBreed}
-          onBirthDateChange={setters.setBirthDate}
-          onAgeYearsChange={setters.setAgeYears}
-          onAgeMonthsChange={setters.setAgeMonths}
-          onWeightChange={setters.setWeight}
-        />
+        <PetFormFields values={values} setters={setters} errors={errors} />
 
         <PetFormActions
           isEditing={isEditing}
