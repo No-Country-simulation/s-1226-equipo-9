@@ -5,6 +5,7 @@ import {
   PublicOnlyRoute,
 } from "@/features/auth/components/RouteGuards";
 import { ROUTES } from "./paths";
+import { MainLayout } from "@/components/layout/MainLayout";
 
 const loadLandingPage = async () => {
   const { LandingPage } = await import("@/features/landing/LandingPage");
@@ -56,8 +57,29 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
-            path: ROUTES.dashboard,
-            lazy: loadDashboardPlaceholder,
+            element: <MainLayout />,
+            children: [
+              {
+                path: ROUTES.dashboard,
+                lazy: loadDashboardPlaceholder,
+              },
+              {
+                path: ROUTES.pets,
+                element: (
+                  <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-500">
+                    Módulo de Mascotas (en construcción)
+                  </div>
+                ),
+              },
+              {
+                path: ROUTES.calendar,
+                element: (
+                  <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+                    Módulo de Calendario (en construcción)
+                  </div>
+                ),
+              },
+            ],
           },
         ],
       },
