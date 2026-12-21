@@ -18,6 +18,12 @@ Registra un nuevo usuario en la plataforma.
   "password": "Password123!"
 }
 ```
+
+**Reglas de validación:**
+* `name`: Obligatorio, entre 2 y 100 caracteres.
+* `email`: Obligatorio, con formato de correo válido. Se normaliza a minúsculas y debe ser único.
+* `password`: Obligatoria, entre 8 y 50 caracteres, con al menos una mayúscula, una minúscula y un número.
+
 * **Response (`201 Created`):**
 ```json
 {
@@ -25,6 +31,30 @@ Registra un nuevo usuario en la plataforma.
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 ```
+
+**Errores:**
+* `400 VALIDATION_ERROR`: Datos inválidos.
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Datos inválidos",
+    "details": [
+      { "field": "password", "message": "La contraseña debe incluir al menos una mayúscula, una minúscula y un número" }
+    ]
+  }
+}
+```
+* `409 EMAIL_ALREADY_REGISTERED`: El correo ya está registrado.
+```json
+{
+  "error": {
+    "code": "EMAIL_ALREADY_REGISTERED",
+    "message": "El correo ya está registrado"
+  }
+}
+```
+* `500 INTERNAL_ERROR`: Error interno genérico, sin detalles sensibles.
 
 ### `POST /auth/login`
 Inicia sesión y devuelve el token JWT.
@@ -35,7 +65,55 @@ Inicia sesión y devuelve el token JWT.
   "password": "Password123!"
 }
 ```
-* **Response (`200 OK`):** Misma estructura que `/auth/register`.
+
+**Reglas de validación:**
+* `email`: Obligatorio, con formato de correo válido. Se normaliza a minúsculas y se eliminan espacios.
+* `password`: Obligatoria, no vacía y con un máximo de 50 caracteres. En login no se exige la complejidad del registro.
+
+* **Response (`200 OK`):**
+```json
+{
+  "user": { "id": "uuid-123", "name": "Aracely", "email": "aracely@example.com" },
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**Errores:**
+* `400 VALIDATION_ERROR`: Datos inválidos.
+* `401 INVALID_CREDENTIALS`: Se devuelve el mismo mensaje tanto si el correo no existe como si la contraseña es incorrecta.
+```json
+{
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Correo o contraseña incorrectos"
+  }
+}
+```
+
+### Autenticación de rutas privadas
+Las rutas privadas requieren el encabezado:
+```http
+Authorization: Bearer <token>
+```
+El token debe estar firmado con `JWT_SECRET`, no estar expirado e incluir el identificador del usuario en el claim `sub`.
+
+**Errores (`401`):**
+| Caso | `code` | `message` |
+|---|---|---|
+| Falta el header | `AUTH_TOKEN_REQUIRED` | `Token de autenticación requerido` |
+| Formato distinto a Bearer | `INVALID_AUTH_FORMAT` | `Formato de autenticación inválido. Use Bearer <token>` |
+| Firma inválida, token expirado o sin `sub` | `INVALID_TOKEN` | `Token inválido o expirado` |
+
+```json
+{
+  "error": {
+    "code": "INVALID_TOKEN",
+    "message": "Token inválido o expirado"
+  }
+}
+```
+
+Las rutas `/health` y `/auth/*` son públicas y no requieren token.
 
 ---
 

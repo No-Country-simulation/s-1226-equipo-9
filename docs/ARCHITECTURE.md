@@ -55,10 +55,115 @@ web/src/
 
 ---
 
+
 ## 5. Arquitectura Backend (`/api`)
-*(Sección reservada para que el equipo de Backend complete su framework, ORM y estructura de carpetas)*
 * **Base de Datos confirmada:** PostgreSQL alojado en **Neon**.
-* **Entidades funcionales requeridas:** `Professional` (agenda privada del usuario), `Appointment` (turno futuro asociado a una mascota y opcionalmente a un profesional) y `HealthRecord` (`VET_VISIT` para visitas realizadas). El backend debe evitar duplicar los datos del profesional dentro del turno, salvo el snapshot definido para preservar contexto histórico al eliminarlo.
+### Entidades funcionales requeridas por la aplicación
+
+Además de las entidades existentes, el backend debe contemplar:
+
+- `Pet`: incluye antecedentes de salud opcionales (`healthBackground`) con condiciones, alergias y medicación actual.
+- `Professional`: agenda privada del usuario para veterinarios y clínicas.
+- `Appointment`: turno futuro asociado a una mascota y opcionalmente a un profesional.
+- `HealthRecord`: registro de vacunas, desparasitaciones y visitas veterinarias realizadas.
+
+Los turnos futuros deben mantenerse separados de los registros `VET_VISIT`. El backend debe evitar duplicar los datos del profesional dentro del turno. Si se elimina un profesional, debe conservarse un snapshot con su nombre, tipo, teléfono y dirección, o utilizar eliminación lógica.
+
+### Stack tecnológico
+
+- **Runtime:** Node.js.
+- **Framework:** Express 5.
+- **Lenguaje:** TypeScript.
+- **ORM:** Prisma 7.
+- **Base de datos:** PostgreSQL (Neon para entorno compartido y Docker Compose para desarrollo local).
+- **Validación:** Zod.
+- **Autenticación:** JWT.
+- **Hash de contraseñas:** bcrypt.
+- **Documentación:** Swagger / OpenAPI.
+
+### Organización del código
+
+El backend utiliza una organización modular por dominio para agrupar los componentes relacionados con cada funcionalidad.
+
+Los módulos contienen sus propias rutas, controladores, servicios, validaciones y tipos. Los componentes compartidos permanecen en carpetas globales.
+
+```text
+api/src/
+├── config/
+├── errors/
+├── middlewares/
+├── modules/
+│   ├── pets/
+│   │   ├── pets.controller.ts
+│   │   ├── pets.routes.ts
+│   │   ├── pets.service.ts
+│   │   ├── pets.types.ts
+│   │   └── pets.validation.ts
+│   └── auth/                 # Pendiente de modularización
+├── routes/
+│   ├── auth.routes.ts        # Estructura legacy temporal
+│   └── index.ts
+├── types/
+├── utils/
+├── app.ts
+└── server.ts
+```
+
+### Responsabilidades
+
+- **modules/**: agrupa la implementación de cada dominio funcional.
+- **config/**: centraliza la configuración y conexión a servicios externos.
+- **middlewares/**: contiene validaciones de solicitudes, autenticación y manejo de errores.
+- **routes/index.ts**: registra los routers de los distintos módulos y centraliza las rutas de la API.
+- **errors/**: define errores controlados de la aplicación.
+- **utils/**: contiene funciones reutilizables.
+- **docs/**: mantiene la documentación OpenAPI.
+- **generated/**: contiene el cliente Prisma generado automáticamente.
+
+La organización modular se irá extendiendo a medida que se incorporen nuevas funcionalidades y se refactoricen los componentes existentes.
+
+### Flujo de una petición HTTP
+
+1. La solicitud ingresa a Express mediante `app.ts`.
+2. Se ejecutan los middlewares globales.
+3. La solicitud se deriva al router principal `routes/index.ts`.
+4. El router principal delega en el módulo correspondiente.
+5. Las rutas ejecutan los middlewares de validación o autenticación que correspondan.
+6. El controlador recibe la solicitud y delega la operación al servicio.
+7. El servicio ejecuta la lógica de negocio y accede a la base de datos mediante Prisma.
+8. La respuesta se devuelve al cliente o se deriva al middleware centralizado de errores.
+
+### Base de datos y migraciones
+
+PostgreSQL se utiliza como sistema de persistencia.
+
+El proyecto contempla:
+- PostgreSQL local mediante Docker Compose.
+- PostgreSQL compartido mediante Neon.
+
+Prisma administra el esquema, las migraciones y el acceso a los datos.
+
+Las migraciones se almacenan en `api/prisma/migrations` y se aplican mediante:
+
+```bash
+npx prisma migrate deploy
+```
+
+### Manejo de errores
+
+Las excepciones controladas se gestionan mediante `AppError` y un middleware centralizado.
+
+La estructura de respuesta de error sigue el formato:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Descripción del error",
+    "details": []
+  }
+}
+```
 
 ---
 

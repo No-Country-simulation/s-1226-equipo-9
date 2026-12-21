@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PetSpecies {
+  Perro
+  Gato
+  Otro
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  pets Pet[]
+
+  @@map("users")
+}
+
+model Pet {
+  id           String     @id @default(uuid())
+  name         String
+  species      PetSpecies
+  breed        String
+  ageInMonths  Int         @map("age_in_months")
+  weight       Float
+  photoUrl     String?     @map("photo_url")
+
+  userId       String      @map("user_id")
+  user         User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("pets")
+}
