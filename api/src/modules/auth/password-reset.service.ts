@@ -2,6 +2,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcrypt';
 
 import { prisma } from '../../config/database.js';
+import { env } from '../../config/env.js';
+import { sendPasswordResetEmail } from '../../config/mailer.js';
 import { AppError } from '../../errors/AppError.js';
 
 import type {
@@ -18,16 +20,14 @@ const hashToken = (token: string): string => {
 
 export const requestPasswordReset = async (
   input: ForgotPasswordInput
-): Promise<string | null> => {
+): Promise<void> => {
   const email = input.email.trim().toLowerCase();
 
   const user = await prisma.user.findUnique({
     where: { email },
   });
 
-  if (!user) {
-    return null;
-  }
+  if (!user) return;
 
   const token = randomBytes(32).toString('hex');
   const tokenHash = hashToken(token);
@@ -57,7 +57,24 @@ export const requestPasswordReset = async (
     });
   });
 
-  return token;
+  const resetUrl = new URL('/reset-password', env.frontendUrl);
+  resetUrl.searchParams.set('token', token);
+
+  try {
+    await sendPasswordResetEmail(user.email, resetUrl.toString());
+  } catch (error) {
+    await prisma.passwordResetToken.updateMany({
+      where: {
+        tokenHash,
+        usedAt: null,
+      },
+      data: {
+        usedAt: new Date(),
+      },
+    });
+
+    throw error;
+  }
 };
 
 export const resetPassword = async (
@@ -65,8 +82,6 @@ export const resetPassword = async (
 ): Promise<void> => {
   const tokenHash = hashToken(input.token);
   const now = new Date();
-
-  const passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_ROUNDS);
 
   await prisma.$transaction(async (tx) => {
     const resetToken = await tx.passwordResetToken.findUnique({
@@ -103,6 +118,8 @@ export const resetPassword = async (
         'El token es inválido o expiró'
       );
     }
+
+    const passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_ROUNDS);
 
     await tx.user.update({
       where: { id: resetToken.userId },
