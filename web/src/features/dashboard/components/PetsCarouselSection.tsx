@@ -1,32 +1,22 @@
-// Carrusel Horizontal + botón de "Agregar mascota"
-import { useEffect, useState } from "react";
-import { Plus, Cat, Dog, PawPrint } from "lucide-react";
+import { useState } from "react";
+import { Cat, Dog, PawPrint, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import type { Pet } from "@/types/api";
 import { ROUTES } from "@/router/paths";
-import { petMockService } from "@/features/pets/services/pet.mock";
+import { usePetStore } from "@/store/petStore";
+import type { CreatePetPayload } from "@/features/pets/types/pet.types";
+import { PetFormModal } from "@/features/pets/components/PetFormModal";
 
 export function PetsCarouselSection() {
   const navigate = useNavigate();
-  const [pets, setPets] = useState<Pet[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const pets = usePetStore((state) => state.pets);
+  const isLoading = usePetStore((state) => state.isLoading);
+  const addPet = usePetStore((state) => state.addPet);
 
-  useEffect(() => {
-    let isMounted = true;
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-    petMockService
-      .getAll()
-      .then((data) => {
-        if (isMounted) setPets(data);
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const handleCreatePet = async (payload: CreatePetPayload) => {
+    await addPet(payload);
+  };
 
   return (
     <section aria-labelledby="pets-carousel" className="flex flex-col gap-3">
@@ -44,10 +34,10 @@ export function PetsCarouselSection() {
       </div>
 
       <div className="flex gap-3 overflow-x-auto pb-1">
-        {/* Botón fijo para agregar mascota */}
         <button
           type="button"
-          onClick={() => navigate(ROUTES.pets)}
+          onClick={() => setIsCreateModalOpen(true)}
+          data-testid="dashboard-add-pet-button"
           className="flex w-28 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/40 bg-primary-soft/50 p-3 text-center text-primary outline-none transition-colors hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span className="flex size-16 items-center justify-center rounded-full bg-card">
@@ -56,7 +46,6 @@ export function PetsCarouselSection() {
           <span className="text-sm font-semibold">Agregar Mascota</span>
         </button>
 
-        {/* Skeletons mientras carga */}
         {isLoading
           ? [1, 2].map((item) => (
               <div
@@ -109,6 +98,13 @@ export function PetsCarouselSection() {
               );
             })}
       </div>
+
+      <PetFormModal
+        key={isCreateModalOpen ? "create-dashboard" : "closed-dashboard"}
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onSubmit={handleCreatePet}
+      />
     </section>
   );
 }

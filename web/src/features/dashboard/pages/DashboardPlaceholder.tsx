@@ -1,16 +1,25 @@
+import { useEffect, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { usePetStore } from "@/store/petStore";
 import { DashboardKpis } from "../components/DashboardKpis";
 import { PetsCarouselSection } from "../components/PetsCarouselSection";
 import { UpcomingRemindersSlot } from "../components/UpcomingRemindersSlot";
 
 export function DashboardPlaceholder() {
   const user = useAuthStore((state) => state.user);
+  const fetchPets = usePetStore((state) => state.fetchPets);
 
-  const todayFormatted = new Intl.DateTimeFormat("es-MX", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
+  const [todayFormatted] = useState(() =>
+    new Intl.DateTimeFormat("es-MX", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).format(new Date()),
+  );
+
+  useEffect(() => {
+    fetchPets();
+  }, [fetchPets]);
 
   return (
     <div className="flex flex-col gap-8">

@@ -2,12 +2,18 @@
 import { BellRing, PawPrint, UtensilsCrossed } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/router/paths";
+import { usePetStore } from "@/store/petStore";
 
 export function DashboardKpis() {
   const navigate = useNavigate();
+  const petsCount = usePetStore((state) => state.pets.length);
+  const isLoading = usePetStore((state) => state.isLoading);
 
   return (
-    <section aria-label="Resumen" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <section
+      aria-label="Resumen"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+    >
       <button
         type="button"
         onClick={() => navigate(ROUTES.pets)}
@@ -17,8 +23,13 @@ export function DashboardKpis() {
           <PawPrint className="size-5" aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="text-2xl font-bold leading-tight">--</span>
-          <span className="text-sm text-muted-foreground">Mascotas registradas</span>
+          <span className="text-2xl font-bold leading-tight">
+            {" "}
+            {isLoading ? "--" : petsCount}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            Mascotas registradas
+          </span>
         </span>
       </button>
 
@@ -32,7 +43,9 @@ export function DashboardKpis() {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="text-2xl font-bold leading-tight">--</span>
-          <span className="text-sm text-alert-foreground">Alertas de salud (7 días)</span>
+          <span className="text-sm text-alert-foreground">
+            Alertas de salud (7 días)
+          </span>
         </span>
       </button>
 
@@ -46,7 +59,9 @@ export function DashboardKpis() {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="text-2xl font-bold leading-tight">--</span>
-          <span className="text-sm text-muted-foreground">Recordatorios de comida hoy</span>
+          <span className="text-sm text-muted-foreground">
+            Recordatorios de comida hoy
+          </span>
         </span>
       </button>
     </section>
