@@ -1,0 +1,1236 @@
+export const openApiSpec = {
+  openapi: '3.0.3',
+
+  info: {
+    title: 'Pet Health Tracker API',
+    version: '1.0.0',
+    description: `
+API REST de Pet Health Tracker.
+
+Permite gestionar la salud, nutrición y seguimiento de mascotas.
+
+Base de API: /api/v1
+
+Los endpoints protegidos utilizan autenticación JWT Bearer.
+    `,
+  },
+
+  servers: [
+    {
+      url: '/',
+      description: 'Servidor local o entorno desplegado',
+    },
+  ],
+
+  tags: [
+    {
+      name: 'Health',
+      description: 'Estado del servidor',
+    },
+    {
+      name: 'Authentication',
+      description: 'Registro, inicio de sesión y recuperación de contraseña',
+    },
+    {
+      name: 'Pets',
+      description: 'Gestión de mascotas del usuario autenticado',
+    },
+    {
+      name: 'Nutrition',
+      description: 'Gestión de planes nutricionales de las mascotas',
+    },
+  ],
+
+  paths: {
+    '/health': {
+      get: {
+        tags: ['Health'],
+        summary: 'Verificar estado del servidor',
+        description: 'Comprueba que la API se encuentra funcionando.',
+        operationId: 'getHealth',
+        responses: {
+          '200': {
+            description: 'Servidor funcionando correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/HealthResponse',
+                },
+                example: {
+                  status: 'ok',
+                  message: 'Pet Health Tracker API is running',
+                  environment: 'development',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/register': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Registrar usuario',
+        description: 'Crea una cuenta y devuelve un token JWT.',
+        operationId: 'registerUser',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/RegisterRequest',
+              },
+              example: {
+                name: 'Ana Pérez',
+                email: 'ana@example.com',
+                password: 'Password123',
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Usuario registrado correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/AuthResponse',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '409': {
+            $ref: '#/components/responses/EmailAlreadyRegistered',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/login': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Iniciar sesión',
+        description: 'Autentica al usuario y devuelve un token JWT.',
+        operationId: 'loginUser',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/LoginRequest',
+              },
+              example: {
+                email: 'ana@example.com',
+                password: 'Password123',
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Inicio de sesión exitoso',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/AuthResponse',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/InvalidCredentials',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/forgot-password': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Solicitar recuperación de contraseña',
+        description:
+          'Solicita un enlace para restablecer la contraseña. La respuesta es genérica para evitar revelar si el correo está registrado.',
+        operationId: 'forgotPassword',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email'],
+                properties: {
+                  email: {
+                    type: 'string',
+                    format: 'email',
+                    example: 'usuario@email.com',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Solicitud procesada',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: {
+                      type: 'string',
+                      example:
+                        'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Datos inválidos',
+          },
+          '429': {
+            description: 'Demasiadas solicitudes',
+          },
+          '500': {
+            description: 'Error interno del servidor',
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/reset-password': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Restablecer contraseña',
+        description:
+          'Permite establecer una nueva contraseña utilizando un token válido, vigente y de un solo uso.',
+        operationId: 'resetPassword',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['token', 'newPassword'],
+                properties: {
+                  token: {
+                    type: 'string',
+                    example: 'a1b2c3d4e5f6...',
+                  },
+                  newPassword: {
+                    type: 'string',
+                    minLength: 8,
+                    maxLength: 50,
+                    example: 'NuevaClave123',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Contraseña restablecida correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: {
+                      type: 'string',
+                      example: 'La contraseña se restableció correctamente',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Token inválido, expirado o datos incorrectos',
+          },
+          '500': {
+            description: 'Error interno del servidor',
+          },
+        },
+      },
+    },
+
+    '/api/v1/pets': {
+      post: {
+        tags: ['Pets'],
+        summary: 'Registrar una mascota',
+        description: 'Crea una mascota asociada al usuario autenticado.',
+        operationId: 'createPet',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/CreatePetRequest',
+              },
+              example: {
+                name: 'Luna',
+                species: 'Perro',
+                breed: 'Golden Retriever',
+                ageInMonths: 36,
+                weight: 25.5,
+                photoUrl:
+                  'https://res.cloudinary.com/example/image/upload/luna.jpg',
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Mascota creada correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/Pet',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      get: {
+        tags: ['Pets'],
+        summary: 'Listar mascotas',
+        description:
+          'Obtiene todas las mascotas pertenecientes al usuario autenticado.',
+        operationId: 'getPets',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Listado de mascotas',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: {
+                    $ref: '#/components/schemas/Pet',
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/pets/{id}': {
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      get: {
+        tags: ['Pets'],
+        summary: 'Obtener una mascota',
+        description:
+          'Obtiene una mascota del usuario autenticado por su identificador.',
+        operationId: 'getPetById',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Mascota encontrada',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/Pet',
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      put: {
+        tags: ['Pets'],
+        summary: 'Actualizar una mascota',
+        description:
+          'Actualiza los datos de una mascota perteneciente al usuario autenticado.',
+        operationId: 'updatePet',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/UpdatePetRequest',
+              },
+              example: {
+                name: 'Luna',
+                weight: 27.2,
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Mascota actualizada correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/Pet',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      delete: {
+        tags: ['Pets'],
+        summary: 'Eliminar una mascota',
+        description:
+          'Elimina una mascota perteneciente al usuario autenticado.',
+        operationId: 'deletePet',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '204': {
+            description: 'Mascota eliminada correctamente',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/pets/{petId}/nutrition': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      post: {
+        tags: ['Nutrition'],
+        summary: 'Crear plan nutricional',
+        description:
+          'Crea un plan nutricional para una mascota del usuario autenticado.',
+        operationId: 'createNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/CreateNutritionPlanRequest',
+              },
+              example: {
+                dietType: 'BALANCED',
+                foodDescription: 'Alimento balanceado para perros adultos',
+                portionGrams: 200,
+                feedingTimes: ['08:00', '20:00'],
+                reminderActive: true,
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Plan nutricional creado correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      get: {
+        tags: ['Nutrition'],
+        summary: 'Listar planes nutricionales',
+        description:
+          'Obtiene los planes nutricionales asociados a una mascota.',
+        operationId: 'getNutritionPlans',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Lista de planes nutricionales',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: {
+                    $ref: '#/components/schemas/NutritionPlan',
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/pets/{petId}/nutrition/{nutritionId}': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+        {
+          name: 'nutritionId',
+          in: 'path',
+          required: true,
+          description: 'Identificador del plan nutricional',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      get: {
+        tags: ['Nutrition'],
+        summary: 'Obtener plan nutricional',
+        description: 'Obtiene el detalle de un plan nutricional específico.',
+        operationId: 'getNutritionPlanById',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Plan nutricional obtenido correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      put: {
+        tags: ['Nutrition'],
+        summary: 'Actualizar plan nutricional',
+        description:
+          'Actualiza los datos de un plan nutricional perteneciente a la mascota.',
+        operationId: 'updateNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/UpdateNutritionPlanRequest',
+              },
+              example: {
+                portionGrams: 200,
+                reminderActive: false,
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Plan nutricional actualizado',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      delete: {
+        tags: ['Nutrition'],
+        summary: 'Eliminar plan nutricional',
+        description:
+          'Elimina un plan nutricional perteneciente a la mascota del usuario.',
+        operationId: 'deleteNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '204': {
+            description: 'Plan nutricional eliminado correctamente',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+  },
+
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description:
+          'Ingresar el token JWT recibido al registrarse o iniciar sesión.',
+      },
+    },
+
+    schemas: {
+      HealthResponse: {
+        type: 'object',
+        properties: {
+          status: {
+            type: 'string',
+            example: 'ok',
+          },
+          message: {
+            type: 'string',
+            example: 'Pet Health Tracker API is running',
+          },
+          environment: {
+            type: 'string',
+            enum: ['development', 'production', 'test'],
+          },
+        },
+      },
+
+      RegisterRequest: {
+        type: 'object',
+        required: ['name', 'email', 'password'],
+        properties: {
+          name: {
+            type: 'string',
+            minLength: 2,
+            maxLength: 100,
+            example: 'Ana Pérez',
+            description: 'Nombre del usuario.',
+          },
+          email: {
+            type: 'string',
+            format: 'email',
+            maxLength: 254,
+            example: 'ana@example.com',
+          },
+          password: {
+            type: 'string',
+            minLength: 8,
+            maxLength: 50,
+            pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$',
+            example: 'Password123',
+            description:
+              'Debe incluir al menos una mayúscula, una minúscula y un número.',
+          },
+        },
+      },
+
+      LoginRequest: {
+        type: 'object',
+        required: ['email', 'password'],
+        properties: {
+          email: {
+            type: 'string',
+            format: 'email',
+            maxLength: 254,
+            example: 'ana@example.com',
+          },
+          password: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 50,
+            example: 'Password123',
+          },
+        },
+      },
+
+      PublicUser: {
+        type: 'object',
+        required: ['id', 'name', 'email'],
+        properties: {
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+          name: {
+            type: 'string',
+            example: 'Ana Pérez',
+          },
+          email: {
+            type: 'string',
+            example: 'ana@example.com',
+          },
+        },
+      },
+
+      AuthResponse: {
+        type: 'object',
+        required: ['user', 'token'],
+        properties: {
+          user: {
+            $ref: '#/components/schemas/PublicUser',
+          },
+          token: {
+            type: 'string',
+            description: 'Token JWT de autenticación.',
+            example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6...',
+          },
+        },
+      },
+
+      CreatePetRequest: {
+        type: 'object',
+        required: ['name', 'species', 'breed', 'ageInMonths', 'weight'],
+        properties: {
+          name: {
+            type: 'string',
+            minLength: 1,
+            example: 'Luna',
+          },
+          species: {
+            type: 'string',
+            enum: ['Perro', 'Gato', 'Otro'],
+            example: 'Perro',
+          },
+          breed: {
+            type: 'string',
+            minLength: 1,
+            example: 'Golden Retriever',
+          },
+          ageInMonths: {
+            type: 'integer',
+            minimum: 0,
+            example: 36,
+            description: 'Edad de la mascota expresada en meses.',
+          },
+          weight: {
+            type: 'number',
+            minimum: 0,
+            exclusiveMinimum: true,
+            example: 25.5,
+          },
+          photoUrl: {
+            type: 'string',
+            format: 'uri',
+            nullable: true,
+            example: 'https://res.cloudinary.com/example/image/upload/luna.jpg',
+          },
+        },
+      },
+
+      UpdatePetRequest: {
+        type: 'object',
+        minProperties: 1,
+        properties: {
+          name: {
+            type: 'string',
+            minLength: 1,
+            example: 'Luna',
+          },
+          species: {
+            type: 'string',
+            enum: ['Perro', 'Gato', 'Otro'],
+          },
+          breed: {
+            type: 'string',
+            minLength: 1,
+            example: 'Golden Retriever',
+          },
+          ageInMonths: {
+            type: 'integer',
+            minimum: 0,
+            example: 36,
+          },
+          weight: {
+            type: 'number',
+            minimum: 0,
+            exclusiveMinimum: true,
+          },
+          photoUrl: {
+            type: 'string',
+            format: 'uri',
+            nullable: true,
+          },
+        },
+      },
+
+      Pet: {
+        type: 'object',
+        required: [
+          'id',
+          'name',
+          'species',
+          'breed',
+          'ageInMonths',
+          'weight',
+          'userId',
+          'createdAt',
+          'updatedAt',
+        ],
+        properties: {
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+          name: {
+            type: 'string',
+            example: 'Luna',
+          },
+          species: {
+            type: 'string',
+            enum: ['Perro', 'Gato', 'Otro'],
+            example: 'Perro',
+          },
+          breed: {
+            type: 'string',
+            example: 'Golden Retriever',
+          },
+          ageInMonths: {
+            type: 'integer',
+            minimum: 0,
+            example: 36,
+            description: 'Edad de la mascota expresada en meses.',
+          },
+          weight: {
+            type: 'number',
+            example: 25.5,
+          },
+          photoUrl: {
+            type: 'string',
+            format: 'uri',
+            nullable: true,
+            example: 'https://res.cloudinary.com/example/image/upload/luna.jpg',
+          },
+          userId: {
+            type: 'string',
+            format: 'uuid',
+          },
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+          updatedAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+        },
+      },
+
+      ValidationIssue: {
+        type: 'object',
+        properties: {
+          field: {
+            type: 'string',
+            example: 'email',
+          },
+          message: {
+            type: 'string',
+            example: 'El correo electrónico no es válido',
+          },
+        },
+      },
+
+      ErrorResponse: {
+        type: 'object',
+        required: ['error'],
+        properties: {
+          error: {
+            type: 'object',
+            required: ['code', 'message'],
+            properties: {
+              code: {
+                type: 'string',
+                example: 'VALIDATION_ERROR',
+              },
+              message: {
+                type: 'string',
+                example: 'Datos inválidos',
+              },
+              details: {
+                type: 'array',
+                items: {
+                  $ref: '#/components/schemas/ValidationIssue',
+                },
+              },
+            },
+          },
+        },
+      },
+
+      DietType: {
+        type: 'string',
+        enum: ['BALANCED', 'SOFT', 'LOW_CARB', 'SUPPLEMENT', 'OTHER'],
+      },
+
+      CreateNutritionPlanRequest: {
+        type: 'object',
+        required: [
+          'dietType',
+          'foodDescription',
+          'feedingTimes',
+          'reminderActive',
+        ],
+        properties: {
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 500,
+          },
+          portionGrams: {
+            type: 'integer',
+            minimum: 1,
+            nullable: true,
+            description: 'Opcional. Si se envía, debe ser mayor a 0 (gramos).',
+          },
+          feedingTimes: {
+            type: 'array',
+            minItems: 1,
+            items: {
+              type: 'string',
+              pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
+            },
+          },
+          reminderActive: {
+            type: 'boolean',
+          },
+        },
+      },
+
+      UpdateNutritionPlanRequest: {
+        type: 'object',
+        minProperties: 1,
+        properties: {
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 500,
+          },
+          portionGrams: {
+            type: 'integer',
+            minimum: 1,
+            nullable: true,
+          },
+          feedingTimes: {
+            type: 'array',
+            minItems: 1,
+            items: {
+              type: 'string',
+              pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
+            },
+          },
+          reminderActive: {
+            type: 'boolean',
+          },
+        },
+      },
+
+      NutritionPlan: {
+        type: 'object',
+        required: [
+          'id',
+          'petId',
+          'dietType',
+          'foodDescription',
+          'portionGrams',
+          'feedingTimes',
+          'reminderActive',
+          'createdAt',
+          'updatedAt',
+        ],
+        properties: {
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+          petId: {
+            type: 'string',
+            format: 'uuid',
+          },
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+          },
+          portionGrams: {
+            type: 'integer',
+            nullable: true,
+          },
+          feedingTimes: {
+            type: 'array',
+            items: {
+              type: 'string',
+            },
+          },
+          reminderActive: {
+            type: 'boolean',
+          },
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+          updatedAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+        },
+      },
+    },
+
+    responses: {
+      ValidationError: {
+        description: 'Los datos enviados no cumplen las validaciones.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'VALIDATION_ERROR',
+                message: 'Datos inválidos',
+                details: [
+                  {
+                    field: 'email',
+                    message: 'El correo electrónico no es válido',
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+
+      EmailAlreadyRegistered: {
+        description: 'El correo electrónico ya se encuentra registrado.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'EMAIL_ALREADY_REGISTERED',
+                message: 'El correo ya está registrado',
+              },
+            },
+          },
+        },
+      },
+
+      InvalidCredentials: {
+        description: 'Las credenciales son incorrectas.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'INVALID_CREDENTIALS',
+                message: 'Correo o contraseña incorrectos',
+              },
+            },
+          },
+        },
+      },
+
+      Unauthorized: {
+        description: 'No se proporcionó un token válido.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'UNAUTHORIZED',
+                message: 'No autorizado',
+              },
+            },
+          },
+        },
+      },
+
+      PetNotFound: {
+        description: 'La mascota no existe o no pertenece al usuario.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'PET_NOT_FOUND',
+                message: 'Mascota no encontrada',
+              },
+            },
+          },
+        },
+      },
+
+      NutritionPlanNotFound: {
+        description:
+          'El plan nutricional no existe o no pertenece a la mascota indicada.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'NUTRITION_PLAN_NOT_FOUND',
+                message: 'Plan nutricional no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      InternalServerError: {
+        description: 'Se produjo un error interno del servidor.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'INTERNAL_ERROR',
+                message: 'Error interno del servidor',
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};

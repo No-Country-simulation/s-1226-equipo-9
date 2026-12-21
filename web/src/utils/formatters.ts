@@ -1,15 +1,19 @@
 export function formatPetAge(totalMonths: number): string {
-  if (totalMonths < 12) {
-    return `${totalMonths} ${totalMonths === 1 ? 'mes' : 'meses'}`;
+  const safeMonths = Number.isFinite(totalMonths)
+    ? Math.max(0, Math.floor(totalMonths))
+    : 0;
+
+  if (safeMonths < 12) {
+    return `${safeMonths} ${safeMonths === 1 ? "mes" : "meses"}`;
   }
 
-  const years = Math.floor(totalMonths / 12);
-  const months = totalMonths % 12;
+  const years = Math.floor(safeMonths / 12);
+  const months = safeMonths % 12;
 
-  const yearText = `${years} ${years === 1 ? 'año' : 'años'}`;
+  const yearText = `${years} ${years === 1 ? "año" : "años"}`;
   if (months === 0) return yearText;
 
-  const monthText = `${months} ${months === 1 ? 'mes' : 'meses'}`;
+  const monthText = `${months} ${months === 1 ? "mes" : "meses"}`;
   return `${yearText} y ${monthText}`;
 }
 
@@ -19,4 +23,35 @@ export function formatPortion(grams: number): string {
     return `${kg} kg`;
   }
   return `${grams} g`;
+}
+
+export function calculateAgeFromBirthDate(birthDateStr: string): {
+  years: number;
+  months: number;
+  totalMonths: number;
+} | null {
+  if (!birthDateStr) return null;
+
+  const [year, month, day] = birthDateStr.split("-").map(Number);
+  if (!year || !month || !day) return null;
+
+  const birthDate = new Date(year, month - 1, day);
+  const today = new Date();
+
+  if (birthDate > today) return null;
+
+  let totalMonths =
+    (today.getFullYear() - birthDate.getFullYear()) * 12 +
+    (today.getMonth() - birthDate.getMonth());
+
+  if (today.getDate() < birthDate.getDate()) {
+    totalMonths -= 1;
+  }
+
+  const safeTotal = Math.max(0, totalMonths);
+  return {
+    years: Math.floor(safeTotal / 12),
+    months: safeTotal % 12,
+    totalMonths: safeTotal,
+  };
 }

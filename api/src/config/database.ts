@@ -10,9 +10,7 @@ export const isNeonDatabaseUrl = (connectionString: string): boolean => {
   try {
     const hostname = new URL(connectionString).hostname.toLowerCase();
 
-    return (
-      hostname === NEON_HOSTNAME || hostname.endsWith(`.${NEON_HOSTNAME}`)
-    );
+    return hostname === NEON_HOSTNAME || hostname.endsWith(`.${NEON_HOSTNAME}`);
   } catch {
     return false;
   }

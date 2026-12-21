@@ -46,3 +46,18 @@ export { Prisma }
  * 
  */
 export type User = Prisma.UserModel
+/**
+ * Model Pet
+ * 
+ */
+export type Pet = Prisma.PetModel
+/**
+ * Model NutritionPlan
+ * 
+ */
+export type NutritionPlan = Prisma.NutritionPlanModel
+/**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel

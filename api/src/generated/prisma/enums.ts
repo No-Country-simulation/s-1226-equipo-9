@@ -9,7 +9,21 @@
 * 🟢 You can import this file directly.
 */
 
+export const PetSpecies = {
+  Perro: 'Perro',
+  Gato: 'Gato',
+  Otro: 'Otro'
+} as const
+
+export type PetSpecies = (typeof PetSpecies)[keyof typeof PetSpecies]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const DietType = {
+  BALANCED: 'BALANCED',
+  SOFT: 'SOFT',
+  LOW_CARB: 'LOW_CARB',
+  SUPPLEMENT: 'SUPPLEMENT',
+  OTHER: 'OTHER'
+} as const
+
+export type DietType = (typeof DietType)[keyof typeof DietType]
