@@ -2,18 +2,12 @@ import type { Request, Response, NextFunction } from 'express';
 import * as petsService from './pets.service.js';
 import { AppError } from '../../errors/AppError.js';
 
-interface AuthenticatedRequest extends Request {
-  user?: {
-    id: string;
-  };
-}
-
 const getUserId = (req: Request): string => {
   if (!req.userId) {
     throw new AppError(
       401,
       'AUTH_TOKEN_REQUIRED',
-      'Usuario autenticado no encontrado',
+      'Usuario autenticado no encontrado'
     );
   }
 
