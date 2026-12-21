@@ -1,24 +1,20 @@
 module.exports = {
+  env: {
+    es6: true,
+    node: true,
+  },
   extends: [
     'eslint:recommended',
     'plugin:@typescript-eslint/recommended',
     'prettier',
-    'plugin:import/errors',
-    'plugin:import/warnings',
-    'plugin:import/typescript',
-    'plugin:node/recommended'
   ],
   parser: '@typescript-eslint/parser',
-  plugins: ['@typescript-eslint', 'eslint-plugin-prettier'],
+  parserOptions: {
+    ecmaVersion: 2018,
+    sourceType: 'module',
+  },
+  plugins: ['@typescript-eslint', 'prettier'],
   rules: {
     'prettier/prettier': 'error',
-    'import/no-unresolved': 'off',
-    'import/extensions': 'off',
-    'node/no-unsupported-features/es-syntax': 'off'
   },
-  settings: {
-    'import/resolver': {
-      typescript: {}
-    }
-  }
 };
