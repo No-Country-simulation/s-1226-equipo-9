@@ -1,13 +1,11 @@
 import bcrypt from 'bcrypt';
 
-import { prisma } from '../config/database.js';
-import { AppError } from '../errors/AppError.js';
-import { normalizeEmail } from '../utils/normalizeEmail.js';
-import { signAuthToken } from '../utils/jwt.js';
-import type {
-  LoginInput,
-  RegisterInput,
-} from '../validators/auth.validator.js';
+import { prisma } from '../../config/database.js';
+import { AppError } from '../../errors/AppError.js';
+import { normalizeEmail } from '../../utils/normalizeEmail.js';
+import { signAuthToken } from '../../utils/jwt.js';
+
+import type { LoginInput, RegisterInput } from './auth.validation.js';
 
 const BCRYPT_ROUNDS = 12;
 

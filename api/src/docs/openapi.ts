@@ -29,7 +29,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
     },
     {
       name: 'Authentication',
-      description: 'Registro e inicio de sesión',
+      description: 'Registro, inicio de sesión y recuperación de contraseña',
     },
     {
       name: 'Pets',
@@ -37,7 +37,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
     },
     {
       name: 'Nutrition',
-      description: 'Seguimiento nutricional de las mascotas',
+      description: 'Gestión de planes nutricionales de las mascotas',
     },
   ],
 
@@ -152,6 +152,119 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/forgot-password': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Solicitar recuperación de contraseña',
+        description:
+          'Solicita un enlace para restablecer la contraseña. La respuesta es genérica para evitar revelar si el correo está registrado.',
+        operationId: 'forgotPassword',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email'],
+                properties: {
+                  email: {
+                    type: 'string',
+                    format: 'email',
+                    example: 'usuario@email.com',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Solicitud procesada',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: {
+                      type: 'string',
+                      example:
+                        'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Datos inválidos',
+          },
+          '429': {
+            description: 'Demasiadas solicitudes',
+          },
+          '500': {
+            description: 'Error interno del servidor',
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/reset-password': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Restablecer contraseña',
+        description:
+          'Permite establecer una nueva contraseña utilizando un token válido, vigente y de un solo uso.',
+        operationId: 'resetPassword',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['token', 'newPassword'],
+                properties: {
+                  token: {
+                    type: 'string',
+                    example: 'a1b2c3d4e5f6...',
+                  },
+                  newPassword: {
+                    type: 'string',
+                    minLength: 8,
+                    maxLength: 50,
+                    example: 'NuevaClave123',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Contraseña restablecida correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: {
+                      type: 'string',
+                      example: 'La contraseña se restableció correctamente',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Token inválido, expirado o datos incorrectos',
+          },
+          '500': {
+            description: 'Error interno del servidor',
           },
         },
       },
@@ -358,45 +471,32 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           name: 'petId',
           in: 'path',
           required: true,
-          schema: { type: 'string', format: 'uuid' },
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
         },
       ],
-      get: {
-        tags: ['Nutrition'],
-        summary: 'Listar planes nutricionales de la mascota',
-        operationId: 'listNutritionPlans',
-        security: [{ bearerAuth: [] }],
-        responses: {
-          '200': {
-            description: 'Planes nutricionales',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'array',
-                  items: { $ref: '#/components/schemas/NutritionPlan' },
-                },
-              },
-            },
-          },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/PetNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
-        },
-      },
+
       post: {
         tags: ['Nutrition'],
-        summary: 'Registrar plan nutricional',
+        summary: 'Crear plan nutricional',
+        description:
+          'Crea un plan nutricional para una mascota del usuario autenticado.',
         operationId: 'createNutritionPlan',
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
             'application/json': {
-              schema: { $ref: '#/components/schemas/CreateNutritionPlanRequest' },
+              schema: {
+                $ref: '#/components/schemas/CreateNutritionPlanRequest',
+              },
               example: {
-                dietType: 'LOW_CARB',
-                foodDescription: 'Croquetas bajas en carbohidratos + 1 cápsula de Omega 3',
-                portionGrams: 180,
+                dietType: 'BALANCED',
+                foodDescription: 'Alimento balanceado para perros adultos',
+                portionGrams: 200,
                 feedingTimes: ['08:00', '20:00'],
                 reminderActive: true,
               },
@@ -405,17 +505,60 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         },
         responses: {
           '201': {
-            description: 'Plan nutricional creado',
+            description: 'Plan nutricional creado correctamente',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/NutritionPlan' },
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
               },
             },
           },
-          '400': { $ref: '#/components/responses/ValidationError' },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/PetNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      get: {
+        tags: ['Nutrition'],
+        summary: 'Listar planes nutricionales',
+        description:
+          'Obtiene los planes nutricionales asociados a una mascota.',
+        operationId: 'getNutritionPlans',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Lista de planes nutricionales',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: {
+                    $ref: '#/components/schemas/NutritionPlan',
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
     },
@@ -426,27 +569,71 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           name: 'petId',
           in: 'path',
           required: true,
-          schema: { type: 'string', format: 'uuid' },
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
         },
         {
           name: 'nutritionId',
           in: 'path',
           required: true,
-          schema: { type: 'string', format: 'uuid' },
+          description: 'Identificador del plan nutricional',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
         },
       ],
+
+      get: {
+        tags: ['Nutrition'],
+        summary: 'Obtener plan nutricional',
+        description: 'Obtiene el detalle de un plan nutricional específico.',
+        operationId: 'getNutritionPlanById',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Plan nutricional obtenido correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
       put: {
         tags: ['Nutrition'],
         summary: 'Actualizar plan nutricional',
-        description: 'Actualiza parcial o totalmente un plan nutricional de la mascota.',
+        description:
+          'Actualiza los datos de un plan nutricional perteneciente a la mascota.',
         operationId: 'updateNutritionPlan',
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
             'application/json': {
-              schema: { $ref: '#/components/schemas/UpdateNutritionPlanRequest' },
-              example: { portionGrams: 200, reminderActive: false },
+              schema: {
+                $ref: '#/components/schemas/UpdateNutritionPlanRequest',
+              },
+              example: {
+                portionGrams: 200,
+                reminderActive: false,
+              },
             },
           },
         },
@@ -455,32 +642,51 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             description: 'Plan nutricional actualizado',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/NutritionPlan' },
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
               },
             },
           },
-          '400': { $ref: '#/components/responses/ValidationError' },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/NutritionPlanNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
+
       delete: {
         tags: ['Nutrition'],
         summary: 'Eliminar plan nutricional',
-        description: 'Elimina un plan nutricional perteneciente a la mascota del usuario.',
+        description:
+          'Elimina un plan nutricional perteneciente a la mascota del usuario.',
         operationId: 'deleteNutritionPlan',
         security: [{ bearerAuth: [] }],
         responses: {
-          '204': { description: 'Plan nutricional eliminado correctamente' },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/NutritionPlanNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '204': {
+            description: 'Plan nutricional eliminado correctamente',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
     },
   },
-
 
   components: {
     securitySchemes: {
@@ -621,8 +827,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           weight: {
             type: 'number',
-            exclusiveMinimum: true,
             minimum: 0,
+            exclusiveMinimum: true,
             example: 25.5,
           },
           photoUrl: {
@@ -659,8 +865,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           weight: {
             type: 'number',
-            exclusiveMinimum: true,
             minimum: 0,
+            exclusiveMinimum: true,
           },
           photoUrl: {
             type: 'string',
@@ -772,6 +978,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
         },
       },
+
       DietType: {
         type: 'string',
         enum: ['BALANCED', 'SOFT', 'LOW_CARB', 'SUPPLEMENT', 'OTHER'],
@@ -779,10 +986,21 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
 
       CreateNutritionPlanRequest: {
         type: 'object',
-        required: ['dietType', 'foodDescription', 'feedingTimes', 'reminderActive'],
+        required: [
+          'dietType',
+          'foodDescription',
+          'feedingTimes',
+          'reminderActive',
+        ],
         properties: {
-          dietType: { $ref: '#/components/schemas/DietType' },
-          foodDescription: { type: 'string', minLength: 1, maxLength: 500 },
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 500,
+          },
           portionGrams: {
             type: 'integer',
             minimum: 1,
@@ -792,29 +1010,14 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           feedingTimes: {
             type: 'array',
             minItems: 1,
-            items: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' },
+            items: {
+              type: 'string',
+              pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
+            },
           },
-          reminderActive: { type: 'boolean' },
-        },
-      },
-
-      NutritionPlan: {
-        type: 'object',
-        required: [
-          'id', 'petId', 'dietType', 'foodDescription',
-          'portionGrams', 'feedingTimes', 'reminderActive',
-          'createdAt', 'updatedAt',
-        ],
-        properties: {
-          id: { type: 'string', format: 'uuid' },
-          petId: { type: 'string', format: 'uuid' },
-          dietType: { $ref: '#/components/schemas/DietType' },
-          foodDescription: { type: 'string' },
-          portionGrams: { type: 'integer', nullable: true },
-          feedingTimes: { type: 'array', items: { type: 'string' } },
-          reminderActive: { type: 'boolean' },
-          createdAt: { type: 'string', format: 'date-time' },
-          updatedAt: { type: 'string', format: 'date-time' },
+          reminderActive: {
+            type: 'boolean',
+          },
         },
       },
 
@@ -822,15 +1025,82 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         type: 'object',
         minProperties: 1,
         properties: {
-          dietType: { $ref: '#/components/schemas/DietType' },
-          foodDescription: { type: 'string', minLength: 1, maxLength: 500 },
-          portionGrams: { type: 'integer', minimum: 1, nullable: true },
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 500,
+          },
+          portionGrams: {
+            type: 'integer',
+            minimum: 1,
+            nullable: true,
+          },
           feedingTimes: {
             type: 'array',
             minItems: 1,
-            items: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' },
+            items: {
+              type: 'string',
+              pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
+            },
           },
-          reminderActive: { type: 'boolean' },
+          reminderActive: {
+            type: 'boolean',
+          },
+        },
+      },
+
+      NutritionPlan: {
+        type: 'object',
+        required: [
+          'id',
+          'petId',
+          'dietType',
+          'foodDescription',
+          'portionGrams',
+          'feedingTimes',
+          'reminderActive',
+          'createdAt',
+          'updatedAt',
+        ],
+        properties: {
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+          petId: {
+            type: 'string',
+            format: 'uuid',
+          },
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+          },
+          portionGrams: {
+            type: 'integer',
+            nullable: true,
+          },
+          feedingTimes: {
+            type: 'array',
+            items: {
+              type: 'string',
+            },
+          },
+          reminderActive: {
+            type: 'boolean',
+          },
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+          updatedAt: {
+            type: 'string',
+            format: 'date-time',
+          },
         },
       },
     },
@@ -929,7 +1199,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
 
       NutritionPlanNotFound: {
         description:
-          'El plan nutricional no existe o no pertenece a la mascota del usuario.',
+          'El plan nutricional no existe o no pertenece a la mascota indicada.',
         content: {
           'application/json': {
             schema: {

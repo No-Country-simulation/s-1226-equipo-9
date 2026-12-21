@@ -40,5 +40,28 @@ export const loginSchema = z.object({
     .max(50, 'La contraseña debe tener como máximo 50 caracteres'),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Email inválido')
+    .max(254),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, 'El token es obligatorio'),
+
+  newPassword: z
+    .string()
+    .min(8, 'La contraseña debe tener al menos 8 caracteres')
+    .max(50, 'La contraseña no puede superar los 50 caracteres')
+    .regex(/[a-z]/, 'Debe contener una minúscula')
+    .regex(/[A-Z]/, 'Debe contener una mayúscula')
+    .regex(/[0-9]/, 'Debe contener un número'),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ForgotPasswordBody = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordBody = z.infer<typeof resetPasswordSchema>;

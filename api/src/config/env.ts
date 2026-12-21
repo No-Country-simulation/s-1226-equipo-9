@@ -46,6 +46,12 @@ export const env = {
   nodeEnv: nodeEnv as 'development' | 'production' | 'test',
   frontendUrl: process.env.FRONTEND_URL!,
 
+  smtpUser: process.env.SMTP_USER,
+  googleClientId: process.env.GOOGLE_CLIENT_ID,
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  googleRefreshToken: process.env.GOOGLE_REFRESH_TOKEN,
+  emailFrom: process.env.EMAIL_FROM,
+
   isDevelopment: nodeEnv === 'development',
   isProduction: nodeEnv === 'production',
   isTest: nodeEnv === 'test',
