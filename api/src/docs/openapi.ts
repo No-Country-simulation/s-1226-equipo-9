@@ -349,6 +349,74 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
     },
   },
 
+  '/api/v1/pets/{petId}/nutrition': {
+    parameters: [
+      {
+        name: 'petId',
+        in: 'path',
+        required: true,
+        schema: { type: 'string', format: 'uuid' },
+      },
+    ],
+    get: {
+      tags: ['Nutrition'],
+      summary: 'Listar planes nutricionales de la mascota',
+      operationId: 'listNutritionPlans',
+      security: [{ bearerAuth: [] }],
+      responses: {
+        '200': {
+          description: 'Planes nutricionales',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'array',
+                items: { $ref: '#/components/schemas/NutritionPlan' },
+              },
+            },
+          },
+        },
+        '401': { $ref: '#/components/responses/Unauthorized' },
+        '404': { $ref: '#/components/responses/PetNotFound' },
+        '500': { $ref: '#/components/responses/InternalServerError' },
+      },
+    },
+    post: {
+      tags: ['Nutrition'],
+      summary: 'Registrar plan nutricional',
+      operationId: 'createNutritionPlan',
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/CreateNutritionPlanRequest' },
+            example: {
+              dietType: 'LOW_CARB',
+              foodDescription: 'Croquetas bajas en carbohidratos + 1 cápsula de Omega 3',
+              portionGrams: 180,
+              feedingTimes: ['08:00', '20:00'],
+              reminderActive: true,
+            },
+          },
+        },
+      },
+      responses: {
+        '201': {
+          description: 'Plan nutricional creado',
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/NutritionPlan' },
+            },
+          },
+        },
+        '400': { $ref: '#/components/responses/ValidationError' },
+        '401': { $ref: '#/components/responses/Unauthorized' },
+        '404': { $ref: '#/components/responses/PetNotFound' },
+        '500': { $ref: '#/components/responses/InternalServerError' },
+      },
+    },
+  },
+
   components: {
     securitySchemes: {
       bearerAuth: {
@@ -637,6 +705,51 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               },
             },
           },
+        },
+      },
+      DietType: {
+        type: 'string',
+        enum: ['BALANCED', 'SOFT', 'LOW_CARB', 'SUPPLEMENT', 'OTHER'],
+      },
+
+      CreateNutritionPlanRequest: {
+        type: 'object',
+        required: ['dietType', 'foodDescription', 'feedingTimes', 'reminderActive'],
+        properties: {
+          dietType: { $ref: '#/components/schemas/DietType' },
+          foodDescription: { type: 'string', minLength: 1, maxLength: 500 },
+          portionGrams: {
+            type: 'integer',
+            minimum: 1,
+            nullable: true,
+            description: 'Opcional. Si se envía, debe ser mayor a 0 (gramos).',
+          },
+          feedingTimes: {
+            type: 'array',
+            minItems: 1,
+            items: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' },
+          },
+          reminderActive: { type: 'boolean' },
+        },
+      },
+
+      NutritionPlan: {
+        type: 'object',
+        required: [
+          'id', 'petId', 'dietType', 'foodDescription',
+          'portionGrams', 'feedingTimes', 'reminderActive',
+          'createdAt', 'updatedAt',
+        ],
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          petId: { type: 'string', format: 'uuid' },
+          dietType: { $ref: '#/components/schemas/DietType' },
+          foodDescription: { type: 'string' },
+          portionGrams: { type: 'integer', nullable: true },
+          feedingTimes: { type: 'array', items: { type: 'string' } },
+          reminderActive: { type: 'boolean' },
+          createdAt: { type: 'string', format: 'date-time' },
+          updatedAt: { type: 'string', format: 'date-time' },
         },
       },
     },
