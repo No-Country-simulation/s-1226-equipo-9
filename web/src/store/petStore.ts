@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Pet } from '@/types/api';
 import type { CreatePetPayload, UpdatePetPayload } from '@/features/pets/types/pet.types';
-import { petMockService } from '@/features/pets/services/pet.mock';
+import { petService } from '@/features/pets/services/petService';
 
 interface PetState {
   pets: Pet[];
@@ -16,6 +16,20 @@ interface PetState {
   resetPets: () => void;
 }
 
+let sessionVersion = 0;
+
+async function runSessionMutation<T>(
+  action: () => Promise<T>,
+  onSuccess: (result: T) => void,
+): Promise<T> {
+  const requestVersion = sessionVersion;
+  const result = await action();
+  if (requestVersion === sessionVersion) {
+    onSuccess(result);
+  }
+  return result;
+}
+
 export const usePetStore = create<PetState>((set, get) => ({
   pets: [],
   isLoading: false,
@@ -25,39 +39,48 @@ export const usePetStore = create<PetState>((set, get) => ({
   fetchPets: async (force = false) => {
     if (get().hasFetched && !force) return;
 
+    const requestVersion = sessionVersion;
     try {
       set({ isLoading: true, error: null });
-      const data = await petMockService.getAll();
-      set({ pets: data, hasFetched: true });
+      const data = await petService.getAll();
+      if (requestVersion === sessionVersion) {
+        set({ pets: data, hasFetched: true });
+      }
     } catch {
-      set({ error: 'No pudimos cargar tus mascotas. Intenta nuevamente.' });
+      if (requestVersion === sessionVersion) {
+        set({ error: 'No pudimos cargar tus mascotas. Intenta nuevamente.' });
+      }
     } finally {
-      set({ isLoading: false });
+      if (requestVersion === sessionVersion) {
+        set({ isLoading: false });
+      }
     }
   },
 
-  addPet: async (payload) => {
-    const created = await petMockService.create(payload);
-    set((state) => ({ pets: [created, ...state.pets] }));
-    return created;
-  },
+  addPet: (payload) =>
+    runSessionMutation(
+      () => petService.create(payload),
+      (created) => set((state) => ({ pets: [created, ...state.pets] })),
+    ),
 
-  updatePet: async (id, payload) => {
-    const updated = await petMockService.update(id, payload);
-    set((state) => ({
-      pets: state.pets.map((pet) => (pet.id === id ? updated : pet)),
-    }));
-    return updated;
-  },
+  updatePet: (id, payload) =>
+    runSessionMutation(
+      () => petService.update(id, payload),
+      (updated) => set((state) => ({
+        pets: state.pets.map((pet) => (pet.id === id ? updated : pet)),
+      })),
+    ),
 
-  removePet: async (id) => {
-    await petMockService.remove(id);
-    set((state) => ({
-      pets: state.pets.filter((pet) => pet.id !== id),
-    }));
-  },
+  removePet: (id) =>
+    runSessionMutation(
+      () => petService.remove(id),
+      () => set((state) => ({
+        pets: state.pets.filter((pet) => pet.id !== id),
+      })),
+    ),
 
   resetPets: () => {
+    sessionVersion += 1;
     set({ pets: [], isLoading: false, error: null, hasFetched: false });
   },
 }));

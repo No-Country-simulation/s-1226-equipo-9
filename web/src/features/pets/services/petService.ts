@@ -44,7 +44,7 @@ export const petService = {
     if (USE_MOCKS) return petMockService.update(id, payload);
 
     try {
-      const { data } = await apiClient.patch<Pet>(`/pets/${id}`, payload);
+      const { data } = await apiClient.put<Pet>(`/pets/${id}`, payload);
       return data;
     } catch (error) {
       throw mapPetError(error, 'No se pudieron actualizar los datos de la mascota');
