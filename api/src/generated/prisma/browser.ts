@@ -32,3 +32,8 @@ export type Pet = Prisma.PetModel
  * 
  */
 export type NutritionPlan = Prisma.NutritionPlanModel
+/**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
