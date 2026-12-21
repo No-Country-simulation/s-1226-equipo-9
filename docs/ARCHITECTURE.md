@@ -33,8 +33,10 @@ web/src/
 ├── features/         # Módulos divididos por flujo de negocio
 │   ├── auth/         # Login, Registro, Recuperación de contraseña (Bloque A)
 │   ├── pets/         # CRUD de Perfil de Mascota (Bloque A)
+│   ├── professionals/ # Agenda personal de veterinarias y clínicas (Bloque B)
 │   ├── dashboard/    # Vista general, alertas activas y resumen (Bloque A)
-│   ├── health/       # Vacunas, desparasitación y citas veterinarias (Bloque B)
+│   ├── health/       # Vacunas, desparasitación y visitas realizadas (Bloque B)
+│   ├── appointments/ # Turnos futuros, estados y vinculación con profesionales (Bloque B)
 │   ├── nutrition/    # Planes de alimentación y horarios (Bloque B)
 │   └── reminders/    # Calendario de eventos y notificaciones (Bloque B)
 ├── hooks/            # Custom hooks globales
@@ -49,12 +51,23 @@ web/src/
 
 ## 4. División de Trabajo Frontend
 * **Bloque A (Identidad y Resumen):** `auth/`, `pets/`, `dashboard/`
-* **Bloque B (Gestión Clínica y Alertas):** `health/`, `nutrition/`, `reminders/`
+* **Bloque B (Gestión Clínica y Alertas):** `professionals/`, `health/`, `appointments/`, `nutrition/`, `reminders/`
 
 ---
 
 
 ## 5. Arquitectura Backend (`/api`)
+* **Base de Datos confirmada:** PostgreSQL alojado en **Neon**.
+### Entidades funcionales requeridas por la aplicación
+
+Además de las entidades existentes, el backend debe contemplar:
+
+- `Pet`: incluye antecedentes de salud opcionales (`healthBackground`) con condiciones, alergias y medicación actual.
+- `Professional`: agenda privada del usuario para veterinarios y clínicas.
+- `Appointment`: turno futuro asociado a una mascota y opcionalmente a un profesional.
+- `HealthRecord`: registro de vacunas, desparasitaciones y visitas veterinarias realizadas.
+
+Los turnos futuros deben mantenerse separados de los registros `VET_VISIT`. El backend debe evitar duplicar los datos del profesional dentro del turno. Si se elimina un profesional, debe conservarse un snapshot con su nombre, tipo, teléfono y dirección, o utilizar eliminación lógica.
 
 ### Stack tecnológico
 

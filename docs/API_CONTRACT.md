@@ -131,7 +131,12 @@ Obtiene todas las mascotas del usuario autenticado.
     "breed": "Labrador",
     "ageInMonths": 3,
     "weight": 28.5,
-    "photoUrl": "https://cloudinary.com"
+    "photoUrl": "https://cloudinary.com",
+    "healthBackground": {
+      "conditions": [],
+      "allergies": [],
+      "currentMedications": []
+    }
   }
 ]
 ```
@@ -143,6 +148,10 @@ Crea un nuevo perfil de mascota.
 * `name`, `species`, `breed`, `ageInMonths`, `weight`: Obligatorios.
 * `ageInMonths`: Número entero (`integer`) mayor o igual a 0, expresado en meses.
 * `photoUrl` *(opcional)*: URL segura generada por Cloudinary (`string` o `null`).
+* `healthBackground` *(opcional)*: Antecedentes declarados por la persona usuaria. No es obligatorio para crear la mascota.
+  * `conditions`: arreglo opcional de objetos con `name` obligatorio, `diagnosedAt` y `notes` opcionales, y `status` opcional (`ACTIVE` | `CONTROLLED` | `RESOLVED`).
+  * `allergies`: arreglo opcional de textos.
+  * `currentMedications`: arreglo opcional de objetos con `name` obligatorio e `instructions` opcional.
 
 * **Request Body:**
 ```json
@@ -152,7 +161,24 @@ Crea un nuevo perfil de mascota.
   "breed": "Labrador",
   "ageInMonths": 3,
   "weight": 28.5,
-  "photoUrl": "https://cloudinary.com"
+  "photoUrl": "https://cloudinary.com",
+  "healthBackground": {
+    "conditions": [
+      {
+        "name": "Dermatitis",
+        "diagnosedAt": "2026-04",
+        "status": "CONTROLLED",
+        "notes": "Controlada con seguimiento veterinario"
+      }
+    ],
+    "allergies": ["Pollo"],
+    "currentMedications": [
+      {
+        "name": "Antihistamínico",
+        "instructions": "Según indicación veterinaria"
+      }
+    ]
+  }
 }
 ```
 * **Response (`201 Created`):** Objeto de la mascota creada con su `id`.
@@ -162,13 +188,160 @@ Actualiza o elimina una mascota específica.
 
 ---
 
-## 3. Registro de Salud (`/pets/:petId/health-records`)
+## 3. Profesionales y clínicas (`/professionals`)
+
+Los profesionales son una agenda privada del usuario autenticado. No representan un directorio público ni una validación de matrícula.
+
+### `GET /professionals`
+Lista los profesionales guardados por el usuario autenticado.
+
+**Response (`200 OK`):**
+```json
+[
+  {
+    "id": "professional-001",
+    "name": "Clínica Huellitas",
+    "type": "CLINIC",
+    "phone": "+54 11 5555-1234",
+    "address": "Av. Siempre Viva 123, CABA",
+    "email": null,
+    "website": null,
+    "notes": "Atiende urgencias",
+    "createdAt": "2026-12-10T15:00:00Z",
+    "updatedAt": "2026-12-10T15:00:00Z"
+  }
+]
+```
+
+### `POST /professionals`
+Crea un profesional o clínica en la agenda privada del usuario.
+
+**Reglas de validación:**
+* `name`, `type`, `phone` y `address`: obligatorios y no vacíos.
+* `type`: `VETERINARIAN` | `CLINIC`.
+* `email`, `website` y `notes`: opcionales; pueden omitirse o enviarse como `null`.
+* El teléfono acepta formatos con código de país, espacios, guiones y paréntesis.
+
+**Request Body:**
+```json
+{
+  "name": "Dra. Laura Pérez",
+  "type": "VETERINARIAN",
+  "phone": "+54 9 11 5555-1234",
+  "address": "Calle 10 456, La Plata",
+  "email": null,
+  "website": null,
+  "notes": "Especialista en felinos"
+}
+```
+
+**Response (`201 Created`):** Objeto del profesional creado con su `id`.
+
+### `PUT /professionals/:id` & `DELETE /professionals/:id`
+Actualiza o elimina un profesional propio. El `DELETE` requiere confirmación en la interfaz y no elimina turnos ni registros médicos asociados. Para conservar el contexto de turnos existentes, el backend debe guardar los campos `professionalSnapshot` definidos en la sección de turnos cuando se elimina el profesional.
+
+## 4. Turnos veterinarios (`/appointments`)
+
+Los turnos representan compromisos futuros. Un turno realizado se puede vincular con un registro `VET_VISIT`, pero no lo reemplaza automáticamente sin confirmación del usuario.
+
+### `GET /appointments`
+Lista los turnos del usuario autenticado. Admite filtros opcionales `?petId=pet-001`, `?status=PENDING` y `?from=2026-12-01&to=2026-12-31`.
+
+**Response (`200 OK`):**
+```json
+[
+  {
+    "id": "appointment-001",
+    "petId": "pet-001",
+    "title": "Control anual",
+    "scheduledAt": "2026-12-20T14:30:00Z",
+    "status": "PENDING",
+    "notes": "Llevar cartilla de vacunas",
+    "professionalId": "professional-001",
+    "professional": {
+      "name": "Clínica Huellitas",
+      "type": "CLINIC",
+      "phone": "+54 11 5555-1234",
+      "address": "Av. Siempre Viva 123, CABA"
+    },
+    "professionalSnapshot": null,
+    "healthRecordId": null,
+    "createdAt": "2026-12-10T15:00:00Z",
+    "updatedAt": "2026-12-10T15:00:00Z"
+  }
+]
+```
+
+### `POST /appointments`
+Crea un turno futuro.
+
+**Reglas de validación:**
+* `petId`, `title` y `scheduledAt`: obligatorios; la mascota debe pertenecer al usuario.
+* `scheduledAt`: fecha y hora ISO 8601. Se almacena en UTC y se muestra en la zona horaria local.
+* `professionalId`: opcional; si se informa, debe pertenecer al usuario autenticado.
+* `status`: se crea siempre como `PENDING`; el cliente no puede crear un turno ya realizado.
+* `notes`: opcional.
+
+**Request Body:**
+```json
+{
+  "petId": "pet-001",
+  "title": "Control anual",
+  "scheduledAt": "2026-12-20T14:30:00Z",
+  "professionalId": "professional-001",
+  "notes": "Llevar cartilla de vacunas"
+}
+```
+
+**Response (`201 Created`):** Turno creado con `status: "PENDING"`.
+
+### `GET /appointments/:id`
+Obtiene el detalle de un turno propio, incluyendo la mascota, el profesional vigente o `professionalSnapshot`, y el registro médico vinculado si existe.
+
+### `PUT /appointments/:id`
+Edita datos del turno y permite asignar, cambiar o quitar `professionalId`. Si el turno se reprograma, debe conservar un único recordatorio activo para la nueva fecha.
+
+### `POST /appointments/:id/status`
+Actualiza el estado del turno.
+
+**Request Body:**
+```json
+{
+  "status": "COMPLETED",
+  "createHealthRecord": true,
+  "healthRecord": {
+    "title": "Control anual",
+    "visitReason": "GENERAL",
+    "notes": "Sin novedades"
+  }
+}
+```
+
+**Reglas:**
+* Estados permitidos: `PENDING`, `COMPLETED`, `CANCELLED`, `RESCHEDULED`.
+* `COMPLETED` requiere confirmación del usuario y puede incluir `createHealthRecord: true` para crear un `VET_VISIT` vinculado.
+* `healthRecord` es opcional; si se crea, `appliedDate` se deriva de la fecha del turno o se acepta explícitamente según la decisión del backend.
+* Un turno `CANCELLED` no genera recordatorios próximos y permanece en el historial.
+
+### Eliminación de profesionales y snapshot
+Si se elimina el profesional asociado a un turno, la respuesta del turno debe dejar `professionalId` en `null` y completar:
+```json
+{
+  "name": "Clínica Huellitas",
+  "type": "CLINIC",
+  "phone": "+54 11 5555-1234",
+  "address": "Av. Siempre Viva 123, CABA"
+}
+```
+en `professionalSnapshot`. Esto evita perder la información histórica del lugar del turno. El equipo puede reemplazar este mecanismo por una política de soft delete, pero debe elegir una única estrategia antes de implementar.
+
+## 5. Registro de Salud (`/pets/:petId/health-records`)
 
 ### `GET /pets/:petId/health-records`
 Lista el historial médico de una mascota (se puede filtrar por `?type=VACCINE`).
 
 ### `POST /pets/:petId/health-records`
-Agrega una vacuna, desparasitación o cita veterinaria.
+Agrega una vacuna, desparasitación o visita veterinaria ya realizada.
 **Reglas de validación y valores permitidos:**
 * `type` *(obligatorio)*: `"VACCINE"` | `"DEWORMING"` | `"VET_VISIT"`.
 * `title` *(obligatorio)*: Nombre comercial de vacuna/desparasitante o título breve de la consulta.
@@ -193,7 +366,7 @@ Agrega una vacuna, desparasitación o cita veterinaria.
 }
 ```
 
-**Request Body (Ejemplo Cita Veterinaria):**
+**Request Body (Ejemplo Visita Veterinaria):**
 ```json
 {
   "type": "VET_VISIT",
@@ -210,7 +383,7 @@ Agrega una vacuna, desparasitación o cita veterinaria.
 
 ---
 
-## 4. Seguimiento Nutricional (`/pets/:petId/nutrition`)
+## 6. Seguimiento Nutricional (`/pets/:petId/nutrition`)
 
 ### `GET /pets/:petId/nutrition`
 Obtiene los planes alimenticios activos de la mascota.
@@ -240,7 +413,7 @@ Registra una dieta y sus horarios.
 
 ---
 
-## 5. Dashboard y Recordatorios (`/dashboard`)
+## 7. Dashboard y Recordatorios (`/dashboard`)
 
 ### `GET /dashboard/summary`
 Devuelve el resumen general de todas las mascotas del usuario y alertas de los próximos 7 días.
@@ -249,20 +422,27 @@ Devuelve el resumen general de todas las mascotas del usuario y alertas de los p
 {
   "totalPets": 2,
   "upcomingReminders": [
-    {
-      "id": "rem-01",
-      "petName": "Max",
-      "type": "VACCINE",
-      "title": "Refuerzo Rabia",
-      "dueDate": "2026-12-12"
-    }
+     {
+       "id": "rem-01",
+       "petName": "Max",
+       "type": "APPOINTMENT",
+       "title": "Control anual",
+       "dueDate": "2026-12-12T14:30:00Z",
+       "status": "PENDING",
+       "professional": {
+         "name": "Clínica Huellitas",
+         "phone": "+54 11 5555-1234",
+         "address": "Av. Siempre Viva 123, CABA"
+       },
+       "actions": ["VIEW", "COMPLETE", "RESCHEDULE"]
+     }
   ]
 }
 ```
 
 ---
 
-## 6. Espacio Reservado: Inteligencia Artificial (`/ai`)
+## 8. Espacio Reservado: Inteligencia Artificial (`/ai`)
 *(A definir en conjunto con el AI Engineer del equipo)*
 
 ### `POST /ai/nutrition-suggestion` 
