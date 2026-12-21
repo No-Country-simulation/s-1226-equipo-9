@@ -35,6 +35,10 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       name: 'Pets',
       description: 'Gestión de mascotas del usuario autenticado',
     },
+    {
+      name: 'Nutrition',
+      description: 'Seguimiento nutricional de las mascotas',
+    },
   ],
 
   paths: {
@@ -347,75 +351,136 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         },
       },
     },
-  },
 
-  '/api/v1/pets/{petId}/nutrition': {
-    parameters: [
-      {
-        name: 'petId',
-        in: 'path',
-        required: true,
-        schema: { type: 'string', format: 'uuid' },
+    '/api/v1/pets/{petId}/nutrition': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+      ],
+      get: {
+        tags: ['Nutrition'],
+        summary: 'Listar planes nutricionales de la mascota',
+        operationId: 'listNutritionPlans',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Planes nutricionales',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/NutritionPlan' },
+                },
+              },
+            },
+          },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/PetNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
       },
-    ],
-    get: {
-      tags: ['Nutrition'],
-      summary: 'Listar planes nutricionales de la mascota',
-      operationId: 'listNutritionPlans',
-      security: [{ bearerAuth: [] }],
-      responses: {
-        '200': {
-          description: 'Planes nutricionales',
+      post: {
+        tags: ['Nutrition'],
+        summary: 'Registrar plan nutricional',
+        operationId: 'createNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
           content: {
             'application/json': {
-              schema: {
-                type: 'array',
-                items: { $ref: '#/components/schemas/NutritionPlan' },
+              schema: { $ref: '#/components/schemas/CreateNutritionPlanRequest' },
+              example: {
+                dietType: 'LOW_CARB',
+                foodDescription: 'Croquetas bajas en carbohidratos + 1 cápsula de Omega 3',
+                portionGrams: 180,
+                feedingTimes: ['08:00', '20:00'],
+                reminderActive: true,
               },
             },
           },
         },
-        '401': { $ref: '#/components/responses/Unauthorized' },
-        '404': { $ref: '#/components/responses/PetNotFound' },
-        '500': { $ref: '#/components/responses/InternalServerError' },
+        responses: {
+          '201': {
+            description: 'Plan nutricional creado',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/NutritionPlan' },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/PetNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
       },
     },
-    post: {
-      tags: ['Nutrition'],
-      summary: 'Registrar plan nutricional',
-      operationId: 'createNutritionPlan',
-      security: [{ bearerAuth: [] }],
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: { $ref: '#/components/schemas/CreateNutritionPlanRequest' },
-            example: {
-              dietType: 'LOW_CARB',
-              foodDescription: 'Croquetas bajas en carbohidratos + 1 cápsula de Omega 3',
-              portionGrams: 180,
-              feedingTimes: ['08:00', '20:00'],
-              reminderActive: true,
-            },
-          },
+
+    '/api/v1/pets/{petId}/nutrition/{nutritionId}': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
         },
-      },
-      responses: {
-        '201': {
-          description: 'Plan nutricional creado',
+        {
+          name: 'nutritionId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+      ],
+      put: {
+        tags: ['Nutrition'],
+        summary: 'Actualizar plan nutricional',
+        description: 'Actualiza parcial o totalmente un plan nutricional de la mascota.',
+        operationId: 'updateNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
           content: {
             'application/json': {
-              schema: { $ref: '#/components/schemas/NutritionPlan' },
+              schema: { $ref: '#/components/schemas/UpdateNutritionPlanRequest' },
+              example: { portionGrams: 200, reminderActive: false },
             },
           },
         },
-        '400': { $ref: '#/components/responses/ValidationError' },
-        '401': { $ref: '#/components/responses/Unauthorized' },
-        '404': { $ref: '#/components/responses/PetNotFound' },
-        '500': { $ref: '#/components/responses/InternalServerError' },
+        responses: {
+          '200': {
+            description: 'Plan nutricional actualizado',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/NutritionPlan' },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NutritionPlanNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+      delete: {
+        tags: ['Nutrition'],
+        summary: 'Eliminar plan nutricional',
+        description: 'Elimina un plan nutricional perteneciente a la mascota del usuario.',
+        operationId: 'deleteNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '204': { description: 'Plan nutricional eliminado correctamente' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NutritionPlanNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
       },
     },
   },
+
 
   components: {
     securitySchemes: {
@@ -752,6 +817,22 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           updatedAt: { type: 'string', format: 'date-time' },
         },
       },
+
+      UpdateNutritionPlanRequest: {
+        type: 'object',
+        minProperties: 1,
+        properties: {
+          dietType: { $ref: '#/components/schemas/DietType' },
+          foodDescription: { type: 'string', minLength: 1, maxLength: 500 },
+          portionGrams: { type: 'integer', minimum: 1, nullable: true },
+          feedingTimes: {
+            type: 'array',
+            minItems: 1,
+            items: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' },
+          },
+          reminderActive: { type: 'boolean' },
+        },
+      },
     },
 
     responses: {
@@ -840,6 +921,24 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               error: {
                 code: 'PET_NOT_FOUND',
                 message: 'Mascota no encontrada',
+              },
+            },
+          },
+        },
+      },
+
+      NutritionPlanNotFound: {
+        description:
+          'El plan nutricional no existe o no pertenece a la mascota del usuario.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'NUTRITION_PLAN_NOT_FOUND',
+                message: 'Plan nutricional no encontrado',
               },
             },
           },
