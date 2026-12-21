@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PawPrint, Plus, Bone } from 'lucide-react';
+import {  Plus, Bone } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Pet } from '@/types/api';
 import { ROUTES } from '@/router/paths';
