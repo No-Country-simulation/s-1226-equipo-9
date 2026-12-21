@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "npm run dev:local",
-    "dev:local": "dotenv -e .env.local -- tsx watch src/server.ts",
+    "dev:local": "dotenv -e .env -- tsx watch src/server.ts",
     "dev:neon": "dotenv -e .env.neon -- tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
