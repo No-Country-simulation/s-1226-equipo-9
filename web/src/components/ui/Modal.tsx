@@ -38,8 +38,8 @@ export function Modal({
         className="fixed inset-0 bg-foreground/40 backdrop-blur-xs transition-opacity"
       />
 
-      <div className="relative z-10 w-full max-w-lg rounded-xl border border-border bg-card p-6 text-card-foreground shadow-lg">
-        <div className="flex items-start justify-between gap-4">
+      <div className="relative z-10 flex w-full max-w-lg flex-col rounded-xl border border-border bg-card p-6 text-card-foreground shadow-lg max-h-[calc(100dvh-2rem)]">
+        <div className="flex shrink-0 items-start justify-between gap-4">
           <div>
             <h2 id="modal-title" className="text-lg font-semibold leading-none">
               {title}
@@ -61,7 +61,7 @@ export function Modal({
           </button>
         </div>
 
-        <div className="mt-5">{children}</div>
+        <div className="mt-5 min-h-0 overflow-y-auto scrollbar-none">{children}</div>
       </div>
     </div>
   );

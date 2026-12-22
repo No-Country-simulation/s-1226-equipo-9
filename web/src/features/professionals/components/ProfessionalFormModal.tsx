@@ -62,13 +62,7 @@ export function ProfessionalFormModal({
       : emptyValues,
   });
 
-  const [showOptional, setShowOptional] = useState(() =>
-    Boolean(
-      initialProfessional?.email ||
-        initialProfessional?.website ||
-        initialProfessional?.notes
-    )
-  );
+  const [showOptional, setShowOptional] = useState(false);
 
   const submit = handleSubmit(async (values) => {
     await onSubmit(values);
