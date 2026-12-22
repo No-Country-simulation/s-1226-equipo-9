@@ -8,20 +8,22 @@ Este servicio proporciona la lógica de negocio, autenticación, persistencia de
 
 ## 🚀 Stack Tecnológico
 
-| Tecnología              | Descripción                     |
-| ----------------------- | ------------------------------- |
-| Node.js                 | Entorno de ejecución            |
-| Express 5               | Framework para API REST         |
-| TypeScript              | Lenguaje de desarrollo          |
-| PostgreSQL              | Base de datos relacional        |
-| Prisma ORM 7            | ORM y gestión de acceso a datos |
-| Zod                     | Validación de datos             |
-| JWT                     | Autenticación mediante tokens   |
-| Bcrypt                  | Hash de contraseñas             |
-| Docker / Docker Compose | Entorno local de base de datos  |
-| Swagger / OpenAPI       | Documentación interactiva       |
-| Vitest                  | Testing                         |
-| Supertest               | Pruebas HTTP                    |
+| Tecnología              | Descripción                             |
+| ----------------------- | --------------------------------------- |
+| Node.js                 | Entorno de ejecución                    |
+| Express 5               | Framework para API REST                 |
+| TypeScript              | Lenguaje de desarrollo                  |
+| PostgreSQL              | Base de datos relacional                |
+| Neon                    | Servicio de PostgreSQL en la nube       |
+| Prisma ORM 7            | ORM y gestión de acceso a datos         |
+| Cloudinary              | Almacenamiento de imágenes y documentos |
+| Zod                     | Validación de datos                     |
+| JWT                     | Autenticación mediante tokens           |
+| Bcrypt                  | Hash de contraseñas                     |
+| Docker / Docker Compose | Entorno local de base de datos          |
+| Swagger / OpenAPI       | Documentación de la API                 |
+| Vitest                  | Pruebas automatizadas                   |
+| Supertest               | Pruebas HTTP                            |
 
 ---
 
@@ -316,6 +318,51 @@ npm run format
 Las pruebas deben ejecutarse en un entorno aislado, sin depender de la base de datos de producción.
 
 ---
+
+## Gestión de archivos con Cloudinary
+
+El backend integra Cloudinary como servicio de almacenamiento
+de fotos de mascotas y documentos médicos.
+
+### Variables de entorno
+
+Configurar las siguientes variables en el archivo de entorno
+correspondiente:
+
+```env
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+Las credenciales deben permanecer exclusivamente en el backend.
+No deben publicarse en GitHub ni exponerse al frontend.
+
+### Formatos y tamaños permitidos
+
+| Recurso            | Formatos       | Tamaño máximo |
+| ------------------ | -------------- | ------------- |
+| Fotos de mascotas  | JPG, PNG, WebP | 5 MB          |
+| Documentos médicos | PDF, JPG, PNG  | 10 MB         |
+
+### Seguridad y almacenamiento
+
+- Autenticación JWT en los endpoints de archivos.
+- Verificación de propiedad de mascotas y registros médicos.
+- Validación del formato real de los archivos.
+- Límites de tamaño mediante Multer.
+- Almacenamiento autenticado para documentos médicos.
+- URLs firmadas con una vigencia de cinco minutos.
+- Persistencia de URL e identificador del recurso en PostgreSQL.
+- Limpieza de archivos reemplazados o eliminados.
+- Limpieza del archivo nuevo si falla su persistencia en la base de datos.
+
+Las operaciones de eliminación en Cloudinary se realizan
+como limpieza de mejor esfuerzo. Los fallos se registran
+y pueden requerir una limpieza posterior.
+
+Los tests automatizados utilizan mocks de Cloudinary para
+evitar llamadas externas y consumo de recursos.
 
 ## 🌿 Convenciones de Git
 
