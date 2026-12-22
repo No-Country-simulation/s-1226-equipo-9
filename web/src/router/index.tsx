@@ -27,6 +27,12 @@ const loadDashboardPlaceholder = async () => {
   return { Component: DashboardPlaceholder };
 };
 
+const loadProfessionalsPage = async () => {
+  const { ProfessionalsPage } =
+    await import("@/features/professionals/pages/ProfessionalsPage");
+  return { Component: ProfessionalsPage };
+};
+
 export const router = createBrowserRouter([
   {
     element: (
@@ -58,6 +64,10 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.dashboard,
             lazy: loadDashboardPlaceholder,
+          },
+          {
+            path: ROUTES.professionals,
+            lazy: loadProfessionalsPage,
           },
         ],
       },

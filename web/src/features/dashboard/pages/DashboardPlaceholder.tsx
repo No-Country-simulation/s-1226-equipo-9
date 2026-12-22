@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui';
+import { ROUTES } from '@/router/paths';
 import { useAuthStore } from '@/store/authStore';
 
 export function DashboardPlaceholder() {
@@ -24,6 +26,12 @@ export function DashboardPlaceholder() {
       >
         Cerrar sesión
       </Button>
+      <Link
+        to={ROUTES.professionals}
+        className="text-sm font-medium text-primary hover:underline"
+      >
+        Ir a Profesionales
+      </Link>
     </div>
   );
 }
