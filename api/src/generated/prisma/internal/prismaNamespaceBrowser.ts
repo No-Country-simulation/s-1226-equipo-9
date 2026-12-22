@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Pet: 'Pet',
   NutritionPlan: 'NutritionPlan',
+  HealthRecord: 'HealthRecord',
   PasswordResetToken: 'PasswordResetToken'
 } as const
 
@@ -114,6 +115,24 @@ export const NutritionPlanScalarFieldEnum = {
 } as const
 
 export type NutritionPlanScalarFieldEnum = (typeof NutritionPlanScalarFieldEnum)[keyof typeof NutritionPlanScalarFieldEnum]
+
+
+export const HealthRecordScalarFieldEnum = {
+  id: 'id',
+  petId: 'petId',
+  type: 'type',
+  title: 'title',
+  visitReason: 'visitReason',
+  dosage: 'dosage',
+  appliedDate: 'appliedDate',
+  nextDueDate: 'nextDueDate',
+  notes: 'notes',
+  attachmentUrl: 'attachmentUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HealthRecordScalarFieldEnum = (typeof HealthRecordScalarFieldEnum)[keyof typeof HealthRecordScalarFieldEnum]
 
 
 export const PasswordResetTokenScalarFieldEnum = {

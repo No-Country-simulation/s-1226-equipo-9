@@ -400,6 +400,7 @@ export const ModelName = {
   User: 'User',
   Pet: 'Pet',
   NutritionPlan: 'NutritionPlan',
+  HealthRecord: 'HealthRecord',
   PasswordResetToken: 'PasswordResetToken'
 } as const
 
@@ -416,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "pet" | "nutritionPlan" | "passwordResetToken"
+    modelProps: "user" | "pet" | "nutritionPlan" | "healthRecord" | "passwordResetToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -642,6 +643,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HealthRecord: {
+      payload: Prisma.$HealthRecordPayload<ExtArgs>
+      fields: Prisma.HealthRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HealthRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HealthRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.HealthRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HealthRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>
+        }
+        findMany: {
+          args: Prisma.HealthRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>[]
+        }
+        create: {
+          args: Prisma.HealthRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>
+        }
+        createMany: {
+          args: Prisma.HealthRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HealthRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.HealthRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>
+        }
+        update: {
+          args: Prisma.HealthRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.HealthRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HealthRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HealthRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.HealthRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.HealthRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHealthRecord>
+        }
+        groupBy: {
+          args: Prisma.HealthRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HealthRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HealthRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HealthRecordCountAggregateOutputType> | number
+        }
+      }
+    }
     PasswordResetToken: {
       payload: Prisma.$PasswordResetTokenPayload<ExtArgs>
       fields: Prisma.PasswordResetTokenFieldRefs
@@ -798,6 +873,24 @@ export const NutritionPlanScalarFieldEnum = {
 export type NutritionPlanScalarFieldEnum = (typeof NutritionPlanScalarFieldEnum)[keyof typeof NutritionPlanScalarFieldEnum]
 
 
+export const HealthRecordScalarFieldEnum = {
+  id: 'id',
+  petId: 'petId',
+  type: 'type',
+  title: 'title',
+  visitReason: 'visitReason',
+  dosage: 'dosage',
+  appliedDate: 'appliedDate',
+  nextDueDate: 'nextDueDate',
+  notes: 'notes',
+  attachmentUrl: 'attachmentUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HealthRecordScalarFieldEnum = (typeof HealthRecordScalarFieldEnum)[keyof typeof HealthRecordScalarFieldEnum]
+
+
 export const PasswordResetTokenScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -928,6 +1021,34 @@ export type ListEnumDietTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'HealthRecordType'
+ */
+export type EnumHealthRecordTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HealthRecordType'>
+    
+
+
+/**
+ * Reference to a field of type 'HealthRecordType[]'
+ */
+export type ListEnumHealthRecordTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HealthRecordType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VisitReason'
+ */
+export type EnumVisitReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VisitReason'>
+    
+
+
+/**
+ * Reference to a field of type 'VisitReason[]'
+ */
+export type ListEnumVisitReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VisitReason[]'>
     
 
 /**
@@ -1084,6 +1205,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   pet?: Prisma.PetOmit
   nutritionPlan?: Prisma.NutritionPlanOmit
+  healthRecord?: Prisma.HealthRecordOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
 }
 

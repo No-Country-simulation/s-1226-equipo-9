@@ -35,6 +35,19 @@ enum DietType {
   OTHER
 }
 
+enum HealthRecordType {
+  VACCINE
+  DEWORMING
+  VET_VISIT
+}
+
+enum VisitReason {
+  GENERAL
+  FOLLOW_UP
+  SURGERY
+  URGENCY
+}
+
 model Pet {
   id           String     @id @default(uuid())
   name         String
@@ -50,6 +63,7 @@ model Pet {
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")
   nutritionPlans NutritionPlan[]
+  healthRecords  HealthRecord[]
   @@index([userId])
   @@map("pets")
 }
@@ -70,6 +84,28 @@ model NutritionPlan {
 
   @@index([petId])
   @@map("nutrition_plans")
+}
+
+model HealthRecord {
+  id            String           @id @default(uuid())
+  petId         String           @map("pet_id")
+  pet           Pet              @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  type          HealthRecordType @map("type")
+  title         String
+  visitReason   VisitReason?     @map("visit_reason")
+  dosage        String?
+  appliedDate   DateTime         @map("applied_date") @db.Date
+  nextDueDate   DateTime?        @map("next_due_date") @db.Date
+  notes         String?
+  attachmentUrl String?          @map("attachment_url")
+
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  @@index([petId])
+  @@index([petId, type])
+  @@map("health_records")
 }
 
 model PasswordResetToken {

@@ -262,6 +262,7 @@ export type PetWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   nutritionPlans?: Prisma.NutritionPlanListRelationFilter
+  healthRecords?: Prisma.HealthRecordListRelationFilter
 }
 
 export type PetOrderByWithRelationInput = {
@@ -277,6 +278,7 @@ export type PetOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   nutritionPlans?: Prisma.NutritionPlanOrderByRelationAggregateInput
+  healthRecords?: Prisma.HealthRecordOrderByRelationAggregateInput
 }
 
 export type PetWhereUniqueInput = Prisma.AtLeast<{
@@ -295,6 +297,7 @@ export type PetWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   nutritionPlans?: Prisma.NutritionPlanListRelationFilter
+  healthRecords?: Prisma.HealthRecordListRelationFilter
 }, "id">
 
 export type PetOrderByWithAggregationInput = {
@@ -343,6 +346,7 @@ export type PetCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPetsInput
   nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
+  healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateInput = {
@@ -357,6 +361,7 @@ export type PetUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
+  healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetUpdateInput = {
@@ -371,6 +376,7 @@ export type PetUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
   nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
+  healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateInput = {
@@ -385,6 +391,7 @@ export type PetUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
+  healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetCreateManyInput = {
@@ -569,6 +576,20 @@ export type PetUpdateOneRequiredWithoutNutritionPlansNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PetUpdateToOneWithWhereWithoutNutritionPlansInput, Prisma.PetUpdateWithoutNutritionPlansInput>, Prisma.PetUncheckedUpdateWithoutNutritionPlansInput>
 }
 
+export type PetCreateNestedOneWithoutHealthRecordsInput = {
+  create?: Prisma.XOR<Prisma.PetCreateWithoutHealthRecordsInput, Prisma.PetUncheckedCreateWithoutHealthRecordsInput>
+  connectOrCreate?: Prisma.PetCreateOrConnectWithoutHealthRecordsInput
+  connect?: Prisma.PetWhereUniqueInput
+}
+
+export type PetUpdateOneRequiredWithoutHealthRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.PetCreateWithoutHealthRecordsInput, Prisma.PetUncheckedCreateWithoutHealthRecordsInput>
+  connectOrCreate?: Prisma.PetCreateOrConnectWithoutHealthRecordsInput
+  upsert?: Prisma.PetUpsertWithoutHealthRecordsInput
+  connect?: Prisma.PetWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PetUpdateToOneWithWhereWithoutHealthRecordsInput, Prisma.PetUpdateWithoutHealthRecordsInput>, Prisma.PetUncheckedUpdateWithoutHealthRecordsInput>
+}
+
 export type PetCreateWithoutUserInput = {
   id?: string
   name: string
@@ -580,6 +601,7 @@ export type PetCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
+  healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateWithoutUserInput = {
@@ -593,6 +615,7 @@ export type PetUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
+  healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetCreateOrConnectWithoutUserInput = {
@@ -648,6 +671,7 @@ export type PetCreateWithoutNutritionPlansInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPetsInput
+  healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateWithoutNutritionPlansInput = {
@@ -661,6 +685,7 @@ export type PetUncheckedCreateWithoutNutritionPlansInput = {
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetCreateOrConnectWithoutNutritionPlansInput = {
@@ -690,6 +715,7 @@ export type PetUpdateWithoutNutritionPlansInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
+  healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateWithoutNutritionPlansInput = {
@@ -703,6 +729,79 @@ export type PetUncheckedUpdateWithoutNutritionPlansInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
+}
+
+export type PetCreateWithoutHealthRecordsInput = {
+  id?: string
+  name: string
+  species: $Enums.PetSpecies
+  breed: string
+  ageInMonths: number
+  weight: number
+  photoUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutPetsInput
+  nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
+}
+
+export type PetUncheckedCreateWithoutHealthRecordsInput = {
+  id?: string
+  name: string
+  species: $Enums.PetSpecies
+  breed: string
+  ageInMonths: number
+  weight: number
+  photoUrl?: string | null
+  userId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
+}
+
+export type PetCreateOrConnectWithoutHealthRecordsInput = {
+  where: Prisma.PetWhereUniqueInput
+  create: Prisma.XOR<Prisma.PetCreateWithoutHealthRecordsInput, Prisma.PetUncheckedCreateWithoutHealthRecordsInput>
+}
+
+export type PetUpsertWithoutHealthRecordsInput = {
+  update: Prisma.XOR<Prisma.PetUpdateWithoutHealthRecordsInput, Prisma.PetUncheckedUpdateWithoutHealthRecordsInput>
+  create: Prisma.XOR<Prisma.PetCreateWithoutHealthRecordsInput, Prisma.PetUncheckedCreateWithoutHealthRecordsInput>
+  where?: Prisma.PetWhereInput
+}
+
+export type PetUpdateToOneWithWhereWithoutHealthRecordsInput = {
+  where?: Prisma.PetWhereInput
+  data: Prisma.XOR<Prisma.PetUpdateWithoutHealthRecordsInput, Prisma.PetUncheckedUpdateWithoutHealthRecordsInput>
+}
+
+export type PetUpdateWithoutHealthRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  species?: Prisma.EnumPetSpeciesFieldUpdateOperationsInput | $Enums.PetSpecies
+  breed?: Prisma.StringFieldUpdateOperationsInput | string
+  ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
+  nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
+}
+
+export type PetUncheckedUpdateWithoutHealthRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  species?: Prisma.EnumPetSpeciesFieldUpdateOperationsInput | $Enums.PetSpecies
+  breed?: Prisma.StringFieldUpdateOperationsInput | string
+  ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetCreateManyUserInput = {
@@ -728,6 +827,7 @@ export type PetUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
+  healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateWithoutUserInput = {
@@ -741,6 +841,7 @@ export type PetUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
+  healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateManyWithoutUserInput = {
@@ -762,10 +863,12 @@ export type PetUncheckedUpdateManyWithoutUserInput = {
 
 export type PetCountOutputType = {
   nutritionPlans: number
+  healthRecords: number
 }
 
 export type PetCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   nutritionPlans?: boolean | PetCountOutputTypeCountNutritionPlansArgs
+  healthRecords?: boolean | PetCountOutputTypeCountHealthRecordsArgs
 }
 
 /**
@@ -785,6 +888,13 @@ export type PetCountOutputTypeCountNutritionPlansArgs<ExtArgs extends runtime.Ty
   where?: Prisma.NutritionPlanWhereInput
 }
 
+/**
+ * PetCountOutputType without action
+ */
+export type PetCountOutputTypeCountHealthRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HealthRecordWhereInput
+}
+
 
 export type PetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -799,6 +909,7 @@ export type PetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   nutritionPlans?: boolean | Prisma.Pet$nutritionPlansArgs<ExtArgs>
+  healthRecords?: boolean | Prisma.Pet$healthRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.PetCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pet"]>
 
@@ -847,6 +958,7 @@ export type PetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
 export type PetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   nutritionPlans?: boolean | Prisma.Pet$nutritionPlansArgs<ExtArgs>
+  healthRecords?: boolean | Prisma.Pet$healthRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.PetCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -861,6 +973,7 @@ export type $PetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     nutritionPlans: Prisma.$NutritionPlanPayload<ExtArgs>[]
+    healthRecords: Prisma.$HealthRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1269,6 +1382,7 @@ export interface Prisma__PetClient<T, Null = never, ExtArgs extends runtime.Type
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   nutritionPlans<T extends Prisma.Pet$nutritionPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pet$nutritionPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NutritionPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  healthRecords<T extends Prisma.Pet$healthRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pet$healthRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HealthRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1730,6 +1844,30 @@ export type Pet$nutritionPlansArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.NutritionPlanScalarFieldEnum | Prisma.NutritionPlanScalarFieldEnum[]
+}
+
+/**
+ * Pet.healthRecords
+ */
+export type Pet$healthRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HealthRecord
+   */
+  select?: Prisma.HealthRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HealthRecord
+   */
+  omit?: Prisma.HealthRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HealthRecordInclude<ExtArgs> | null
+  where?: Prisma.HealthRecordWhereInput
+  orderBy?: Prisma.HealthRecordOrderByWithRelationInput | Prisma.HealthRecordOrderByWithRelationInput[]
+  cursor?: Prisma.HealthRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HealthRecordScalarFieldEnum | Prisma.HealthRecordScalarFieldEnum[]
 }
 
 /**

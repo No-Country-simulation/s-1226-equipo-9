@@ -238,6 +238,20 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type EnumHealthRecordTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.HealthRecordType | Prisma.EnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHealthRecordTypeFilter<$PrismaModel> | $Enums.HealthRecordType
+}
+
+export type EnumVisitReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.VisitReason | Prisma.EnumVisitReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVisitReasonNullableFilter<$PrismaModel> | $Enums.VisitReason | null
+}
+
 export type DateTimeNullableFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -247,6 +261,26 @@ export type DateTimeNullableFilter<$PrismaModel = never> = {
   gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
+export type EnumHealthRecordTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HealthRecordType | Prisma.EnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHealthRecordTypeWithAggregatesFilter<$PrismaModel> | $Enums.HealthRecordType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHealthRecordTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHealthRecordTypeFilter<$PrismaModel>
+}
+
+export type EnumVisitReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VisitReason | Prisma.EnumVisitReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVisitReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.VisitReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVisitReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVisitReasonNullableFilter<$PrismaModel>
 }
 
 export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -489,6 +523,20 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
+export type NestedEnumHealthRecordTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.HealthRecordType | Prisma.EnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHealthRecordTypeFilter<$PrismaModel> | $Enums.HealthRecordType
+}
+
+export type NestedEnumVisitReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.VisitReason | Prisma.EnumVisitReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVisitReasonNullableFilter<$PrismaModel> | $Enums.VisitReason | null
+}
+
 export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -498,6 +546,26 @@ export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
   gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
+export type NestedEnumHealthRecordTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.HealthRecordType | Prisma.EnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.HealthRecordType[] | Prisma.ListEnumHealthRecordTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumHealthRecordTypeWithAggregatesFilter<$PrismaModel> | $Enums.HealthRecordType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumHealthRecordTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumHealthRecordTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumVisitReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VisitReason | Prisma.EnumVisitReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VisitReason[] | Prisma.ListEnumVisitReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVisitReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.VisitReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVisitReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVisitReasonNullableFilter<$PrismaModel>
 }
 
 export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
