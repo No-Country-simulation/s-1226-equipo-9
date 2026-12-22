@@ -5,6 +5,7 @@ import {
   PublicOnlyRoute,
 } from "@/features/auth/components/RouteGuards";
 import { ROUTES } from "./paths";
+import { MainLayout } from "@/components/layout/MainLayout";
 
 const loadLandingPage = async () => {
   const { LandingPage } = await import("@/features/landing/LandingPage");
@@ -31,6 +32,16 @@ const loadProfessionalsPage = async () => {
   const { ProfessionalsPage } =
     await import("@/features/professionals/pages/ProfessionalsPage");
   return { Component: ProfessionalsPage };
+};
+
+const loadPetsPage = async () => {
+  const { PetsPage } = await import("@/features/pets/pages/PetsPage");
+  return { Component: PetsPage };
+};
+
+const loadPetDetailPage = async () => {
+  const { PetDetailPage } = await import("@/features/pets/pages/PetDetailPage");
+  return { Component: PetDetailPage };
 };
 
 export const router = createBrowserRouter([
@@ -62,12 +73,41 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
-            path: ROUTES.dashboard,
-            lazy: loadDashboardPlaceholder,
-          },
-          {
-            path: ROUTES.professionals,
-            lazy: loadProfessionalsPage,
+            element: <MainLayout />,
+            children: [
+              {
+                path: ROUTES.dashboard,
+                lazy: loadDashboardPlaceholder,
+              },
+              {
+                path: ROUTES.pets,
+                lazy: loadPetsPage,
+              },
+              {
+                path: ROUTES.petDetail,
+                lazy: loadPetDetailPage,
+              },
+              {
+                path: ROUTES.petDetail,
+                element: (
+                  <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-muted-foreground">
+                    Detalle de Mascota (en construcción - FE-03.4)
+                  </div>
+                ),
+              },
+              {
+                path: ROUTES.calendar,
+                element: (
+                  <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+                    Módulo de Calendario (en construcción)
+                  </div>
+                ),
+              },
+              {
+                path: ROUTES.professionals,
+                lazy: loadProfessionalsPage,
+              },
+            ],
           },
         ],
       },

@@ -29,11 +29,19 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
     },
     {
       name: 'Authentication',
-      description: 'Registro e inicio de sesión',
+      description: 'Registro, inicio de sesión y recuperación de contraseña',
     },
     {
       name: 'Pets',
       description: 'Gestión de mascotas del usuario autenticado',
+    },
+    {
+      name: 'Nutrition',
+      description: 'Gestión de planes nutricionales de las mascotas',
+    },
+    {
+      name: 'HealthRecords',
+      description: 'Historial médico, vacunas, desparasitaciones y visitas',
     },
   ],
 
@@ -148,6 +156,119 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/forgot-password': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Solicitar recuperación de contraseña',
+        description:
+          'Solicita un enlace para restablecer la contraseña. La respuesta es genérica para evitar revelar si el correo está registrado.',
+        operationId: 'forgotPassword',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email'],
+                properties: {
+                  email: {
+                    type: 'string',
+                    format: 'email',
+                    example: 'usuario@email.com',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Solicitud procesada',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: {
+                      type: 'string',
+                      example:
+                        'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Datos inválidos',
+          },
+          '429': {
+            description: 'Demasiadas solicitudes',
+          },
+          '500': {
+            description: 'Error interno del servidor',
+          },
+        },
+      },
+    },
+
+    '/api/v1/auth/reset-password': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Restablecer contraseña',
+        description:
+          'Permite establecer una nueva contraseña utilizando un token válido, vigente y de un solo uso.',
+        operationId: 'resetPassword',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['token', 'newPassword'],
+                properties: {
+                  token: {
+                    type: 'string',
+                    example: 'a1b2c3d4e5f6...',
+                  },
+                  newPassword: {
+                    type: 'string',
+                    minLength: 8,
+                    maxLength: 50,
+                    example: 'NuevaClave123',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Contraseña restablecida correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: {
+                      type: 'string',
+                      example: 'La contraseña se restableció correctamente',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Token inválido, expirado o datos incorrectos',
+          },
+          '500': {
+            description: 'Error interno del servidor',
           },
         },
       },
@@ -347,6 +468,420 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         },
       },
     },
+
+    '/api/v1/pets/{petId}/nutrition': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      post: {
+        tags: ['Nutrition'],
+        summary: 'Crear plan nutricional',
+        description:
+          'Crea un plan nutricional para una mascota del usuario autenticado.',
+        operationId: 'createNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/CreateNutritionPlanRequest',
+              },
+              example: {
+                dietType: 'BALANCED',
+                foodDescription: 'Alimento balanceado para perros adultos',
+                portionGrams: 200,
+                feedingTimes: ['08:00', '20:00'],
+                reminderActive: true,
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Plan nutricional creado correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      get: {
+        tags: ['Nutrition'],
+        summary: 'Listar planes nutricionales',
+        description:
+          'Obtiene los planes nutricionales asociados a una mascota.',
+        operationId: 'getNutritionPlans',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Lista de planes nutricionales',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: {
+                    $ref: '#/components/schemas/NutritionPlan',
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/pets/{petId}/nutrition/{nutritionId}': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+        {
+          name: 'nutritionId',
+          in: 'path',
+          required: true,
+          description: 'Identificador del plan nutricional',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      get: {
+        tags: ['Nutrition'],
+        summary: 'Obtener plan nutricional',
+        description: 'Obtiene el detalle de un plan nutricional específico.',
+        operationId: 'getNutritionPlanById',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Plan nutricional obtenido correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      put: {
+        tags: ['Nutrition'],
+        summary: 'Actualizar plan nutricional',
+        description:
+          'Actualiza los datos de un plan nutricional perteneciente a la mascota.',
+        operationId: 'updateNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/UpdateNutritionPlanRequest',
+              },
+              example: {
+                portionGrams: 200,
+                reminderActive: false,
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Plan nutricional actualizado',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/NutritionPlan',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      delete: {
+        tags: ['Nutrition'],
+        summary: 'Eliminar plan nutricional',
+        description:
+          'Elimina un plan nutricional perteneciente a la mascota del usuario.',
+        operationId: 'deleteNutritionPlan',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '204': {
+            description: 'Plan nutricional eliminado correctamente',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/pets/{petId}/health-records': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+      ],
+      get: {
+        tags: ['HealthRecords'],
+        summary: 'Listar registros médicos de una mascota',
+        operationId: 'listHealthRecords',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'type',
+            in: 'query',
+            required: false,
+            schema: { $ref: '#/components/schemas/HealthRecordType' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Listado de registros médicos',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/HealthRecord' },
+                },
+              },
+            },
+          },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/PetNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+      post: {
+        tags: ['HealthRecords'],
+        summary: 'Crear registro médico',
+        description:
+          'Crea una vacuna, desparasitación o visita veterinaria. Acepta JSON o multipart/form-data con archivo PDF/JPG/PNG en el campo `attachment`.',
+        operationId: 'createHealthRecord',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CreateHealthRecordRequest' },
+              example: {
+                type: 'VACCINE',
+                title: 'Vacuna Séxtuple',
+                visitReason: null,
+                dosage: null,
+                appliedDate: '2026-12-21',
+                nextDueDate: '2027-12-21',
+                notes: 'Aplicada sin reacciones adversas',
+                attachmentUrl: null,
+              },
+            },
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                required: ['type', 'title', 'appliedDate'],
+                properties: {
+                  type: { $ref: '#/components/schemas/HealthRecordType' },
+                  title: { type: 'string' },
+                  visitReason: { $ref: '#/components/schemas/VisitReason' },
+                  dosage: { type: 'string', nullable: true },
+                  appliedDate: { type: 'string', format: 'date' },
+                  nextDueDate: { type: 'string', format: 'date', nullable: true },
+                  notes: { type: 'string', nullable: true },
+                  attachment: { type: 'string', format: 'binary' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Registro médico creado',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/HealthRecord' },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/PetNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+    },
+
+    '/api/v1/pets/{petId}/health-records/{recordId}': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+        {
+          name: 'recordId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+      ],
+      get: {
+        tags: ['HealthRecords'],
+        summary: 'Obtener registro médico',
+        operationId: 'getHealthRecordById',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Registro médico encontrado',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/HealthRecord' },
+              },
+            },
+          },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/HealthRecordNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+      put: {
+        tags: ['HealthRecords'],
+        summary: 'Actualizar registro médico',
+        operationId: 'updateHealthRecord',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/UpdateHealthRecordRequest' },
+              example: {
+                title: 'Vacuna Séxtuple (refuerzo)',
+                nextDueDate: '2027-06-21',
+              },
+            },
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                properties: {
+                  type: { $ref: '#/components/schemas/HealthRecordType' },
+                  title: { type: 'string' },
+                  visitReason: { $ref: '#/components/schemas/VisitReason' },
+                  dosage: { type: 'string', nullable: true },
+                  appliedDate: { type: 'string', format: 'date' },
+                  nextDueDate: { type: 'string', format: 'date', nullable: true },
+                  notes: { type: 'string', nullable: true },
+                  attachment: { type: 'string', format: 'binary' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Registro médico actualizado',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/HealthRecord' },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/HealthRecordNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+      delete: {
+        tags: ['HealthRecords'],
+        summary: 'Eliminar registro médico',
+        operationId: 'deleteHealthRecord',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '204': { description: 'Registro médico eliminado' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/HealthRecordNotFound' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+    },
   },
 
   components: {
@@ -488,8 +1023,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           weight: {
             type: 'number',
-            exclusiveMinimum: true,
             minimum: 0,
+            exclusiveMinimum: true,
             example: 25.5,
           },
           photoUrl: {
@@ -526,8 +1061,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           weight: {
             type: 'number',
-            exclusiveMinimum: true,
             minimum: 0,
+            exclusiveMinimum: true,
           },
           photoUrl: {
             type: 'string',
@@ -639,6 +1174,204 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
         },
       },
+
+      DietType: {
+        type: 'string',
+        enum: ['BALANCED', 'SOFT', 'LOW_CARB', 'SUPPLEMENT', 'OTHER'],
+      },
+
+      CreateNutritionPlanRequest: {
+        type: 'object',
+        required: [
+          'dietType',
+          'foodDescription',
+          'feedingTimes',
+          'reminderActive',
+        ],
+        properties: {
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 500,
+          },
+          portionGrams: {
+            type: 'integer',
+            minimum: 1,
+            nullable: true,
+            description: 'Opcional. Si se envía, debe ser mayor a 0 (gramos).',
+          },
+          feedingTimes: {
+            type: 'array',
+            minItems: 1,
+            items: {
+              type: 'string',
+              pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
+            },
+          },
+          reminderActive: {
+            type: 'boolean',
+          },
+        },
+      },
+
+      UpdateNutritionPlanRequest: {
+        type: 'object',
+        minProperties: 1,
+        properties: {
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 500,
+          },
+          portionGrams: {
+            type: 'integer',
+            minimum: 1,
+            nullable: true,
+          },
+          feedingTimes: {
+            type: 'array',
+            minItems: 1,
+            items: {
+              type: 'string',
+              pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
+            },
+          },
+          reminderActive: {
+            type: 'boolean',
+          },
+        },
+      },
+
+      NutritionPlan: {
+        type: 'object',
+        required: [
+          'id',
+          'petId',
+          'dietType',
+          'foodDescription',
+          'portionGrams',
+          'feedingTimes',
+          'reminderActive',
+          'createdAt',
+          'updatedAt',
+        ],
+        properties: {
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+          petId: {
+            type: 'string',
+            format: 'uuid',
+          },
+          dietType: {
+            $ref: '#/components/schemas/DietType',
+          },
+          foodDescription: {
+            type: 'string',
+          },
+          portionGrams: {
+            type: 'integer',
+            nullable: true,
+          },
+          feedingTimes: {
+            type: 'array',
+            items: {
+              type: 'string',
+            },
+          },
+          reminderActive: {
+            type: 'boolean',
+          },
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+          updatedAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+        },
+      },
+
+      HealthRecordType: {
+        type: 'string',
+        enum: ['VACCINE', 'DEWORMING', 'VET_VISIT'],
+      },
+
+      VisitReason: {
+        type: 'string',
+        enum: ['GENERAL', 'FOLLOW_UP', 'SURGERY', 'URGENCY'],
+      },
+
+      CreateHealthRecordRequest: {
+        type: 'object',
+        required: ['type', 'title', 'appliedDate'],
+        properties: {
+          type: { $ref: '#/components/schemas/HealthRecordType' },
+          title: { type: 'string', minLength: 1, maxLength: 150 },
+          visitReason: {
+            allOf: [{ $ref: '#/components/schemas/VisitReason' }],
+            nullable: true,
+            description: 'Obligatorio si type = VET_VISIT; null/omitido en otros tipos.',
+          },
+          dosage: { type: 'string', nullable: true },
+          appliedDate: { type: 'string', format: 'date', example: '2026-12-21' },
+          nextDueDate: { type: 'string', format: 'date', nullable: true },
+          notes: { type: 'string', nullable: true },
+          attachmentUrl: { type: 'string', nullable: true },
+        },
+      },
+
+      UpdateHealthRecordRequest: {
+        type: 'object',
+        minProperties: 1,
+        properties: {
+          type: { $ref: '#/components/schemas/HealthRecordType' },
+          title: { type: 'string', minLength: 1, maxLength: 150 },
+          visitReason: {
+            allOf: [{ $ref: '#/components/schemas/VisitReason' }],
+            nullable: true,
+          },
+          dosage: { type: 'string', nullable: true },
+          appliedDate: { type: 'string', format: 'date' },
+          nextDueDate: { type: 'string', format: 'date', nullable: true },
+          notes: { type: 'string', nullable: true },
+          attachmentUrl: { type: 'string', nullable: true },
+        },
+      },
+
+      HealthRecord: {
+        type: 'object',
+        required: [
+          'id', 'petId', 'type', 'title', 'visitReason', 'dosage',
+          'appliedDate', 'nextDueDate', 'notes', 'attachmentUrl',
+          'createdAt', 'updatedAt',
+        ],
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          petId: { type: 'string', format: 'uuid' },
+          type: { $ref: '#/components/schemas/HealthRecordType' },
+          title: { type: 'string' },
+          visitReason: {
+            allOf: [{ $ref: '#/components/schemas/VisitReason' }],
+            nullable: true,
+          },
+          dosage: { type: 'string', nullable: true },
+          appliedDate: { type: 'string', format: 'date' },
+          nextDueDate: { type: 'string', format: 'date', nullable: true },
+          notes: { type: 'string', nullable: true },
+          attachmentUrl: { type: 'string', nullable: true },
+          createdAt: { type: 'string', format: 'date-time' },
+          updatedAt: { type: 'string', format: 'date-time' },
+        },
+      },
     },
 
     responses: {
@@ -727,6 +1460,39 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               error: {
                 code: 'PET_NOT_FOUND',
                 message: 'Mascota no encontrada',
+              },
+            },
+          },
+        },
+      },
+
+      NutritionPlanNotFound: {
+        description:
+          'El plan nutricional no existe o no pertenece a la mascota indicada.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'NUTRITION_PLAN_NOT_FOUND',
+                message: 'Plan nutricional no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      HealthRecordNotFound: {
+        description: 'El registro médico no existe o no pertenece a la mascota.',
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            example: {
+              error: {
+                code: 'HEALTH_RECORD_NOT_FOUND',
+                message: 'Registro médico no encontrado',
               },
             },
           },

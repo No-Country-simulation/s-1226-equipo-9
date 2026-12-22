@@ -1,37 +1,41 @@
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui';
-import { ROUTES } from '@/router/paths';
-import { useAuthStore } from '@/store/authStore';
+import { useEffect, useState } from "react";
+import { useAuthStore } from "@/store/authStore";
+import { usePetStore } from "@/store/petStore";
+import { DashboardKpis } from "../components/DashboardKpis";
+import { PetsCarouselSection } from "../components/PetsCarouselSection";
+import { UpcomingRemindersSlot } from "../components/UpcomingRemindersSlot";
 
 export function DashboardPlaceholder() {
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
+  const fetchPets = usePetStore((state) => state.fetchPets);
+
+  const [todayFormatted] = useState(() =>
+    new Intl.DateTimeFormat("es-MX", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).format(new Date()),
+  );
+
+  useEffect(() => {
+    fetchPets();
+  }, [fetchPets]);
 
   return (
-    <div
-      data-testid="dashboard-container"
-      className="min-h-screen bg-background p-6 flex flex-col items-center justify-center gap-4 text-center"
-    >
-      <h1 className="text-2xl font-bold text-foreground">
-        ¡Hola, {user?.name ?? "Usuario"}! 🐾
-      </h1>
-      <p className="text-sm text-muted-foreground">
-        Sesión iniciada correctamente. Aquí irá el Dashboard y la gestión de
-        mascotas.
-      </p>
-      <Button
-        data-testid="navbar-logout-button"
-        variant="outline"
-        onClick={logout}
-      >
-        Cerrar sesión
-      </Button>
-      <Link
-        to={ROUTES.professionals}
-        className="text-sm font-medium text-primary hover:underline"
-      >
-        Ir a Profesionales
-      </Link>
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col gap-1">
+        <p className="text-sm text-muted-foreground capitalize">
+          {todayFormatted}
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-balance">
+          Hola, <span className="capitalize">{user?.name || "Usuario"}</span>.
+          Así están tus mascotas.
+        </h1>
+      </section>
+
+      <DashboardKpis />
+      <PetsCarouselSection />
+      <UpcomingRemindersSlot />
     </div>
   );
 }
