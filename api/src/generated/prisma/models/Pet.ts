@@ -44,6 +44,7 @@ export type PetMinAggregateOutputType = {
   ageInMonths: number | null
   weight: number | null
   photoUrl: string | null
+  photoPublicId: string | null
   userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -57,6 +58,7 @@ export type PetMaxAggregateOutputType = {
   ageInMonths: number | null
   weight: number | null
   photoUrl: string | null
+  photoPublicId: string | null
   userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -70,6 +72,7 @@ export type PetCountAggregateOutputType = {
   ageInMonths: number
   weight: number
   photoUrl: number
+  photoPublicId: number
   userId: number
   createdAt: number
   updatedAt: number
@@ -95,6 +98,7 @@ export type PetMinAggregateInputType = {
   ageInMonths?: true
   weight?: true
   photoUrl?: true
+  photoPublicId?: true
   userId?: true
   createdAt?: true
   updatedAt?: true
@@ -108,6 +112,7 @@ export type PetMaxAggregateInputType = {
   ageInMonths?: true
   weight?: true
   photoUrl?: true
+  photoPublicId?: true
   userId?: true
   createdAt?: true
   updatedAt?: true
@@ -121,6 +126,7 @@ export type PetCountAggregateInputType = {
   ageInMonths?: true
   weight?: true
   photoUrl?: true
+  photoPublicId?: true
   userId?: true
   createdAt?: true
   updatedAt?: true
@@ -221,6 +227,7 @@ export type PetGroupByOutputType = {
   ageInMonths: number
   weight: number
   photoUrl: string | null
+  photoPublicId: string | null
   userId: string
   createdAt: Date
   updatedAt: Date
@@ -257,6 +264,7 @@ export type PetWhereInput = {
   ageInMonths?: Prisma.IntFilter<"Pet"> | number
   weight?: Prisma.FloatFilter<"Pet"> | number
   photoUrl?: Prisma.StringNullableFilter<"Pet"> | string | null
+  photoPublicId?: Prisma.StringNullableFilter<"Pet"> | string | null
   userId?: Prisma.StringFilter<"Pet"> | string
   createdAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
@@ -273,6 +281,7 @@ export type PetOrderByWithRelationInput = {
   ageInMonths?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  photoPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -292,6 +301,7 @@ export type PetWhereUniqueInput = Prisma.AtLeast<{
   ageInMonths?: Prisma.IntFilter<"Pet"> | number
   weight?: Prisma.FloatFilter<"Pet"> | number
   photoUrl?: Prisma.StringNullableFilter<"Pet"> | string | null
+  photoPublicId?: Prisma.StringNullableFilter<"Pet"> | string | null
   userId?: Prisma.StringFilter<"Pet"> | string
   createdAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
@@ -308,6 +318,7 @@ export type PetOrderByWithAggregationInput = {
   ageInMonths?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  photoPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -329,6 +340,7 @@ export type PetScalarWhereWithAggregatesInput = {
   ageInMonths?: Prisma.IntWithAggregatesFilter<"Pet"> | number
   weight?: Prisma.FloatWithAggregatesFilter<"Pet"> | number
   photoUrl?: Prisma.StringNullableWithAggregatesFilter<"Pet"> | string | null
+  photoPublicId?: Prisma.StringNullableWithAggregatesFilter<"Pet"> | string | null
   userId?: Prisma.StringWithAggregatesFilter<"Pet"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Pet"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Pet"> | Date | string
@@ -342,6 +354,7 @@ export type PetCreateInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPetsInput
@@ -357,6 +370,7 @@ export type PetUncheckedCreateInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -372,6 +386,7 @@ export type PetUpdateInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
@@ -387,6 +402,7 @@ export type PetUncheckedUpdateInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -402,6 +418,7 @@ export type PetCreateManyInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -415,6 +432,7 @@ export type PetUpdateManyMutationInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -427,6 +445,7 @@ export type PetUncheckedUpdateManyInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -450,6 +469,7 @@ export type PetCountOrderByAggregateInput = {
   ageInMonths?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
+  photoPublicId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -468,6 +488,7 @@ export type PetMaxOrderByAggregateInput = {
   ageInMonths?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
+  photoPublicId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -481,6 +502,7 @@ export type PetMinOrderByAggregateInput = {
   ageInMonths?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
+  photoPublicId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -598,6 +620,7 @@ export type PetCreateWithoutUserInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
@@ -612,6 +635,7 @@ export type PetUncheckedCreateWithoutUserInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
@@ -655,6 +679,7 @@ export type PetScalarWhereInput = {
   ageInMonths?: Prisma.IntFilter<"Pet"> | number
   weight?: Prisma.FloatFilter<"Pet"> | number
   photoUrl?: Prisma.StringNullableFilter<"Pet"> | string | null
+  photoPublicId?: Prisma.StringNullableFilter<"Pet"> | string | null
   userId?: Prisma.StringFilter<"Pet"> | string
   createdAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pet"> | Date | string
@@ -668,6 +693,7 @@ export type PetCreateWithoutNutritionPlansInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPetsInput
@@ -682,6 +708,7 @@ export type PetUncheckedCreateWithoutNutritionPlansInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -712,6 +739,7 @@ export type PetUpdateWithoutNutritionPlansInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
@@ -726,6 +754,7 @@ export type PetUncheckedUpdateWithoutNutritionPlansInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -740,6 +769,7 @@ export type PetCreateWithoutHealthRecordsInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPetsInput
@@ -754,6 +784,7 @@ export type PetUncheckedCreateWithoutHealthRecordsInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -784,6 +815,7 @@ export type PetUpdateWithoutHealthRecordsInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
@@ -798,6 +830,7 @@ export type PetUncheckedUpdateWithoutHealthRecordsInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -812,6 +845,7 @@ export type PetCreateManyUserInput = {
   ageInMonths: number
   weight: number
   photoUrl?: string | null
+  photoPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -824,6 +858,7 @@ export type PetUpdateWithoutUserInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
@@ -838,6 +873,7 @@ export type PetUncheckedUpdateWithoutUserInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
@@ -852,6 +888,7 @@ export type PetUncheckedUpdateManyWithoutUserInput = {
   ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
   weight?: Prisma.FloatFieldUpdateOperationsInput | number
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -904,6 +941,7 @@ export type PetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   ageInMonths?: boolean
   weight?: boolean
   photoUrl?: boolean
+  photoPublicId?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -921,6 +959,7 @@ export type PetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   ageInMonths?: boolean
   weight?: boolean
   photoUrl?: boolean
+  photoPublicId?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -935,6 +974,7 @@ export type PetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   ageInMonths?: boolean
   weight?: boolean
   photoUrl?: boolean
+  photoPublicId?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -949,12 +989,13 @@ export type PetSelectScalar = {
   ageInMonths?: boolean
   weight?: boolean
   photoUrl?: boolean
+  photoPublicId?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "species" | "breed" | "ageInMonths" | "weight" | "photoUrl" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["pet"]>
+export type PetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "species" | "breed" | "ageInMonths" | "weight" | "photoUrl" | "photoPublicId" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["pet"]>
 export type PetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   nutritionPlans?: boolean | Prisma.Pet$nutritionPlansArgs<ExtArgs>
@@ -983,6 +1024,7 @@ export type $PetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     ageInMonths: number
     weight: number
     photoUrl: string | null
+    photoPublicId: string | null
     userId: string
     createdAt: Date
     updatedAt: Date
@@ -1419,6 +1461,7 @@ export interface PetFieldRefs {
   readonly ageInMonths: Prisma.FieldRef<"Pet", 'Int'>
   readonly weight: Prisma.FieldRef<"Pet", 'Float'>
   readonly photoUrl: Prisma.FieldRef<"Pet", 'String'>
+  readonly photoPublicId: Prisma.FieldRef<"Pet", 'String'>
   readonly userId: Prisma.FieldRef<"Pet", 'String'>
   readonly createdAt: Prisma.FieldRef<"Pet", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Pet", 'DateTime'>

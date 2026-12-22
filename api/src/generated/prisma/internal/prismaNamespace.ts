@@ -850,6 +850,7 @@ export const PetScalarFieldEnum = {
   ageInMonths: 'ageInMonths',
   weight: 'weight',
   photoUrl: 'photoUrl',
+  photoPublicId: 'photoPublicId',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -884,6 +885,7 @@ export const HealthRecordScalarFieldEnum = {
   nextDueDate: 'nextDueDate',
   notes: 'notes',
   attachmentUrl: 'attachmentUrl',
+  attachmentPublicId: 'attachmentPublicId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
