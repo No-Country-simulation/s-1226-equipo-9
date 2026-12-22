@@ -27,3 +27,22 @@ export const DietType = {
 } as const
 
 export type DietType = (typeof DietType)[keyof typeof DietType]
+
+
+export const HealthRecordType = {
+  VACCINE: 'VACCINE',
+  DEWORMING: 'DEWORMING',
+  VET_VISIT: 'VET_VISIT'
+} as const
+
+export type HealthRecordType = (typeof HealthRecordType)[keyof typeof HealthRecordType]
+
+
+export const VisitReason = {
+  GENERAL: 'GENERAL',
+  FOLLOW_UP: 'FOLLOW_UP',
+  SURGERY: 'SURGERY',
+  URGENCY: 'URGENCY'
+} as const
+
+export type VisitReason = (typeof VisitReason)[keyof typeof VisitReason]
