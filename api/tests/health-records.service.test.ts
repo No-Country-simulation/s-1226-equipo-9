@@ -39,6 +39,7 @@ const dbRecord = {
   nextDueDate: null,
   notes: null,
   attachmentUrl: null,
+  attachmentPublicId: null,
   createdAt: now,
   updatedAt: now,
 };
@@ -86,6 +87,7 @@ describe('health-records.service', () => {
         nextDueDate: null,
         notes: null,
         attachmentUrl: null,
+        attachmentPublicId: null,
       },
     });
   });

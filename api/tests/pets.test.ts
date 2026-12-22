@@ -10,6 +10,9 @@ const { prismaMock } = vi.hoisted(() => ({
       update: vi.fn(),
       delete: vi.fn(),
     },
+    healthRecord: {
+      findMany: vi.fn().mockResolvedValue([]),
+    },
   },
 }));
 
@@ -42,6 +45,7 @@ const mockPet = {
   id: petId,
   ...validPetInput,
   userId,
+  photoPublicId: null,
   createdAt: new Date('2026-12-18T10:00:00.000Z'),
   updatedAt: new Date('2026-12-18T10:00:00.000Z'),
 };
@@ -76,9 +80,7 @@ describe('Pets API', () => {
     });
 
     it('should return 401 when no token is provided', async () => {
-      const response = await request(app)
-        .post(BASE_URL)
-        .send(validPetInput);
+      const response = await request(app).post(BASE_URL).send(validPetInput);
 
       expect(response.status).toBe(401);
       expect(prismaMock.pet.create).not.toHaveBeenCalled();
