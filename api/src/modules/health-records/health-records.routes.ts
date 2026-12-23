@@ -17,10 +17,12 @@ import {
   createHealthRecordSchema,
   updateHealthRecordSchema,
 } from './health-records.validator.js';
+import { validateUuidParams } from '../../middlewares/validateParams.js';
 
 const router = Router({ mergeParams: true });
 
 router.use(authenticate);
+router.use(validateUuidParams('petId'));
 
 // GET /api/v1/pets/:petId/health-records?type=VACCINE
 router.get('/', listHealthRecordsHandler);
@@ -35,11 +37,16 @@ router.post(
 );
 
 // GET /api/v1/pets/:petId/health-records/:recordId
-router.get('/:recordId', getHealthRecordHandler);
+router.get(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  getHealthRecordHandler
+);
 
 // PUT /api/v1/pets/:petId/health-records/:recordId
 router.put(
   '/:recordId',
+  validateUuidParams('recordId'),
   uploadHealthRecordAttachment,
   normalizeMultipartBody,
   validateBody(updateHealthRecordSchema),
@@ -47,6 +54,10 @@ router.put(
 );
 
 // DELETE /api/v1/pets/:petId/health-records/:recordId
-router.delete('/:recordId', deleteHealthRecordHandler);
+router.delete(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  deleteHealthRecordHandler
+);
 
 export default router;
