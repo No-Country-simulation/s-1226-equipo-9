@@ -8,20 +8,23 @@ Este servicio proporciona la lógica de negocio, autenticación, persistencia de
 
 ## 🚀 Stack Tecnológico
 
-| Tecnología              | Descripción                     |
-| ----------------------- | ------------------------------- |
-| Node.js                 | Entorno de ejecución            |
-| Express 5               | Framework para API REST         |
-| TypeScript              | Lenguaje de desarrollo          |
-| PostgreSQL              | Base de datos relacional        |
-| Prisma ORM 7            | ORM y gestión de acceso a datos |
-| Zod                     | Validación de datos             |
-| JWT                     | Autenticación mediante tokens   |
-| Bcrypt                  | Hash de contraseñas             |
-| Docker / Docker Compose | Entorno local de base de datos  |
-| Swagger / OpenAPI       | Documentación interactiva       |
-| Vitest                  | Testing                         |
-| Supertest               | Pruebas HTTP                    |
+| Tecnología              | Descripción                         |
+| ----------------------- | ----------------------------------- |
+| Node.js                 | Entorno de ejecución                |
+| Express 5               | Framework para API REST             |
+| TypeScript              | Lenguaje de desarrollo              |
+| PostgreSQL              | Base de datos relacional            |
+| Prisma ORM 7            | ORM y gestión de acceso a datos     |
+| Zod                     | Validación de datos                 |
+| JWT                     | Autenticación mediante tokens       |
+| bcrypt                  | Hash de contraseñas                 |
+| CORS                    | Control de acceso entre orígenes    |
+| Helmet                  | Encabezados HTTP de seguridad       |
+| Express Rate Limit      | Limitación de solicitudes HTTP      |
+| Docker / Docker Compose | Entorno local de base de datos      |
+| Swagger / OpenAPI       | Documentación interactiva de la API |
+| Vitest                  | Framework de pruebas automatizadas  |
+| Supertest               | Pruebas de endpoints HTTP           |
 
 ---
 
@@ -369,14 +372,18 @@ refactor(api): reorganizar servicios
 
 ## 🔐 Seguridad
 
-- No subir archivos `.env` al repositorio.
-- No publicar credenciales de Neon.
-- No almacenar contraseñas en texto plano.
-- Utilizar variables de entorno para información sensible.
-- Validar los datos recibidos en los endpoints.
-- Proteger las rutas que requieren autenticación.
-- Verificar permisos y aislamiento de datos por usuario.
-- No exponer stack traces ni información interna en producción.
+- Autenticación JWT mediante Bearer Token.
+- Hash de contraseñas con bcrypt.
+- Encabezados HTTP de seguridad mediante Helmet.
+- Rate limiting general y específico para autenticación.
+- CORS mediante una lista de orígenes autorizados.
+- Validación de body y parámetros UUID mediante Zod.
+- Limitación del tamaño de solicitudes JSON y multipart.
+- Manejo centralizado de errores.
+- Protección de recursos asociados al usuario autenticado.
+- Configuración de trust proxy según el despliegue.
+- Variables de entorno para información sensible.
+- Pruebas automatizadas de seguridad.
 
 ---
 

@@ -11,8 +11,17 @@ Permite gestionar la salud, nutrición y seguimiento de mascotas.
 
 Base de API: /api/v1
 
-Los endpoints protegidos utilizan autenticación JWT Bearer.
-    `,
+Seguridad:
+- Autenticación JWT Bearer en endpoints protegidos.
+- Validación de datos y parámetros de ruta.
+- Limitación de solicitudes por dirección IP.
+- Restricción de orígenes mediante CORS.
+- Encabezados HTTP de seguridad mediante Helmet.
+- Límites de tamaño de solicitudes y archivos.
+
+Al superar el límite de solicitudes, la API devuelve
+el código HTTP 429 (Too Many Requests).
+`,
   },
 
   servers: [
@@ -110,6 +119,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '409': {
             $ref: '#/components/responses/EmailAlreadyRegistered',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -153,6 +165,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '401': {
             $ref: '#/components/responses/InvalidCredentials',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -208,10 +223,10 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             description: 'Datos inválidos',
           },
           '429': {
-            description: 'Demasiadas solicitudes',
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
-            description: 'Error interno del servidor',
+            $ref: '#/components/responses/InternalServerError',
           },
         },
       },
@@ -267,8 +282,11 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '400': {
             description: 'Token inválido, expirado o datos incorrectos',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
-            description: 'Error interno del servidor',
+            $ref: '#/components/responses/InternalServerError',
           },
         },
       },
@@ -317,6 +335,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '401': {
             $ref: '#/components/responses/Unauthorized',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -346,6 +367,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '401': {
             $ref: '#/components/responses/Unauthorized',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -391,6 +415,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/PetNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -439,6 +466,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/PetNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -461,6 +491,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/PetNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -527,6 +560,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/PetNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -559,6 +595,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/PetNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -614,6 +653,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/NutritionPlanNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -661,6 +703,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/NutritionPlanNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -683,6 +728,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -727,6 +775,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { $ref: '#/components/responses/PetNotFound' },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': { $ref: '#/components/responses/InternalServerError' },
         },
       },
@@ -741,7 +792,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           required: true,
           content: {
             'application/json': {
-              schema: { $ref: '#/components/schemas/CreateHealthRecordRequest' },
+              schema: {
+                $ref: '#/components/schemas/CreateHealthRecordRequest',
+              },
               example: {
                 type: 'VACCINE',
                 title: 'Vacuna Séxtuple',
@@ -763,7 +816,11 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
                   visitReason: { $ref: '#/components/schemas/VisitReason' },
                   dosage: { type: 'string', nullable: true },
                   appliedDate: { type: 'string', format: 'date' },
-                  nextDueDate: { type: 'string', format: 'date', nullable: true },
+                  nextDueDate: {
+                    type: 'string',
+                    format: 'date',
+                    nullable: true,
+                  },
                   notes: { type: 'string', nullable: true },
                   attachment: { type: 'string', format: 'binary' },
                 },
@@ -783,6 +840,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '400': { $ref: '#/components/responses/ValidationError' },
           '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { $ref: '#/components/responses/PetNotFound' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
           '500': { $ref: '#/components/responses/InternalServerError' },
         },
       },
@@ -819,6 +877,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { $ref: '#/components/responses/HealthRecordNotFound' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
           '500': { $ref: '#/components/responses/InternalServerError' },
         },
       },
@@ -831,7 +890,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           required: true,
           content: {
             'application/json': {
-              schema: { $ref: '#/components/schemas/UpdateHealthRecordRequest' },
+              schema: {
+                $ref: '#/components/schemas/UpdateHealthRecordRequest',
+              },
               example: {
                 title: 'Vacuna Séxtuple (refuerzo)',
                 nextDueDate: '2027-06-21',
@@ -846,7 +907,11 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
                   visitReason: { $ref: '#/components/schemas/VisitReason' },
                   dosage: { type: 'string', nullable: true },
                   appliedDate: { type: 'string', format: 'date' },
-                  nextDueDate: { type: 'string', format: 'date', nullable: true },
+                  nextDueDate: {
+                    type: 'string',
+                    format: 'date',
+                    nullable: true,
+                  },
                   notes: { type: 'string', nullable: true },
                   attachment: { type: 'string', format: 'binary' },
                 },
@@ -866,6 +931,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '400': { $ref: '#/components/responses/ValidationError' },
           '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { $ref: '#/components/responses/HealthRecordNotFound' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
           '500': { $ref: '#/components/responses/InternalServerError' },
         },
       },
@@ -878,6 +944,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '204': { description: 'Registro médico eliminado' },
           '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { $ref: '#/components/responses/HealthRecordNotFound' },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': { $ref: '#/components/responses/InternalServerError' },
         },
       },
@@ -1319,10 +1388,15 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           visitReason: {
             allOf: [{ $ref: '#/components/schemas/VisitReason' }],
             nullable: true,
-            description: 'Obligatorio si type = VET_VISIT; null/omitido en otros tipos.',
+            description:
+              'Obligatorio si type = VET_VISIT; null/omitido en otros tipos.',
           },
           dosage: { type: 'string', nullable: true },
-          appliedDate: { type: 'string', format: 'date', example: '2026-12-21' },
+          appliedDate: {
+            type: 'string',
+            format: 'date',
+            example: '2026-12-21',
+          },
           nextDueDate: { type: 'string', format: 'date', nullable: true },
           notes: { type: 'string', nullable: true },
           attachmentUrl: { type: 'string', nullable: true },
@@ -1350,9 +1424,18 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       HealthRecord: {
         type: 'object',
         required: [
-          'id', 'petId', 'type', 'title', 'visitReason', 'dosage',
-          'appliedDate', 'nextDueDate', 'notes', 'attachmentUrl',
-          'createdAt', 'updatedAt',
+          'id',
+          'petId',
+          'type',
+          'title',
+          'visitReason',
+          'dosage',
+          'appliedDate',
+          'nextDueDate',
+          'notes',
+          'attachmentUrl',
+          'createdAt',
+          'updatedAt',
         ],
         properties: {
           id: { type: 'string', format: 'uuid' },
@@ -1485,7 +1568,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       },
 
       HealthRecordNotFound: {
-        description: 'El registro médico no existe o no pertenece a la mascota.',
+        description:
+          'El registro médico no existe o no pertenece a la mascota.',
         content: {
           'application/json': {
             schema: { $ref: '#/components/schemas/ErrorResponse' },
@@ -1493,6 +1577,32 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               error: {
                 code: 'HEALTH_RECORD_NOT_FOUND',
                 message: 'Registro médico no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      TooManyRequests: {
+        description: 'Se excedió el límite de solicitudes permitido.',
+        headers: {
+          'Retry-After': {
+            description: 'Tiempo de espera en segundos.',
+            schema: {
+              type: 'integer',
+            },
+          },
+        },
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'TOO_MANY_REQUESTS',
+                message:
+                  'Demasiadas solicitudes. Intente nuevamente más tarde.',
               },
             },
           },
