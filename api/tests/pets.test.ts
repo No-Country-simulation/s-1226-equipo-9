@@ -24,7 +24,7 @@ const BASE_URL = '/api/v1/pets';
 
 const userId = 'user-1';
 const otherUserId = 'user-2';
-const petId = 'pet-1';
+const petId = '550e8400-e29b-41d4-a716-446655440000';
 
 const token = signAuthToken(userId);
 const otherUserToken = signAuthToken(otherUserId);
@@ -76,9 +76,7 @@ describe('Pets API', () => {
     });
 
     it('should return 401 when no token is provided', async () => {
-      const response = await request(app)
-        .post(BASE_URL)
-        .send(validPetInput);
+      const response = await request(app).post(BASE_URL).send(validPetInput);
 
       expect(response.status).toBe(401);
       expect(prismaMock.pet.create).not.toHaveBeenCalled();
