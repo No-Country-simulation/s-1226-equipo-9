@@ -1,5 +1,6 @@
 import type { Professional } from "@/types/api";
 import { Button, Modal } from "@/components/ui";
+import { ProfessionalTypeIcon } from "./ProfessionalTypeIcon";
 
 interface DeleteProfessionalDialogProps {
   isOpen: boolean;
@@ -22,34 +23,43 @@ export function DeleteProfessionalDialog({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="¿Eliminar este profesional?"
-      description="Esta acción quitará al profesional de tu agenda."
+      title={
+        professional
+          ? `¿Eliminar ${professional.name}?`
+          : "Eliminar profesional"
+      }
+      isHeaderHidden
     >
-      <div className="space-y-4">
+      <div
+        data-testid="delete-professional-dialog"
+        className="flex flex-col items-center text-center"
+      >
         {professional && (
-          <div className="rounded-lg border border-border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground">
-            <p className="font-semibold">{professional.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {professional.phone} · {professional.address}
-            </p>
-          </div>
+          <ProfessionalTypeIcon
+            type={professional.type}
+            className="h-16 w-16"
+            iconClassName="h-7 w-7"
+          />
         )}
 
-        <p className="text-sm text-muted-foreground">
-          El profesional se quitará de tu agenda, pero los turnos y registros
-          médicos existentes no se eliminarán.
+        <p className="mt-4 text-lg font-semibold text-foreground">
+          ¿Eliminar {professional?.name}?
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Dejarás de ver a este profesional en tu lista. Los turnos y registros
+          que creaste se mantendrán en tu historial.
         </p>
 
         {serverError && (
           <div
             role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+            className="mt-4 w-full rounded-lg border border-destructive/30 bg-brand-pending-soft px-3.5 py-2.5 text-xs font-medium text-destructive"
           >
             {serverError}
           </div>
         )}
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-6 flex w-full items-center justify-center gap-3">
           <Button
             type="button"
             variant="ghost"
