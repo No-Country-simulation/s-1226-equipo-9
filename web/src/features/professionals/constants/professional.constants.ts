@@ -18,11 +18,11 @@ export const PROFESSIONAL_TYPE_STYLES: Record<
   ProfessionalTypeStyle
 > = {
   VETERINARIAN: {
-    iconBackground: "bg-brand-visit",
-    iconColor: "text-brand-visit-foreground",
-    tag: "bg-brand-visit text-brand-visit-foreground",
+    iconBackground: "bg-brand-vet",
+    iconColor: "text-brand-vet-foreground",
+    tag: "bg-brand-vet text-brand-vet-foreground",
     action:
-      "bg-brand-visit text-brand-visit-foreground hover:bg-brand-visit-foreground/15",
+      "bg-brand-vet text-brand-vet-foreground hover:bg-brand-vet-foreground/15",
   },
   CLINIC: {
     iconBackground: "bg-brand-green-light",
@@ -34,7 +34,7 @@ export const PROFESSIONAL_TYPE_STYLES: Record<
 };
 
 export const PROFESSIONALS_PALETTE_VARS = {
-  "--color-primary": "#0D7B4C",
+  "--color-primary": "#0B6B60",
   "--color-destructive": "#B5473B",
   "--color-ring": "#0B6B60",
 } as CSSProperties;

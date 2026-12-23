@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Professional, ProfessionalPayload } from "@/types/api";
-import { useToastStore } from "@/store/toastStore";
+import { useSuccessMessage } from "./useSuccessMessage";
 import {
   useCreateProfessional,
   useDeleteProfessional,
@@ -16,7 +16,7 @@ export function useProfessionalsPage() {
   const updateProfessional = useUpdateProfessional();
   const deleteProfessional = useDeleteProfessional();
 
-  const showToast = useToastStore((state) => state.showToast);
+  const successMessage = useSuccessMessage();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedProfessional, setSelectedProfessional] =
@@ -51,10 +51,10 @@ export function useProfessionalsPage() {
           id: selectedProfessional.id,
           payload,
         });
-        showToast("Profesional guardado");
+        successMessage.show("Profesional guardado");
       } else {
         await createProfessional.mutateAsync(payload);
-        showToast("Profesional guardado");
+        successMessage.show("Profesional guardado");
       }
       closeFormModal();
     } catch (err: unknown) {
@@ -70,7 +70,7 @@ export function useProfessionalsPage() {
 
     try {
       await deleteProfessional.mutateAsync(professionalToDelete.id);
-      showToast("Profesional eliminado");
+      successMessage.show("Profesional eliminado");
       setProfessionalToDelete(null);
     } catch (err: unknown) {
       const fallback = "No se pudo eliminar el profesional.";
@@ -97,6 +97,7 @@ export function useProfessionalsPage() {
     selectedProfessional,
     professionalToDelete,
     serverError,
+    successMessage: successMessage.message,
     isSubmitting:
       createProfessional.isPending || updateProfessional.isPending,
     isDeleting: deleteProfessional.isPending,

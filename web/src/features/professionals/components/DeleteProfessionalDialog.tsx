@@ -62,7 +62,7 @@ export function DeleteProfessionalDialog({
         <div className="mt-6 flex w-full items-center justify-center gap-3">
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={onClose}
             disabled={isDeleting}
           >
@@ -74,8 +74,9 @@ export function DeleteProfessionalDialog({
             onClick={onConfirm}
             isLoading={isDeleting}
             disabled={isDeleting}
+            className="text-white"
           >
-            Eliminar
+            Sí, eliminar
           </Button>
         </div>
       </div>

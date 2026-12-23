@@ -6,25 +6,28 @@ import { useProfessionalsPage } from "../hooks/useProfessionalsPage";
 import { ProfessionalCard } from "../components/ProfessionalCard";
 import { ProfessionalFormModal } from "../components/ProfessionalFormModal";
 import { DeleteProfessionalDialog } from "../components/DeleteProfessionalDialog";
+import { ProfessionalsToast } from "../components/ProfessionalsToast";
 
 interface ProfessionalsHeaderProps {
-  showAddButton: boolean;
+  isEmpty: boolean;
   onAdd: () => void;
 }
 
-function ProfessionalsHeader({ showAddButton, onAdd }: ProfessionalsHeaderProps) {
+function ProfessionalsHeader({ isEmpty, onAdd }: ProfessionalsHeaderProps) {
   return (
     <header className="flex items-start justify-between gap-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Tus profesionales
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Tus veterinarios y clínicas, siempre a la mano.
-        </p>
+        {!isEmpty && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Tus veterinarios y clínicas, siempre a la mano.
+          </p>
+        )}
       </div>
 
-      {showAddButton && (
+      {!isEmpty && (
         <>
           <div className="hidden sm:block">
             <Button type="button" onClick={onAdd}>
@@ -50,10 +53,10 @@ function ProfessionalsEmptyState({ onAdd }: { onAdd: () => void }) {
   return (
     <div
       data-testid="professionals-empty-state"
-      className="flex flex-col items-center px-4 py-16 text-center sm:py-24"
+      className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-16 text-center"
     >
-      <div className="flex h-28 w-28 items-center justify-center rounded-full bg-brand-mint sm:h-32 sm:w-32">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-green-light sm:h-24 sm:w-24">
+      <div className="flex h-28 w-28 items-center justify-center rounded-full bg-brand-green-light sm:h-32 sm:w-32">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-card sm:h-24 sm:w-24">
           <Stethoscope
             className="h-9 w-9 text-brand-green-dark sm:h-10 sm:w-10"
             aria-hidden="true"
@@ -64,8 +67,8 @@ function ProfessionalsEmptyState({ onAdd }: { onAdd: () => void }) {
         Aún no tienes profesionales
       </h2>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-        Agrega veterinarios y clínicas que visites con frecuencia y ten sus
-        datos siempre a la mano.
+        Agrega a tu veterinario o clínica para tener su teléfono y dirección a
+        la mano.
       </p>
       <Button type="button" onClick={onAdd} className="mt-6 w-full sm:w-auto">
         <Plus className="h-4 w-4" aria-hidden="true" />
@@ -143,6 +146,7 @@ export function ProfessionalsPage() {
     selectedProfessional,
     professionalToDelete,
     serverError,
+    successMessage,
     isSubmitting,
     isDeleting,
     openCreateModal,
@@ -162,10 +166,7 @@ export function ProfessionalsPage() {
       className="w-full pb-4"
       style={PROFESSIONALS_PALETTE_VARS}
     >
-      <ProfessionalsHeader
-        showAddButton={!isEmpty}
-        onAdd={openCreateModal}
-      />
+      <ProfessionalsHeader isEmpty={isEmpty} onAdd={openCreateModal} />
 
       <div className="mt-6">
         {isLoading ? (
@@ -201,6 +202,8 @@ export function ProfessionalsPage() {
         isDeleting={isDeleting}
         serverError={serverError}
       />
+
+      <ProfessionalsToast message={successMessage} />
     </section>
   );
 }
