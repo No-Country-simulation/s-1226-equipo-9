@@ -18,6 +18,7 @@ import {
   validateMedicalAttachment,
 } from '../../middlewares/uploadCloudinary.js';
 import { validateBody } from '../../middlewares/validateBody.js';
+import { validateUuidParams } from '../../middlewares/validateParams.js';
 import {
   createHealthRecordSchema,
   updateHealthRecordSchema,
@@ -27,6 +28,7 @@ import {
 const router = Router({ mergeParams: true });
 
 router.use(authenticate);
+router.use(validateUuidParams('petId'));
 
 router.get('/', listHealthRecordsHandler);
 
@@ -39,12 +41,21 @@ router.post(
   createHealthRecordHandler
 );
 
-router.get('/:recordId/attachment', getHealthRecordAttachmentHandler);
+router.get(
+  '/:recordId/attachment',
+  validateUuidParams('recordId'),
+  getHealthRecordAttachmentHandler
+);
 
-router.get('/:recordId', getHealthRecordHandler);
+router.get(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  getHealthRecordHandler
+);
 
 router.put(
   '/:recordId',
+  validateUuidParams('recordId'),
   requireHealthRecordAccess('petId', 'recordId'),
   uploadMedicalAttachment,
   validateMedicalAttachment,
@@ -62,6 +73,10 @@ router.put(
   updateHealthRecordHandler
 );
 
-router.delete('/:recordId', deleteHealthRecordHandler);
+router.delete(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  deleteHealthRecordHandler
+);
 
 export default router;

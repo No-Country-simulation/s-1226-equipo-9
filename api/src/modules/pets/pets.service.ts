@@ -150,6 +150,11 @@ export const uploadPetPhoto = async (
     });
   } catch (error) {
     await safeDeletePetPhoto(asset.publicId);
+
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+
     throw error;
   }
 
@@ -164,13 +169,20 @@ export const deletePetPhoto = async (
 ): Promise<void> => {
   const pet = await getPetById(petId, userId);
 
-  await prisma.pet.update({
-    where: { id: petId, userId },
-    data: {
-      photoUrl: null,
-      photoPublicId: null,
-    },
-  });
+  try {
+    await prisma.pet.update({
+      where: { id: petId, userId },
+      data: {
+        photoUrl: null,
+        photoPublicId: null,
+      },
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+    throw error;
+  }
 
   await safeDeletePetPhoto(pet.photoPublicId);
 };

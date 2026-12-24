@@ -132,6 +132,15 @@ El token debe estar firmado con `JWT_SECRET`, no estar expirado e incluir el ide
 
 Las rutas `/health` y `/auth/*` son públicas y no requieren token.
 
+### Errores transversales y seguridad
+
+* Todos los identificadores de ruta (`petId`, `recordId`, `nutritionId`, `id`) se validan como UUID; un valor inválido responde `400 VALIDATION_ERROR`.
+* Los recursos ajenos o inexistentes responden siempre `404` con el mismo código por dominio (`PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND`, `NUTRITION_PLAN_NOT_FOUND`, `ATTACHMENT_NOT_FOUND`) para evitar enumeración.
+* El body JSON tiene un límite de `100kb`. Un body inválido responde `400 INVALID_JSON` y uno demasiado grande `413 PAYLOAD_TOO_LARGE`.
+* Los archivos se envían como `multipart/form-data`; un formato no permitido responde `400 INVALID_FILE_TYPE` o `400 INVALID_FILE_CONTENT` y un archivo demasiado grande `413 PAYLOAD_TOO_LARGE`.
+* Las solicitudes excedidas por rate limiting responden `429 TOO_MANY_REQUESTS` con encabezado `Retry-After`.
+* Todas las respuestas incluyen cabeceras de seguridad de Helmet y CORS restringido a los orígenes permitidos.
+
 ---
 
 ## 2. Perfil de Mascotas (`/pets`)
@@ -201,7 +210,12 @@ Crea un nuevo perfil de mascota.
 * **Response (`201 Created`):** Objeto de la mascota creada con su `id`.
 
 ### `PUT /pets/:id` & `DELETE /pets/:id`
-Actualiza o elimina una mascota específica.
+Actualiza o elimina una mascota específica del usuario autenticado (`404 PET_NOT_FOUND` si no existe o es ajena; si se elimina, también se limpian en Cloudinary su foto y los adjuntos de sus registros médicos).
+
+### `PUT /pets/:id/photo` & `DELETE /pets/:id/photo`
+Sube o reemplaza la foto de una mascota propia o la elimina.
+* `PUT` recibe `multipart/form-data` con el campo `photo` (JPG/PNG/WebP, máx. 5 MB) y devuelve la mascota actualizada con `photoUrl` y `photoPublicId`.
+* `DELETE` responde `204 No Content` y elimina en Cloudinary la foto anterior.
 
 ---
 
@@ -367,7 +381,8 @@ Agrega una vacuna, desparasitación o visita veterinaria ya realizada.
 * `appliedDate` *(obligatorio)*: Fecha en formato `YYYY-MM-DD`.
 * `nextDueDate` *(opcional)*: Fecha en formato `YYYY-MM-DD`. Si se incluye, genera recordatorio automático.
 * `notes` *(opcional)*: Texto libre para tratamiento, analgésicos o datos del veterinario.
-* `attachmentUrl` *(opcional)*: En JSON solo acepta URL externa `https://` o `null`. Los archivos locales (PDF/JPG/PNG, máx. 10 MB) se suben mediante `multipart/form-data` en el campo `attachment` y se descargan únicamente vía `GET /pets/:petId/health-records/:recordId/attachment` (autenticado y verificado por propiedad; `/uploads` no es público).
+* `attachmentUrl` *(opcional, solo en JSON)*: debe omitirse o enviarse como `null`. El servidor controla este campo y rechaza URLs o rutas enviadas por el cliente (`400 VALIDATION_ERROR`).
+* `attachment` *(opcional, solo en `multipart/form-data`)*: documento PDF o imagen JPG/PNG (máx. 10 MB). Se almacena en Cloudinary con entrega `authenticated` y el servidor completa `attachmentUrl` y su identificador interno. En `PUT`, enviar `attachmentUrl: null` elimina el adjunto existente; para reemplazarlo, enviar un nuevo archivo en `attachment`.
 
 **Request Body (Ejemplo Vacuna):**
 ```json
@@ -396,7 +411,19 @@ Agrega una vacuna, desparasitación o visita veterinaria ya realizada.
   "attachmentUrl": null
 }
 ```
-* **Response (`201 Created`):** Registro creado con su `id`.
+* **Response (`201 Created`):** Registro creado con su `id` y `attachmentUrl` de Cloudinary cuando corresponde.
+
+### `GET /pets/:petId/health-records/:recordId/attachment`
+Devuelve una URL firmada temporal para descargar el documento del registro propio. Verifica autenticación y propiedad de la mascota y del registro.
+
+* **Response (`200 OK`):**
+```json
+{
+  "url": "https://res.cloudinary.com/...",
+  "expiresIn": 300
+}
+```
+* **Errores:** `401` sin token válido; `404 PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND` o `ATTACHMENT_NOT_FOUND` (el registro no tiene adjunto).
 
 ---
 

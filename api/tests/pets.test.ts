@@ -292,9 +292,9 @@ describe('Pets API', () => {
         'pet-health-tracker/pets/photo-1',
         'upload'
       );
-      expect(
-        prismaMock.pet.delete.mock.invocationCallOrder[0]
-      ).toBeLessThan(cloudinaryMock.deleteFile.mock.invocationCallOrder[0]);
+      expect(prismaMock.pet.delete.mock.invocationCallOrder[0]).toBeLessThan(
+        cloudinaryMock.deleteFile.mock.invocationCallOrder[0]
+      );
     });
 
     it('should not delete attachments when pet deletion fails with P2025', async () => {
