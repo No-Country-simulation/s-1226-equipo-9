@@ -1,4 +1,12 @@
+# Archivos generados automáticamente
 node_modules/
 dist/
 .env
+
+# Archivos temporales
+*.log
+*.tmp
 *.bak
+
+# Archivos de configuración
+.env.example

@@ -29,14 +29,20 @@ s-1226-equipo-9/
     src/
       app.ts
       app.ts.bak
-      config
-      controllers
+      config.pre_dirs.bak
+      controllers.pre_dirs.bak
       index.ts
       index.ts.bak
-      lib
-      middlewares
-      routes
-      services
+      lib.pre_dirs.bak
+      middlewares.pre_dirs.bak
+      routes.pre_dirs.bak
+      services.pre_dirs.bak
+      config/
+      controllers/
+      lib/
+      middlewares/
+      routes/
+      services/
   docs/
     API_CONTRACT.md
     ARCHITECTURE.md
@@ -346,14 +352,5 @@ Registra una dieta y sus horarios.
 {
   "dietType": "LOW_CARB",
   "foodDescription": "Croquetas bajas en carbohidratos + 1 cápsula de Omega 3",
-  "feedingTimes": ["08:00", "20:00"],
-  "reminderActive": true
-}
-```
-
-* **Response (`201 Created`):** Plan nutricional creado con su `id`.
-
----
-
-## 5. Dashboard y Recordatorios (`/da
+  "feedingT
 ... [TRUNCADO]

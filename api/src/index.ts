@@ -2,13 +2,12 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { PrismaClient } from '@prisma/client';
+import { env } from '../config/env';
 import { authMiddleware } from '../middlewares/authMiddleware';
 import { petsRouter } from '../routes/petsRouter';
 
 const app = express();
-const prisma = new PrismaClient();
-const port = process.env.PORT || 3000;
+const port = parseInt(process.env.PORT!, 10);
 
 app.use(cors());
 app.use(helmet());
