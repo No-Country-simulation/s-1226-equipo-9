@@ -783,6 +783,63 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '400': { $ref: '#/components/responses/ValidationError' },
           '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { $ref: '#/components/responses/PetNotFound' },
+          '413': { $ref: '#/components/responses/FileTooLarge' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+    },
+
+    '/api/v1/pets/{petId}/health-records/{recordId}/attachment': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+        {
+          name: 'recordId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+        {
+          name: 'download',
+          in: 'query',
+          required: false,
+          description: 'Si es `true`, envía Content-Disposition: attachment.',
+          schema: { type: 'boolean' },
+        },
+      ],
+      get: {
+        tags: ['HealthRecords'],
+        summary: 'Descargar archivo adjunto de un registro médico',
+        description:
+          'Entrega el archivo adjunto local (PDF/JPG/PNG) únicamente al usuario dueño de la mascota. Responde 404 si la mascota o el registro son ajenos/inexistentes, o si no existe un archivo local gestionado.',
+        operationId: 'getHealthRecordAttachment',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Archivo adjunto del registro médico',
+            headers: {
+              'X-Content-Type-Options': {
+                schema: { type: 'string', example: 'nosniff' },
+              },
+            },
+            content: {
+              'application/pdf': {
+                schema: { type: 'string', format: 'binary' },
+              },
+              'image/jpeg': {
+                schema: { type: 'string', format: 'binary' },
+              },
+              'image/png': {
+                schema: { type: 'string', format: 'binary' },
+              },
+            },
+          },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/AttachmentNotFound' },
           '500': { $ref: '#/components/responses/InternalServerError' },
         },
       },
@@ -866,6 +923,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '400': { $ref: '#/components/responses/ValidationError' },
           '401': { $ref: '#/components/responses/Unauthorized' },
           '404': { $ref: '#/components/responses/HealthRecordNotFound' },
+          '413': { $ref: '#/components/responses/FileTooLarge' },
           '500': { $ref: '#/components/responses/InternalServerError' },
         },
       },
@@ -1325,7 +1383,13 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           appliedDate: { type: 'string', format: 'date', example: '2026-12-21' },
           nextDueDate: { type: 'string', format: 'date', nullable: true },
           notes: { type: 'string', nullable: true },
-          attachmentUrl: { type: 'string', nullable: true },
+          attachmentUrl: {
+            type: 'string',
+            format: 'uri',
+            nullable: true,
+            description:
+              'Solo URL externa https:// o null al enviar JSON. Para archivos locales usar multipart/form-data en el campo `attachment`.',
+          },
         },
       },
 
@@ -1343,7 +1407,13 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           appliedDate: { type: 'string', format: 'date' },
           nextDueDate: { type: 'string', format: 'date', nullable: true },
           notes: { type: 'string', nullable: true },
-          attachmentUrl: { type: 'string', nullable: true },
+          attachmentUrl: {
+            type: 'string',
+            format: 'uri',
+            nullable: true,
+            description:
+              'Solo URL externa https:// o null (para eliminar el adjunto actual). Omitir para conservar el adjunto existente.',
+          },
         },
       },
 
@@ -1367,7 +1437,12 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           appliedDate: { type: 'string', format: 'date' },
           nextDueDate: { type: 'string', format: 'date', nullable: true },
           notes: { type: 'string', nullable: true },
-          attachmentUrl: { type: 'string', nullable: true },
+          attachmentUrl: {
+            type: 'string',
+            nullable: true,
+            description:
+              'URL externa https:// o ruta protegida `/api/v1/pets/{petId}/health-records/{recordId}/attachment` para adjuntos locales.',
+          },
           createdAt: { type: 'string', format: 'date-time' },
           updatedAt: { type: 'string', format: 'date-time' },
         },
@@ -1433,7 +1508,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       },
 
       Unauthorized: {
-        description: 'No se proporcionó un token válido.',
+        description:
+          'No se proporcionó un token válido. Códigos posibles: `AUTH_TOKEN_REQUIRED`, `INVALID_AUTH_FORMAT` o `INVALID_TOKEN`.',
         content: {
           'application/json': {
             schema: {
@@ -1441,8 +1517,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             },
             example: {
               error: {
-                code: 'UNAUTHORIZED',
-                message: 'No autorizado',
+                code: 'AUTH_TOKEN_REQUIRED',
+                message: 'Token de autenticación requerido',
               },
             },
           },
@@ -1485,7 +1561,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       },
 
       HealthRecordNotFound: {
-        description: 'El registro médico no existe o no pertenece a la mascota.',
+        description:
+          'La mascota o el registro médico no existen o no pertenecen al usuario autenticado (`PET_NOT_FOUND` o `HEALTH_RECORD_NOT_FOUND`).',
         content: {
           'application/json': {
             schema: { $ref: '#/components/schemas/ErrorResponse' },
@@ -1493,6 +1570,37 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               error: {
                 code: 'HEALTH_RECORD_NOT_FOUND',
                 message: 'Registro médico no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      AttachmentNotFound: {
+        description:
+          'La mascota, el registro médico o su archivo adjunto local no existen o no pertenecen al usuario autenticado (`PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND` o `ATTACHMENT_NOT_FOUND`).',
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            example: {
+              error: {
+                code: 'ATTACHMENT_NOT_FOUND',
+                message: 'Archivo adjunto no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      FileTooLarge: {
+        description: 'El archivo adjunto supera el límite máximo permitido (10 MB).',
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            example: {
+              error: {
+                code: 'FILE_TOO_LARGE',
+                message: 'El archivo supera el tamaño máximo permitido (10 MB)',
               },
             },
           },

@@ -71,6 +71,34 @@ describe('createHealthRecordSchema', () => {
       createHealthRecordSchema.safeParse({ ...baseVaccine, title: '   ' }).success
     ).toBe(false);
   });
+
+  it('acepta attachmentUrl https:// válido y null', () => {
+    expect(
+      createHealthRecordSchema.safeParse({
+        ...baseVaccine,
+        attachmentUrl: 'https://res.cloudinary.com/demo/image/upload/cartilla.png',
+      }).success
+    ).toBe(true);
+    expect(
+      createHealthRecordSchema.safeParse({
+        ...baseVaccine,
+        attachmentUrl: null,
+      }).success
+    ).toBe(true);
+  });
+
+  it.each([
+    '/uploads/health-records/victima.pdf',
+    'http://example.com/archivo.pdf',
+    'file:///etc/passwd',
+    'javascript:alert(1)',
+    '../../.env',
+  ])('rechaza attachmentUrl no permitido: %s', (attachmentUrl) => {
+    expect(
+      createHealthRecordSchema.safeParse({ ...baseVaccine, attachmentUrl })
+        .success
+    ).toBe(false);
+  });
 });
 
 describe('updateHealthRecordSchema', () => {
@@ -85,5 +113,21 @@ describe('updateHealthRecordSchema', () => {
   it('acepta nextDueDate null explícito', () => {
     const r = updateHealthRecordSchema.safeParse({ nextDueDate: null });
     expect(r.success).toBe(true);
+  });
+
+  it('conserva attachmentUrl como undefined al omitirlo en PUT', () => {
+    const r = updateHealthRecordSchema.safeParse({ title: 'Solo título' });
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.attachmentUrl).toBeUndefined();
+    }
+  });
+
+  it('rechaza rutas internas /uploads/ en PUT', () => {
+    expect(
+      updateHealthRecordSchema.safeParse({
+        attachmentUrl: '/uploads/health-records/victima.pdf',
+      }).success
+    ).toBe(false);
   });
 });

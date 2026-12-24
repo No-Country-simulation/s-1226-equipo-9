@@ -3,6 +3,7 @@ import { Router } from 'express';
 import {
   createNutrition,
   deleteNutrition,
+  getNutrition,
   listNutrition,
   updateNutrition,
 } from './nutrition.controller.js';
@@ -22,6 +23,9 @@ router.get('/', listNutrition);
 
 // POST /api/v1/pets/:petId/nutrition
 router.post('/', validateBody(createNutritionPlanSchema), createNutrition);
+
+// GET  /api/v1/pets/:petId/nutrition/:nutritionId
+router.get('/:nutritionId', getNutrition);
 
 // PUT  /api/v1/pets/:petId/nutrition/:nutritionId
 router.put(

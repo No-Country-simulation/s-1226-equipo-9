@@ -1,3 +1,4 @@
+import { isManagedLocalAttachmentUrl } from '../../services/attachment-storage.service.js';
 import type { HealthRecordType, VisitReason } from './health-records.validator.js';
 
 export interface HealthRecord {
@@ -16,6 +17,20 @@ export interface HealthRecord {
 }
 
 const toDateOnly = (date: Date): string => date.toISOString().slice(0, 10);
+
+const toPublicAttachmentUrl = (
+  petId: string,
+  recordId: string,
+  attachmentUrl: string | null
+): string | null => {
+  if (!attachmentUrl) return null;
+
+  if (isManagedLocalAttachmentUrl(attachmentUrl)) {
+    return `/api/v1/pets/${petId}/health-records/${recordId}/attachment`;
+  }
+
+  return attachmentUrl;
+};
 
 export const toHealthRecordDTO = (record: {
   id: string;
@@ -40,7 +55,11 @@ export const toHealthRecordDTO = (record: {
   appliedDate: toDateOnly(record.appliedDate),
   nextDueDate: record.nextDueDate ? toDateOnly(record.nextDueDate) : null,
   notes: record.notes,
-  attachmentUrl: record.attachmentUrl,
+  attachmentUrl: toPublicAttachmentUrl(
+    record.petId,
+    record.id,
+    record.attachmentUrl
+  ),
   createdAt: record.createdAt.toISOString(),
   updatedAt: record.updatedAt.toISOString(),
 });

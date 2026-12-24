@@ -1,24 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
 import * as petsService from './pets.service.js';
-import { AppError } from '../../errors/AppError.js';
-
-const getUserId = (req: Request): string => {
-  if (!req.userId) {
-    throw new AppError(
-      401,
-      'AUTH_TOKEN_REQUIRED',
-      'Usuario autenticado no encontrado'
-    );
-  }
-
-  return req.userId;
-};
+import { requireAuthenticatedUserId } from '../../middlewares/authenticate.js';
+import { createResourceNotFoundError } from '../../errors/resourceErrors.js';
 
 const getPetId = (req: Request): string => {
   const id = req.params.id;
 
-  if (typeof id !== 'string') {
-    throw new Error('ID de mascota inválido');
+  if (typeof id !== 'string' || id.trim().length === 0) {
+    throw createResourceNotFoundError('PET_NOT_FOUND');
   }
 
   return id;
@@ -30,7 +19,10 @@ export const createPet = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const pet = await petsService.createPet(getUserId(req), req.body);
+    const pet = await petsService.createPet(
+      requireAuthenticatedUserId(req),
+      req.body
+    );
 
     res.status(201).json(pet);
   } catch (error) {
@@ -44,7 +36,7 @@ export const getPets = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const pets = await petsService.getPetsByUser(getUserId(req));
+    const pets = await petsService.getPetsByUser(requireAuthenticatedUserId(req));
 
     res.status(200).json(pets);
   } catch (error) {
@@ -58,7 +50,10 @@ export const getPetById = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const pet = await petsService.getPetById(getPetId(req), getUserId(req));
+    const pet = await petsService.getPetById(
+      getPetId(req),
+      requireAuthenticatedUserId(req)
+    );
 
     res.status(200).json(pet);
   } catch (error) {
@@ -74,7 +69,7 @@ export const updatePet = async (
   try {
     const pet = await petsService.updatePet(
       getPetId(req),
-      getUserId(req),
+      requireAuthenticatedUserId(req),
       req.body
     );
 
@@ -90,7 +85,7 @@ export const deletePet = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    await petsService.deletePet(getPetId(req), getUserId(req));
+    await petsService.deletePet(getPetId(req), requireAuthenticatedUserId(req));
 
     res.status(204).send();
   } catch (error) {

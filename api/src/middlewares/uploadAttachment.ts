@@ -1,28 +1,42 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
-import path from 'node:path';
 import multer from 'multer';
-import type { RequestHandler } from 'express';
+import type { ErrorRequestHandler, RequestHandler } from 'express';
 
 import { AppError } from '../errors/AppError.js';
+import {
+  HEALTH_RECORDS_UPLOAD_DIR,
+  cleanupUploadedMulterFile,
+} from '../services/attachment-storage.service.js';
 
-const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads', 'health-records');
-
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+if (!fs.existsSync(HEALTH_RECORDS_UPLOAD_DIR)) {
+  fs.mkdirSync(HEALTH_RECORDS_UPLOAD_DIR, { recursive: true });
 }
 
-const ALLOWED_MIME_TYPES = new Set([
-  'application/pdf',
-  'image/jpeg',
-  'image/jpg',
-  'image/png',
-]);
+const MIME_TO_EXTENSION: Record<string, string> = {
+  'application/pdf': '.pdf',
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+};
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+  destination: (_req, _file, cb) => cb(null, HEALTH_RECORDS_UPLOAD_DIR),
   filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.bin';
-    const unique = `${Date.now()}-${crypto.randomUUID()}${ext}`;
+    const ext = MIME_TO_EXTENSION[file.mimetype];
+    if (!ext) {
+      cb(
+        new AppError(
+          400,
+          'VALIDATION_ERROR',
+          'Solo se permiten archivos PDF, JPG o PNG'
+        ),
+        ''
+      );
+      return;
+    }
+
+    const unique = `${Date.now()}-${randomUUID()}${ext}`;
     cb(null, unique);
   },
 });
@@ -31,7 +45,7 @@ export const uploadHealthRecordAttachment = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+    if (!MIME_TO_EXTENSION[file.mimetype]) {
       return cb(
         new AppError(
           400,
@@ -55,4 +69,14 @@ export const normalizeMultipartBody: RequestHandler = (req, _res, next) => {
   next();
 };
 
-export const HEALTH_RECORDS_UPLOAD_DIR = UPLOAD_DIR;
+export const cleanupFileOnError: ErrorRequestHandler = async (
+  err,
+  req,
+  _res,
+  next
+) => {
+  await cleanupUploadedMulterFile(req.file);
+  next(err);
+};
+
+export { HEALTH_RECORDS_UPLOAD_DIR };

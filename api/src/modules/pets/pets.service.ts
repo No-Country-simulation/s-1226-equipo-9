@@ -1,5 +1,13 @@
 import { prisma } from '../../config/database.js';
-import { AppError } from '../../errors/AppError.js';
+import {
+  createResourceNotFoundError,
+  isPrismaRecordNotFound,
+} from '../../errors/resourceErrors.js';
+import { safeDeleteAttachmentFile } from '../../services/attachment-storage.service.js';
+import {
+  ensurePetOwnership,
+  ensureUserOwnedResource,
+} from '../../services/ownership.service.js';
 
 interface CreatePetInput {
   name: string;
@@ -36,18 +44,16 @@ export const getPetsByUser = async (userId: string) => {
 };
 
 export const getPetById = async (petId: string, userId: string) => {
-  const pet = await prisma.pet.findFirst({
-    where: {
-      id: petId,
-      userId,
-    },
-  });
-
-  if (!pet) {
-    throw new AppError(404, 'PET_NOT_FOUND', 'Mascota no encontrada');
-  }
-
-  return pet;
+  return ensureUserOwnedResource(
+    () =>
+      prisma.pet.findFirst({
+        where: {
+          id: petId,
+          userId,
+        },
+      }),
+    'PET_NOT_FOUND'
+  );
 };
 
 export const updatePet = async (
@@ -55,18 +61,47 @@ export const updatePet = async (
   userId: string,
   data: UpdatePetInput
 ) => {
-  await getPetById(petId, userId);
+  await ensurePetOwnership(petId, userId);
 
-  return prisma.pet.update({
-    where: { id: petId },
-    data,
-  });
+  try {
+    return await prisma.pet.update({
+      where: { id: petId, userId },
+      data,
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+    throw error;
+  }
 };
 
 export const deletePet = async (petId: string, userId: string) => {
-  await getPetById(petId, userId);
+  await ensurePetOwnership(petId, userId);
 
-  await prisma.pet.delete({
-    where: { id: petId },
+  const recordsWithAttachments = await prisma.healthRecord.findMany({
+    where: {
+      petId,
+      pet: { userId },
+      attachmentUrl: { not: null },
+    },
+    select: { attachmentUrl: true },
   });
+
+  try {
+    await prisma.pet.delete({
+      where: { id: petId, userId },
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+    throw error;
+  }
+
+  await Promise.all(
+    recordsWithAttachments.map((record) =>
+      safeDeleteAttachmentFile(record.attachmentUrl)
+    )
+  );
 };

@@ -17,6 +17,19 @@ export const visitReasonSchema = z.enum([
 
 const dateSchema = z.string().regex(DATE_REGEX, 'Formato de fecha inválido (YYYY-MM-DD)');
 
+const externalAttachmentUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(500)
+  .refine((value) => {
+    try {
+      return new URL(value).protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'attachmentUrl solo acepta URLs https:// válidas; los archivos locales se suben vía multipart');
+
 const baseFields = {
   title: z.string().trim().min(1, 'El título es obligatorio').max(150),
   dosage: z
@@ -33,10 +46,7 @@ const baseFields = {
     .optional()
     .transform((v) => (v === undefined ? null : v)),
   attachmentUrl: z
-    .union([
-      z.string().trim().min(1).max(500),
-      z.null(),
-    ])
+    .union([externalAttachmentUrlSchema, z.null()])
     .optional()
     .transform((v) => (v === undefined ? null : v)),
 };
@@ -81,7 +91,7 @@ export const updateHealthRecordSchema = z
     appliedDate: dateSchema.optional(),
     nextDueDate: baseFields.nextDueDate.optional(),
     notes: baseFields.notes.optional(),
-    attachmentUrl: baseFields.attachmentUrl.optional(),
+    attachmentUrl: z.union([externalAttachmentUrlSchema, z.null()]).optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Debe enviar al menos un campo para actualizar',

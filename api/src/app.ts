@@ -2,7 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
-import path from 'node:path';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import apiRouter from './routes/index.js';
@@ -52,5 +51,4 @@ app.use('/api/v1', apiRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
-app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 export default app;

@@ -367,7 +367,7 @@ Agrega una vacuna, desparasitación o visita veterinaria ya realizada.
 * `appliedDate` *(obligatorio)*: Fecha en formato `YYYY-MM-DD`.
 * `nextDueDate` *(opcional)*: Fecha en formato `YYYY-MM-DD`. Si se incluye, genera recordatorio automático.
 * `notes` *(opcional)*: Texto libre para tratamiento, analgésicos o datos del veterinario.
-* `attachmentUrl` *(opcional)*: URL de receta o cartilla médica.
+* `attachmentUrl` *(opcional)*: En JSON solo acepta URL externa `https://` o `null`. Los archivos locales (PDF/JPG/PNG, máx. 10 MB) se suben mediante `multipart/form-data` en el campo `attachment` y se descargan únicamente vía `GET /pets/:petId/health-records/:recordId/attachment` (autenticado y verificado por propiedad; `/uploads` no es público).
 
 **Request Body (Ejemplo Vacuna):**
 ```json
@@ -402,8 +402,8 @@ Agrega una vacuna, desparasitación o visita veterinaria ya realizada.
 
 ## 6. Seguimiento Nutricional (`/pets/:petId/nutrition`)
 
-### `GET /pets/:petId/nutrition`
-Obtiene los planes alimenticios activos de la mascota.
+### `GET /pets/:petId/nutrition` & `GET /pets/:petId/nutrition/:nutritionId`
+Obtiene los planes alimenticios de la mascota o el detalle de un plan propio. También están implementados `PUT /pets/:petId/nutrition/:nutritionId` y `DELETE /pets/:petId/nutrition/:nutritionId`.
 
 ### `POST /pets/:petId/nutrition`
 Registra una dieta y sus horarios.
