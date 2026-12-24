@@ -35,6 +35,7 @@ export type HealthRecordMinAggregateOutputType = {
   nextDueDate: Date | null
   notes: string | null
   attachmentUrl: string | null
+  attachmentPublicId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +51,7 @@ export type HealthRecordMaxAggregateOutputType = {
   nextDueDate: Date | null
   notes: string | null
   attachmentUrl: string | null
+  attachmentPublicId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -65,6 +67,7 @@ export type HealthRecordCountAggregateOutputType = {
   nextDueDate: number
   notes: number
   attachmentUrl: number
+  attachmentPublicId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -82,6 +85,7 @@ export type HealthRecordMinAggregateInputType = {
   nextDueDate?: true
   notes?: true
   attachmentUrl?: true
+  attachmentPublicId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -97,6 +101,7 @@ export type HealthRecordMaxAggregateInputType = {
   nextDueDate?: true
   notes?: true
   attachmentUrl?: true
+  attachmentPublicId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +117,7 @@ export type HealthRecordCountAggregateInputType = {
   nextDueDate?: true
   notes?: true
   attachmentUrl?: true
+  attachmentPublicId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -200,6 +206,7 @@ export type HealthRecordGroupByOutputType = {
   nextDueDate: Date | null
   notes: string | null
   attachmentUrl: string | null
+  attachmentPublicId: string | null
   createdAt: Date
   updatedAt: Date
   _count: HealthRecordCountAggregateOutputType | null
@@ -236,6 +243,7 @@ export type HealthRecordWhereInput = {
   nextDueDate?: Prisma.DateTimeNullableFilter<"HealthRecord"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
   attachmentUrl?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
+  attachmentPublicId?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   pet?: Prisma.XOR<Prisma.PetScalarRelationFilter, Prisma.PetWhereInput>
@@ -252,6 +260,7 @@ export type HealthRecordOrderByWithRelationInput = {
   nextDueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   pet?: Prisma.PetOrderByWithRelationInput
@@ -271,6 +280,7 @@ export type HealthRecordWhereUniqueInput = Prisma.AtLeast<{
   nextDueDate?: Prisma.DateTimeNullableFilter<"HealthRecord"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
   attachmentUrl?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
+  attachmentPublicId?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   pet?: Prisma.XOR<Prisma.PetScalarRelationFilter, Prisma.PetWhereInput>
@@ -287,6 +297,7 @@ export type HealthRecordOrderByWithAggregationInput = {
   nextDueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachmentPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.HealthRecordCountOrderByAggregateInput
@@ -308,6 +319,7 @@ export type HealthRecordScalarWhereWithAggregatesInput = {
   nextDueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"HealthRecord"> | Date | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"HealthRecord"> | string | null
   attachmentUrl?: Prisma.StringNullableWithAggregatesFilter<"HealthRecord"> | string | null
+  attachmentPublicId?: Prisma.StringNullableWithAggregatesFilter<"HealthRecord"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"HealthRecord"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"HealthRecord"> | Date | string
 }
@@ -322,6 +334,7 @@ export type HealthRecordCreateInput = {
   nextDueDate?: Date | string | null
   notes?: string | null
   attachmentUrl?: string | null
+  attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   pet: Prisma.PetCreateNestedOneWithoutHealthRecordsInput
@@ -338,6 +351,7 @@ export type HealthRecordUncheckedCreateInput = {
   nextDueDate?: Date | string | null
   notes?: string | null
   attachmentUrl?: string | null
+  attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -352,6 +366,7 @@ export type HealthRecordUpdateInput = {
   nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pet?: Prisma.PetUpdateOneRequiredWithoutHealthRecordsNestedInput
@@ -368,6 +383,7 @@ export type HealthRecordUncheckedUpdateInput = {
   nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -383,6 +399,7 @@ export type HealthRecordCreateManyInput = {
   nextDueDate?: Date | string | null
   notes?: string | null
   attachmentUrl?: string | null
+  attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -397,6 +414,7 @@ export type HealthRecordUpdateManyMutationInput = {
   nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -412,6 +430,7 @@ export type HealthRecordUncheckedUpdateManyInput = {
   nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -437,6 +456,7 @@ export type HealthRecordCountOrderByAggregateInput = {
   nextDueDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrder
+  attachmentPublicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -452,6 +472,7 @@ export type HealthRecordMaxOrderByAggregateInput = {
   nextDueDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrder
+  attachmentPublicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -467,6 +488,7 @@ export type HealthRecordMinOrderByAggregateInput = {
   nextDueDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   attachmentUrl?: Prisma.SortOrder
+  attachmentPublicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -535,6 +557,7 @@ export type HealthRecordCreateWithoutPetInput = {
   nextDueDate?: Date | string | null
   notes?: string | null
   attachmentUrl?: string | null
+  attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -549,6 +572,7 @@ export type HealthRecordUncheckedCreateWithoutPetInput = {
   nextDueDate?: Date | string | null
   notes?: string | null
   attachmentUrl?: string | null
+  attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -593,6 +617,7 @@ export type HealthRecordScalarWhereInput = {
   nextDueDate?: Prisma.DateTimeNullableFilter<"HealthRecord"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
   attachmentUrl?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
+  attachmentPublicId?: Prisma.StringNullableFilter<"HealthRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
 }
@@ -607,6 +632,7 @@ export type HealthRecordCreateManyPetInput = {
   nextDueDate?: Date | string | null
   notes?: string | null
   attachmentUrl?: string | null
+  attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -621,6 +647,7 @@ export type HealthRecordUpdateWithoutPetInput = {
   nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -635,6 +662,7 @@ export type HealthRecordUncheckedUpdateWithoutPetInput = {
   nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -649,6 +677,7 @@ export type HealthRecordUncheckedUpdateManyWithoutPetInput = {
   nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -666,6 +695,7 @@ export type HealthRecordSelect<ExtArgs extends runtime.Types.Extensions.Internal
   nextDueDate?: boolean
   notes?: boolean
   attachmentUrl?: boolean
+  attachmentPublicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   pet?: boolean | Prisma.PetDefaultArgs<ExtArgs>
@@ -682,6 +712,7 @@ export type HealthRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   nextDueDate?: boolean
   notes?: boolean
   attachmentUrl?: boolean
+  attachmentPublicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   pet?: boolean | Prisma.PetDefaultArgs<ExtArgs>
@@ -698,6 +729,7 @@ export type HealthRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   nextDueDate?: boolean
   notes?: boolean
   attachmentUrl?: boolean
+  attachmentPublicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   pet?: boolean | Prisma.PetDefaultArgs<ExtArgs>
@@ -714,11 +746,12 @@ export type HealthRecordSelectScalar = {
   nextDueDate?: boolean
   notes?: boolean
   attachmentUrl?: boolean
+  attachmentPublicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type HealthRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "petId" | "type" | "title" | "visitReason" | "dosage" | "appliedDate" | "nextDueDate" | "notes" | "attachmentUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["healthRecord"]>
+export type HealthRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "petId" | "type" | "title" | "visitReason" | "dosage" | "appliedDate" | "nextDueDate" | "notes" | "attachmentUrl" | "attachmentPublicId" | "createdAt" | "updatedAt", ExtArgs["result"]["healthRecord"]>
 export type HealthRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pet?: boolean | Prisma.PetDefaultArgs<ExtArgs>
 }
@@ -745,6 +778,7 @@ export type $HealthRecordPayload<ExtArgs extends runtime.Types.Extensions.Intern
     nextDueDate: Date | null
     notes: string | null
     attachmentUrl: string | null
+    attachmentPublicId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["healthRecord"]>
@@ -1181,6 +1215,7 @@ export interface HealthRecordFieldRefs {
   readonly nextDueDate: Prisma.FieldRef<"HealthRecord", 'DateTime'>
   readonly notes: Prisma.FieldRef<"HealthRecord", 'String'>
   readonly attachmentUrl: Prisma.FieldRef<"HealthRecord", 'String'>
+  readonly attachmentPublicId: Prisma.FieldRef<"HealthRecord", 'String'>
   readonly createdAt: Prisma.FieldRef<"HealthRecord", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"HealthRecord", 'DateTime'>
 }

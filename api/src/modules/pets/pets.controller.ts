@@ -97,3 +97,39 @@ export const deletePet = async (
     next(error);
   }
 };
+
+export const uploadPetPhoto = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.file) {
+      throw new AppError(400, 'FILE_REQUIRED', 'La fotografía es obligatoria');
+    }
+
+    const pet = await petsService.uploadPetPhoto(
+      getPetId(req),
+      getUserId(req),
+      req.file.buffer
+    );
+
+    res.status(200).json(pet);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deletePetPhoto = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    await petsService.deletePetPhoto(getPetId(req), getUserId(req));
+
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+};

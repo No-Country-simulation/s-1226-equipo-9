@@ -469,6 +469,95 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       },
     },
 
+    '/api/v1/pets/{id}/photo': {
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      put: {
+        tags: ['Pets'],
+        summary: 'Subir o reemplazar foto',
+        description: 'Almacena una foto de la mascota en Cloudinary.',
+        operationId: 'uploadPetPhoto',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                required: ['photo'],
+                properties: {
+                  photo: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Imagen JPG, PNG o WebP. Máximo 5 MB.',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Foto actualizada correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/Pet',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '413': {
+            description: 'El archivo supera los 5 MB permitidos',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      delete: {
+        tags: ['Pets'],
+        summary: 'Eliminar foto',
+        operationId: 'deletePetPhoto',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '204': {
+            description: 'Foto eliminada correctamente',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
     '/api/v1/pets/{petId}/nutrition': {
       parameters: [
         {
@@ -697,9 +786,13 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           name: 'petId',
           in: 'path',
           required: true,
-          schema: { type: 'string', format: 'uuid' },
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
         },
       ],
+
       get: {
         tags: ['HealthRecords'],
         summary: 'Listar registros médicos de una mascota',
@@ -710,7 +803,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             name: 'type',
             in: 'query',
             required: false,
-            schema: { $ref: '#/components/schemas/HealthRecordType' },
+            schema: {
+              $ref: '#/components/schemas/HealthRecordType',
+            },
           },
         ],
         responses: {
@@ -720,28 +815,39 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               'application/json': {
                 schema: {
                   type: 'array',
-                  items: { $ref: '#/components/schemas/HealthRecord' },
+                  items: {
+                    $ref: '#/components/schemas/HealthRecord',
+                  },
                 },
               },
             },
           },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/PetNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
+
       post: {
         tags: ['HealthRecords'],
         summary: 'Crear registro médico',
         description:
-          'Crea una vacuna, desparasitación o visita veterinaria. Acepta JSON o multipart/form-data con archivo PDF/JPG/PNG en el campo `attachment`.',
+          'Crea una vacuna, desparasitación o visita veterinaria. Acepta JSON o multipart/form-data con archivo PDF/JPG/PNG en el campo attachment.',
         operationId: 'createHealthRecord',
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
             'application/json': {
-              schema: { $ref: '#/components/schemas/CreateHealthRecordRequest' },
+              schema: {
+                $ref: '#/components/schemas/CreateHealthRecordRequest',
+              },
               example: {
                 type: 'VACCINE',
                 title: 'Vacuna Séxtuple',
@@ -753,19 +859,44 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
                 attachmentUrl: null,
               },
             },
+
             'multipart/form-data': {
               schema: {
                 type: 'object',
                 required: ['type', 'title', 'appliedDate'],
                 properties: {
-                  type: { $ref: '#/components/schemas/HealthRecordType' },
-                  title: { type: 'string' },
-                  visitReason: { $ref: '#/components/schemas/VisitReason' },
-                  dosage: { type: 'string', nullable: true },
-                  appliedDate: { type: 'string', format: 'date' },
-                  nextDueDate: { type: 'string', format: 'date', nullable: true },
-                  notes: { type: 'string', nullable: true },
-                  attachment: { type: 'string', format: 'binary' },
+                  type: {
+                    $ref: '#/components/schemas/HealthRecordType',
+                  },
+                  title: {
+                    type: 'string',
+                  },
+                  visitReason: {
+                    $ref: '#/components/schemas/VisitReason',
+                  },
+                  dosage: {
+                    type: 'string',
+                    nullable: true,
+                  },
+                  appliedDate: {
+                    type: 'string',
+                    format: 'date',
+                  },
+                  nextDueDate: {
+                    type: 'string',
+                    format: 'date',
+                    nullable: true,
+                  },
+                  notes: {
+                    type: 'string',
+                    nullable: true,
+                  },
+                  attachment: {
+                    type: 'string',
+                    format: 'binary',
+                    description:
+                      'Documento PDF o imagen JPG/PNG. Máximo 10 MB.',
+                  },
                 },
               },
             },
@@ -776,14 +907,27 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             description: 'Registro médico creado',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/HealthRecord' },
+                schema: {
+                  $ref: '#/components/schemas/HealthRecord',
+                },
               },
             },
           },
-          '400': { $ref: '#/components/responses/ValidationError' },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/PetNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/PetNotFound',
+          },
+          '413': {
+            description: 'El archivo supera los 10 MB permitidos',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
     },
@@ -794,15 +938,22 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           name: 'petId',
           in: 'path',
           required: true,
-          schema: { type: 'string', format: 'uuid' },
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
         },
         {
           name: 'recordId',
           in: 'path',
           required: true,
-          schema: { type: 'string', format: 'uuid' },
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
         },
       ],
+
       get: {
         tags: ['HealthRecords'],
         summary: 'Obtener registro médico',
@@ -813,42 +964,80 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             description: 'Registro médico encontrado',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/HealthRecord' },
+                schema: {
+                  $ref: '#/components/schemas/HealthRecord',
+                },
               },
             },
           },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/HealthRecordNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/HealthRecordNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
+
       put: {
         tags: ['HealthRecords'],
         summary: 'Actualizar registro médico',
+        description:
+          'Actualiza los datos y permite reemplazar o eliminar el adjunto. Para eliminarlo, enviar attachmentUrl: null en JSON.',
         operationId: 'updateHealthRecord',
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
             'application/json': {
-              schema: { $ref: '#/components/schemas/UpdateHealthRecordRequest' },
+              schema: {
+                $ref: '#/components/schemas/UpdateHealthRecordRequest',
+              },
               example: {
                 title: 'Vacuna Séxtuple (refuerzo)',
                 nextDueDate: '2027-06-21',
               },
             },
+
             'multipart/form-data': {
               schema: {
                 type: 'object',
                 properties: {
-                  type: { $ref: '#/components/schemas/HealthRecordType' },
-                  title: { type: 'string' },
-                  visitReason: { $ref: '#/components/schemas/VisitReason' },
-                  dosage: { type: 'string', nullable: true },
-                  appliedDate: { type: 'string', format: 'date' },
-                  nextDueDate: { type: 'string', format: 'date', nullable: true },
-                  notes: { type: 'string', nullable: true },
-                  attachment: { type: 'string', format: 'binary' },
+                  type: {
+                    $ref: '#/components/schemas/HealthRecordType',
+                  },
+                  title: {
+                    type: 'string',
+                  },
+                  visitReason: {
+                    $ref: '#/components/schemas/VisitReason',
+                  },
+                  dosage: {
+                    type: 'string',
+                    nullable: true,
+                  },
+                  appliedDate: {
+                    type: 'string',
+                    format: 'date',
+                  },
+                  nextDueDate: {
+                    type: 'string',
+                    format: 'date',
+                    nullable: true,
+                  },
+                  notes: {
+                    type: 'string',
+                    nullable: true,
+                  },
+                  attachment: {
+                    type: 'string',
+                    format: 'binary',
+                    description:
+                      'Documento PDF o imagen JPG/PNG. Máximo 10 MB.',
+                  },
                 },
               },
             },
@@ -859,26 +1048,113 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             description: 'Registro médico actualizado',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/HealthRecord' },
+                schema: {
+                  $ref: '#/components/schemas/HealthRecord',
+                },
               },
             },
           },
-          '400': { $ref: '#/components/responses/ValidationError' },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/HealthRecordNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/HealthRecordNotFound',
+          },
+          '413': {
+            description: 'El archivo supera los 10 MB permitidos',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
+
       delete: {
         tags: ['HealthRecords'],
         summary: 'Eliminar registro médico',
         operationId: 'deleteHealthRecord',
         security: [{ bearerAuth: [] }],
         responses: {
-          '204': { description: 'Registro médico eliminado' },
-          '401': { $ref: '#/components/responses/Unauthorized' },
-          '404': { $ref: '#/components/responses/HealthRecordNotFound' },
-          '500': { $ref: '#/components/responses/InternalServerError' },
+          '204': {
+            description: 'Registro médico eliminado',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/HealthRecordNotFound',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+
+    '/api/v1/pets/{petId}/health-records/{recordId}/attachment': {
+      parameters: [
+        {
+          name: 'petId',
+          in: 'path',
+          required: true,
+          description: 'Identificador de la mascota',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+        {
+          name: 'recordId',
+          in: 'path',
+          required: true,
+          description: 'Identificador del registro médico',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      get: {
+        tags: ['HealthRecords'],
+        summary: 'Obtener acceso al documento médico',
+        description: 'Genera una URL firmada válida durante cinco minutos.',
+        operationId: 'getHealthRecordAttachment',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'URL temporal generada correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['url', 'expiresIn'],
+                  properties: {
+                    url: {
+                      type: 'string',
+                      format: 'uri',
+                    },
+                    expiresIn: {
+                      type: 'integer',
+                      example: 300,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            description: 'Mascota, registro o archivo no encontrado',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
         },
       },
     },
@@ -976,6 +1252,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           email: {
             type: 'string',
+            format: 'email',
             example: 'ana@example.com',
           },
         },
@@ -1048,6 +1325,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           species: {
             type: 'string',
             enum: ['Perro', 'Gato', 'Otro'],
+            example: 'Perro',
           },
           breed: {
             type: 'string',
@@ -1118,6 +1396,11 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             format: 'uri',
             nullable: true,
             example: 'https://res.cloudinary.com/example/image/upload/luna.jpg',
+          },
+          photoPublicId: {
+            type: 'string',
+            nullable: true,
+            description: 'Identificador del recurso en Cloudinary',
           },
           userId: {
             type: 'string',
@@ -1233,6 +1516,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             type: 'integer',
             minimum: 1,
             nullable: true,
+            description: 'Opcional. Si se envía, debe ser mayor a 0 (gramos).',
           },
           feedingTimes: {
             type: 'array',
@@ -1314,18 +1598,49 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         type: 'object',
         required: ['type', 'title', 'appliedDate'],
         properties: {
-          type: { $ref: '#/components/schemas/HealthRecordType' },
-          title: { type: 'string', minLength: 1, maxLength: 150 },
-          visitReason: {
-            allOf: [{ $ref: '#/components/schemas/VisitReason' }],
-            nullable: true,
-            description: 'Obligatorio si type = VET_VISIT; null/omitido en otros tipos.',
+          type: {
+            $ref: '#/components/schemas/HealthRecordType',
           },
-          dosage: { type: 'string', nullable: true },
-          appliedDate: { type: 'string', format: 'date', example: '2026-12-21' },
-          nextDueDate: { type: 'string', format: 'date', nullable: true },
-          notes: { type: 'string', nullable: true },
-          attachmentUrl: { type: 'string', nullable: true },
+          title: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 150,
+          },
+          visitReason: {
+            allOf: [
+              {
+                $ref: '#/components/schemas/VisitReason',
+              },
+            ],
+            nullable: true,
+            description:
+              'Obligatorio si type = VET_VISIT; null/omitido en otros tipos.',
+          },
+          dosage: {
+            type: 'string',
+            nullable: true,
+          },
+          appliedDate: {
+            type: 'string',
+            format: 'date',
+            example: '2026-12-21',
+          },
+          nextDueDate: {
+            type: 'string',
+            format: 'date',
+            nullable: true,
+          },
+          notes: {
+            type: 'string',
+            nullable: true,
+          },
+          attachmentUrl: {
+            type: 'string',
+            nullable: true,
+            enum: [null],
+            description:
+              'Omitir o enviar null. Para subir un archivo, usar multipart/form-data.',
+          },
         },
       },
 
@@ -1333,43 +1648,117 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         type: 'object',
         minProperties: 1,
         properties: {
-          type: { $ref: '#/components/schemas/HealthRecordType' },
-          title: { type: 'string', minLength: 1, maxLength: 150 },
+          type: {
+            $ref: '#/components/schemas/HealthRecordType',
+          },
+          title: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 150,
+          },
           visitReason: {
-            allOf: [{ $ref: '#/components/schemas/VisitReason' }],
+            allOf: [
+              {
+                $ref: '#/components/schemas/VisitReason',
+              },
+            ],
             nullable: true,
           },
-          dosage: { type: 'string', nullable: true },
-          appliedDate: { type: 'string', format: 'date' },
-          nextDueDate: { type: 'string', format: 'date', nullable: true },
-          notes: { type: 'string', nullable: true },
-          attachmentUrl: { type: 'string', nullable: true },
+          dosage: {
+            type: 'string',
+            nullable: true,
+          },
+          appliedDate: {
+            type: 'string',
+            format: 'date',
+          },
+          nextDueDate: {
+            type: 'string',
+            format: 'date',
+            nullable: true,
+          },
+          notes: {
+            type: 'string',
+            nullable: true,
+          },
+          attachmentUrl: {
+            type: 'string',
+            nullable: true,
+            enum: [null],
+            description:
+              'Enviar null para eliminar un adjunto existente. Omitir para conservarlo.',
+          },
         },
       },
 
       HealthRecord: {
         type: 'object',
         required: [
-          'id', 'petId', 'type', 'title', 'visitReason', 'dosage',
-          'appliedDate', 'nextDueDate', 'notes', 'attachmentUrl',
-          'createdAt', 'updatedAt',
+          'id',
+          'petId',
+          'type',
+          'title',
+          'visitReason',
+          'dosage',
+          'appliedDate',
+          'nextDueDate',
+          'notes',
+          'attachmentUrl',
+          'createdAt',
+          'updatedAt',
         ],
         properties: {
-          id: { type: 'string', format: 'uuid' },
-          petId: { type: 'string', format: 'uuid' },
-          type: { $ref: '#/components/schemas/HealthRecordType' },
-          title: { type: 'string' },
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+          petId: {
+            type: 'string',
+            format: 'uuid',
+          },
+          type: {
+            $ref: '#/components/schemas/HealthRecordType',
+          },
+          title: {
+            type: 'string',
+          },
           visitReason: {
-            allOf: [{ $ref: '#/components/schemas/VisitReason' }],
+            allOf: [
+              {
+                $ref: '#/components/schemas/VisitReason',
+              },
+            ],
             nullable: true,
           },
-          dosage: { type: 'string', nullable: true },
-          appliedDate: { type: 'string', format: 'date' },
-          nextDueDate: { type: 'string', format: 'date', nullable: true },
-          notes: { type: 'string', nullable: true },
-          attachmentUrl: { type: 'string', nullable: true },
-          createdAt: { type: 'string', format: 'date-time' },
-          updatedAt: { type: 'string', format: 'date-time' },
+          dosage: {
+            type: 'string',
+            nullable: true,
+          },
+          appliedDate: {
+            type: 'string',
+            format: 'date',
+          },
+          nextDueDate: {
+            type: 'string',
+            format: 'date',
+            nullable: true,
+          },
+          notes: {
+            type: 'string',
+            nullable: true,
+          },
+          attachmentUrl: {
+            type: 'string',
+            nullable: true,
+          },
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+          updatedAt: {
+            type: 'string',
+            format: 'date-time',
+          },
         },
       },
     },
@@ -1485,10 +1874,13 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       },
 
       HealthRecordNotFound: {
-        description: 'El registro médico no existe o no pertenece a la mascota.',
+        description:
+          'El registro médico no existe o no pertenece a la mascota.',
         content: {
           'application/json': {
-            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
             example: {
               error: {
                 code: 'HEALTH_RECORD_NOT_FOUND',

@@ -52,6 +52,10 @@ export const env = {
   googleRefreshToken: process.env.GOOGLE_REFRESH_TOKEN,
   emailFrom: process.env.EMAIL_FROM,
 
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET,
+
   isDevelopment: nodeEnv === 'development',
   isProduction: nodeEnv === 'production',
   isTest: nodeEnv === 'test',

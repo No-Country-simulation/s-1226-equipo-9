@@ -1,17 +1,26 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
 import { prisma } from '../../config/database.js';
 import { AppError } from '../../errors/AppError.js';
-import { toHealthRecordDTO, type HealthRecord } from './health-records.types.js';
+import {
+  toHealthRecordDTO,
+  type HealthRecord,
+} from './health-records.types.js';
 import type {
   CreateHealthRecordInput,
   UpdateHealthRecordInput,
 } from './health-records.validator.js';
+import {
+  uploadFile,
+  deleteFile,
+  generateSignedUrl,
+} from '../../services/cloudinary.service.js';
 
-const parseDateOnly = (value: string): Date => new Date(`${value}T00:00:00.000Z`);
+const parseDateOnly = (value: string): Date =>
+  new Date(`${value}T00:00:00.000Z`);
 
-const ensurePetOwnership = async (petId: string, userId: string): Promise<void> => {
+const ensurePetOwnership = async (
+  petId: string,
+  userId: string
+): Promise<void> => {
   const pet = await prisma.pet.findFirst({
     where: { id: petId, userId },
     select: { id: true },
@@ -42,16 +51,13 @@ const ensureRecordOwnership = async (
   return record;
 };
 
-const safeDeleteFile = async (attachmentUrl: string | null): Promise<void> => {
-  if (!attachmentUrl || !attachmentUrl.startsWith('/uploads/health-records/')) {
-    return;
-  }
-  const fileName = path.basename(attachmentUrl);
-  const filePath = path.resolve(process.cwd(), 'uploads', 'health-records', fileName);
+const safeDeleteFile = async (publicId: string | null): Promise<void> => {
+  if (!publicId) return;
+
   try {
-    await fs.unlink(filePath);
+    await deleteFile(publicId, 'authenticated');
   } catch {
-    // archivo inexistente o sin permisos: no bloquear la operación
+    console.error('Error deleting attachment from Cloudinary');
   }
 };
 
@@ -85,36 +91,51 @@ export const getHealthRecordById = async (
 export const createHealthRecord = async (
   petId: string,
   userId: string,
-  input: CreateHealthRecordInput
+  input: CreateHealthRecordInput,
+  attachment?: Buffer
 ): Promise<HealthRecord> => {
   await ensurePetOwnership(petId, userId);
 
-  const created = await prisma.healthRecord.create({
-    data: {
-      petId,
-      type: input.type,
-      title: input.title,
-      visitReason: input.visitReason ?? null,
-      dosage: input.dosage ?? null,
-      appliedDate: parseDateOnly(input.appliedDate),
-      nextDueDate: input.nextDueDate ? parseDateOnly(input.nextDueDate) : null,
-      notes: input.notes ?? null,
-      attachmentUrl: input.attachmentUrl ?? null,
-    },
-  });
+  const asset = attachment
+    ? await uploadFile(attachment, 'health-records')
+    : null;
 
-  return toHealthRecordDTO(created);
+  try {
+    const created = await prisma.healthRecord.create({
+      data: {
+        petId,
+        type: input.type,
+        title: input.title,
+        visitReason: input.visitReason ?? null,
+        dosage: input.dosage ?? null,
+        appliedDate: parseDateOnly(input.appliedDate),
+        nextDueDate: input.nextDueDate
+          ? parseDateOnly(input.nextDueDate)
+          : null,
+        notes: input.notes ?? null,
+        attachmentUrl: asset?.url ?? null,
+        attachmentPublicId: asset?.publicId ?? null,
+      },
+    });
+
+    return toHealthRecordDTO(created);
+  } catch (error) {
+    await safeDeleteFile(asset?.publicId ?? null);
+    throw error;
+  }
 };
 
 export const updateHealthRecord = async (
   petId: string,
   userId: string,
   recordId: string,
-  input: UpdateHealthRecordInput
+  input: UpdateHealthRecordInput,
+  attachment?: Buffer
 ): Promise<HealthRecord> => {
   const existing = await ensureRecordOwnership(petId, userId, recordId);
 
   const nextType = input.type ?? existing.type;
+
   const nextVisitReason =
     input.visitReason !== undefined ? input.visitReason : existing.visitReason;
 
@@ -125,58 +146,65 @@ export const updateHealthRecord = async (
       'visitReason es obligatorio cuando type es VET_VISIT'
     );
   }
+
   if (nextType !== 'VET_VISIT' && nextVisitReason) {
     throw new AppError(
       400,
       'VALIDATION_ERROR',
-      'visitReason debe ser null u omitirse para VACCINE o DEWORMING'
+      'visitReason debe ser null u omitirse'
     );
   }
 
-  const nextAttachmentUrl =
-    input.attachmentUrl !== undefined ? input.attachmentUrl : existing.attachmentUrl;
+  const asset = attachment
+    ? await uploadFile(attachment, 'health-records')
+    : null;
 
-  if (
-    input.attachmentUrl !== undefined &&
-    existing.attachmentUrl &&
-    existing.attachmentUrl !== input.attachmentUrl
-  ) {
-    await safeDeleteFile(existing.attachmentUrl);
+  const removeAttachment = !asset && input.attachmentUrl === null;
+
+  let updated;
+
+  try {
+    updated = await prisma.healthRecord.update({
+      where: { id: recordId },
+      data: {
+        ...(input.type !== undefined ? { type: input.type } : {}),
+        ...(input.title !== undefined ? { title: input.title } : {}),
+        ...(input.visitReason !== undefined
+          ? { visitReason: input.visitReason }
+          : {}),
+        ...(input.dosage !== undefined ? { dosage: input.dosage } : {}),
+        ...(input.appliedDate !== undefined
+          ? { appliedDate: parseDateOnly(input.appliedDate) }
+          : {}),
+        ...(input.nextDueDate !== undefined
+          ? {
+              nextDueDate: input.nextDueDate
+                ? parseDateOnly(input.nextDueDate)
+                : null,
+            }
+          : {}),
+        ...(input.notes !== undefined ? { notes: input.notes } : {}),
+        ...(asset
+          ? {
+              attachmentUrl: asset.url,
+              attachmentPublicId: asset.publicId,
+            }
+          : {}),
+        ...(removeAttachment
+          ? {
+              attachmentUrl: null,
+              attachmentPublicId: null,
+            }
+          : {}),
+      },
+    });
+  } catch (error) {
+    await safeDeleteFile(asset?.publicId ?? null);
+    throw error;
   }
 
-  const updated = await prisma.healthRecord.update({
-    where: { id: recordId },
-    data: {
-      ...(input.type !== undefined ? { type: input.type } : {}),
-      ...(input.title !== undefined ? { title: input.title } : {}),
-      ...(input.visitReason !== undefined
-        ? { visitReason: input.visitReason }
-        : {}),
-      ...(input.dosage !== undefined ? { dosage: input.dosage } : {}),
-      ...(input.appliedDate !== undefined
-        ? { appliedDate: parseDateOnly(input.appliedDate) }
-        : {}),
-      ...(input.nextDueDate !== undefined
-        ? {
-            nextDueDate: input.nextDueDate
-              ? parseDateOnly(input.nextDueDate)
-              : null,
-          }
-        : {}),
-      ...(input.notes !== undefined ? { notes: input.notes } : {}),
-      ...(input.attachmentUrl !== undefined
-        ? { attachmentUrl: input.attachmentUrl }
-        : {}),
-    },
-  });
-
-  if (
-    nextType !== 'VET_VISIT' &&
-    nextAttachmentUrl === null &&
-    existing.attachmentUrl &&
-    input.attachmentUrl === null
-  ) {
-    await safeDeleteFile(existing.attachmentUrl);
+  if (asset || removeAttachment) {
+    await safeDeleteFile(existing.attachmentPublicId);
   }
 
   return toHealthRecordDTO(updated);
@@ -189,6 +217,40 @@ export const deleteHealthRecord = async (
 ): Promise<void> => {
   const existing = await ensureRecordOwnership(petId, userId, recordId);
 
-  await prisma.healthRecord.delete({ where: { id: recordId } });
-  await safeDeleteFile(existing.attachmentUrl);
+  await prisma.healthRecord.delete({
+    where: { id: recordId },
+  });
+
+  await safeDeleteFile(existing.attachmentPublicId);
+};
+
+export const getHealthRecordAttachment = async (
+  petId: string,
+  userId: string,
+  recordId: string
+): Promise<string> => {
+  const record = await ensureRecordOwnership(petId, userId, recordId);
+
+  if (!record.attachmentPublicId || !record.attachmentUrl) {
+    throw new AppError(
+      404,
+      'ATTACHMENT_NOT_FOUND',
+      'Archivo adjunto no encontrado'
+    );
+  }
+
+  const format = new URL(record.attachmentUrl).pathname
+    .split('.')
+    .pop()
+    ?.toLowerCase();
+
+  if (!format || !['jpg', 'jpeg', 'png', 'pdf'].includes(format)) {
+    throw new AppError(
+      500,
+      'INVALID_ATTACHMENT_FORMAT',
+      'No se pudo identificar el formato del archivo'
+    );
+  }
+
+  return generateSignedUrl(record.attachmentPublicId, format);
 };

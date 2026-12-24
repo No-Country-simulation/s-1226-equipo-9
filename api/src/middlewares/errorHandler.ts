@@ -1,3 +1,5 @@
+import multer from 'multer';
+
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 
 import { AppError } from '../errors/AppError.js';
@@ -29,8 +31,27 @@ export const notFoundHandler: RequestHandler = (_req, res) => {
 };
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  // Express requires four arguments to recognize an error handler.
   void _next;
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      res
+        .status(413)
+        .json(
+          buildErrorResponse(
+            'FILE_TOO_LARGE',
+            'El archivo supera el tamaño máximo permitido'
+          )
+        );
+      return;
+    }
+
+    res
+      .status(400)
+      .json(
+        buildErrorResponse('FILE_UPLOAD_ERROR', 'Error al procesar el archivo')
+      );
+    return;
+  }
 
   if (error instanceof AppError) {
     res

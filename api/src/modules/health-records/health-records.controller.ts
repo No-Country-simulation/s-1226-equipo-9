@@ -5,6 +5,7 @@ import {
   createHealthRecord,
   deleteHealthRecord,
   getHealthRecordById,
+  getHealthRecordAttachment,
   listHealthRecords,
   updateHealthRecord,
 } from './health-records.service.js';
@@ -17,14 +18,10 @@ import { listHealthRecordsQuerySchema } from './health-records.validator.js';
 type PetParams = { petId: string };
 type RecordParams = { petId: string; recordId: string };
 
-const toAttachmentUrl = (
-  file?: Express.Multer.File
-): string | null => {
-  if (!file) return null;
-  return `/uploads/health-records/${file.filename}`;
-};
-
-export const listHealthRecordsHandler: RequestHandler<PetParams> = async (req, res) => {
+export const listHealthRecordsHandler: RequestHandler<PetParams> = async (
+  req,
+  res
+) => {
   const userId = req.userId!;
   const { petId } = req.params;
 
@@ -45,7 +42,10 @@ export const listHealthRecordsHandler: RequestHandler<PetParams> = async (req, r
   res.status(200).json(records);
 };
 
-export const getHealthRecordHandler: RequestHandler<RecordParams> = async (req, res) => {
+export const getHealthRecordHandler: RequestHandler<RecordParams> = async (
+  req,
+  res
+) => {
   const userId = req.userId!;
   const { petId, recordId } = req.params;
 
@@ -53,40 +53,68 @@ export const getHealthRecordHandler: RequestHandler<RecordParams> = async (req, 
   res.status(200).json(record);
 };
 
-export const createHealthRecordHandler: RequestHandler<PetParams> = async (req, res) => {
+export const createHealthRecordHandler: RequestHandler<PetParams> = async (
+  req,
+  res
+) => {
   const userId = req.userId!;
   const { petId } = req.params;
 
-  const fileUrl = toAttachmentUrl(req.file);
   const input = req.body as CreateHealthRecordInput;
 
-  if (fileUrl) {
-    input.attachmentUrl = fileUrl;
-  }
+  const created = await createHealthRecord(
+    petId,
+    userId,
+    input,
+    req.file?.buffer
+  );
 
-  const created = await createHealthRecord(petId, userId, input);
   res.status(201).json(created);
 };
 
-export const updateHealthRecordHandler: RequestHandler<RecordParams> = async (req, res) => {
+export const updateHealthRecordHandler: RequestHandler<RecordParams> = async (
+  req,
+  res
+) => {
   const userId = req.userId!;
   const { petId, recordId } = req.params;
 
-  const fileUrl = toAttachmentUrl(req.file);
   const input = req.body as UpdateHealthRecordInput;
 
-  if (fileUrl) {
-    input.attachmentUrl = fileUrl;
-  }
+  const updated = await updateHealthRecord(
+    petId,
+    userId,
+    recordId,
+    input,
+    req.file?.buffer
+  );
 
-  const updated = await updateHealthRecord(petId, userId, recordId, input);
   res.status(200).json(updated);
 };
 
-export const deleteHealthRecordHandler: RequestHandler<RecordParams> = async (req, res) => {
+export const deleteHealthRecordHandler: RequestHandler<RecordParams> = async (
+  req,
+  res
+) => {
   const userId = req.userId!;
   const { petId, recordId } = req.params;
 
   await deleteHealthRecord(petId, userId, recordId);
   res.status(204).send();
+};
+
+export const getHealthRecordAttachmentHandler: RequestHandler<
+  RecordParams
+> = async (req, res) => {
+  const userId = req.userId!;
+  const { petId, recordId } = req.params;
+
+  const url = await getHealthRecordAttachment(petId, userId, recordId);
+
+  res.setHeader('Cache-Control', 'no-store');
+
+  res.status(200).json({
+    url,
+    expiresIn: 300,
+  });
 };

@@ -4,49 +4,62 @@ import {
   createHealthRecordHandler,
   deleteHealthRecordHandler,
   getHealthRecordHandler,
+  getHealthRecordAttachmentHandler,
   listHealthRecordsHandler,
   updateHealthRecordHandler,
 } from './health-records.controller.js';
+
 import { authenticate } from '../../middlewares/authenticate.js';
+
 import {
-  normalizeMultipartBody,
-  uploadHealthRecordAttachment,
-} from '../../middlewares/uploadAttachment.js';
+  uploadMedicalAttachment,
+  validateMedicalAttachment,
+} from '../../middlewares/uploadCloudinary.js';
+
 import { validateBody } from '../../middlewares/validateBody.js';
+
 import {
   createHealthRecordSchema,
   updateHealthRecordSchema,
+  updateHealthRecordFieldsSchema,
 } from './health-records.validator.js';
 
 const router = Router({ mergeParams: true });
 
 router.use(authenticate);
 
-// GET /api/v1/pets/:petId/health-records?type=VACCINE
 router.get('/', listHealthRecordsHandler);
 
-// POST /api/v1/pets/:petId/health-records
 router.post(
   '/',
-  uploadHealthRecordAttachment,
-  normalizeMultipartBody,
+  uploadMedicalAttachment,
+  validateMedicalAttachment,
   validateBody(createHealthRecordSchema),
   createHealthRecordHandler
 );
 
-// GET /api/v1/pets/:petId/health-records/:recordId
 router.get('/:recordId', getHealthRecordHandler);
 
-// PUT /api/v1/pets/:petId/health-records/:recordId
+router.get('/:recordId/attachment', getHealthRecordAttachmentHandler);
+
 router.put(
   '/:recordId',
-  uploadHealthRecordAttachment,
-  normalizeMultipartBody,
-  validateBody(updateHealthRecordSchema),
+  uploadMedicalAttachment,
+  validateMedicalAttachment,
+  (req, res, next) => {
+    if (req.is('multipart/form-data') && req.body?.attachmentUrl === 'null') {
+      req.body.attachmentUrl = null;
+    }
+
+    const schema = req.file
+      ? updateHealthRecordFieldsSchema
+      : updateHealthRecordSchema;
+
+    return validateBody(schema)(req, res, next);
+  },
   updateHealthRecordHandler
 );
 
-// DELETE /api/v1/pets/:petId/health-records/:recordId
 router.delete('/:recordId', deleteHealthRecordHandler);
 
 export default router;
