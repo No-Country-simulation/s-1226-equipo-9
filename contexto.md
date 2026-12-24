@@ -4,6 +4,7 @@
 ```
 s-1226-equipo-9/
   README.md
+  _autonomo_state.json
   contexto.md
   issues.txt
   .github/
@@ -22,6 +23,9 @@ s-1226-equipo-9/
     package.json.bak
     tsconfig.json
     tsconfig.json.bak
+    prisma/
+      schema.prisma
+      schema.prisma.bak
     src/
       app.ts
       app.ts.bak
@@ -121,16 +125,29 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "express": "^4.17.1",
-    "typescript": "^4.6.2",
-    "@types/express": "^4.17.13"
+    "bcrypt": "^5.0.1",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "helmet": "^5.0.2",
+    "jsonwebtoken": "^9.0.0",
+    "prisma": "^4.7.0",
+    "reflect-metadata": "^0.1.13"
   },
   "devDependencies": {
-    "@types/node": "^18.0.0",
-    "eslint": "^8.23.1",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-import": "^2.6.0",
-    "ts-node-dev": "^2.0.0"
+    "@types/bcrypt": "^5.0.0",
+    "@types/cors": "^2.8.13",
+    "@types/express": "^4.17.18",
+    "@types/helmet": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.2",
+    "@types/node": "^18.11.9",
+    "eslint": "^8.38.0",
+    "eslint-config-prettier": "^8.8.0",
+    "eslint-plugin-import": "^2.27.5",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-prettier": "^4.0.0",
+    "prisma-client-js": "^4.7.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^4.8.3"
   }
 }
 
@@ -163,6 +180,19 @@ NODE_ENV=development
 PORT=3000
 DATABASE_URL=postgresql://usuario:password@localhost:5432/pettracker
 JWT_SECRET=cambiar-este-secreto
+
+```
+
+## api\prisma\schema.prisma
+```
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
 ```
 
@@ -325,31 +355,5 @@ Registra una dieta y sus horarios.
 
 ---
 
-## 5. Dashboard y Recordatorios (`/dashboard`)
-
-### `GET /dashboard/summary`
-Devuelve el resumen general de todas las mascotas del usuario y alertas de los próximos 7 días.
-* **Response (`200 OK`):**
-```json
-{
-  "totalPets": 2,
-  "upcomingReminders": [
-    {
-      "id": "rem-01",
-      "petName": "Max",
-      "type": "VACCINE",
-      "title": "Refuerzo Rabia",
-      "dueDate": "2026-12-12"
-    }
-  ]
-}
-```
-
----
-
-## 6. Espacio Reservado: Inteligencia Artificial (`/ai`)
-*(A definir en conjunto con el AI Engineer del equipo)*
-
-### `POST /ai/nutrition-suggestion` 
-Endpoint sugeri
-```
+## 5. Dashboard y Recordatorios (`/da
+... [TRUNCADO]
