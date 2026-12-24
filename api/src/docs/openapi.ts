@@ -11,8 +11,24 @@ Permite gestionar la salud, nutrición y seguimiento de mascotas.
 
 Base de API: /api/v1
 
-Los endpoints protegidos utilizan autenticación JWT Bearer.
-    `,
+Seguridad:
+- Autenticación JWT Bearer en endpoints protegidos.
+- Validación de datos, bodies y parámetros UUID de ruta.
+- Verificación de propiedad por usuario en todos los recursos.
+- Limitación de solicitudes por dirección IP.
+- Restricción de orígenes mediante CORS.
+- Encabezados HTTP de seguridad mediante Helmet.
+- Límites de tamaño de solicitudes JSON (100kb) y archivos (5 MB fotos, 10 MB documentos).
+
+Respuestas de error transversales:
+- 400: datos o archivos inválidos.
+- 401: token ausente, inválido o expirado.
+- 404: recurso inexistente o ajeno (sin revelar cuál).
+- 413: solicitud o archivo demasiado grande.
+- 415: formato o codificación no admitidos.
+- 429: límite de solicitudes excedido (incluye Retry-After).
+- 500: error interno controlado.
+`,
   },
 
   servers: [
@@ -110,6 +126,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '409': {
             $ref: '#/components/responses/EmailAlreadyRegistered',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -153,6 +172,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '401': {
             $ref: '#/components/responses/InvalidCredentials',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -208,10 +230,10 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             description: 'Datos inválidos',
           },
           '429': {
-            description: 'Demasiadas solicitudes',
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
-            description: 'Error interno del servidor',
+            $ref: '#/components/responses/InternalServerError',
           },
         },
       },
@@ -267,8 +289,11 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '400': {
             description: 'Token inválido, expirado o datos incorrectos',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
-            description: 'Error interno del servidor',
+            $ref: '#/components/responses/InternalServerError',
           },
         },
       },
@@ -317,6 +342,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '401': {
             $ref: '#/components/responses/Unauthorized',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -346,6 +374,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '401': {
             $ref: '#/components/responses/Unauthorized',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -391,6 +422,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/PetNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -439,6 +473,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/PetNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -461,6 +498,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/PetNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -528,7 +568,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             $ref: '#/components/responses/PetNotFound',
           },
           '413': {
-            description: 'El archivo supera los 5 MB permitidos',
+            $ref: '#/components/responses/PayloadTooLarge',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -550,6 +590,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/PetNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -616,6 +659,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/PetNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -648,6 +694,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/PetNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -703,6 +752,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/NutritionPlanNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -750,6 +802,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/NutritionPlanNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -772,6 +827,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/NutritionPlanNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -828,6 +886,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/PetNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -838,7 +899,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         tags: ['HealthRecords'],
         summary: 'Crear registro médico',
         description:
-          'Crea una vacuna, desparasitación o visita veterinaria. Acepta JSON o multipart/form-data con archivo PDF/JPG/PNG en el campo attachment.',
+          'Crea una vacuna, desparasitación o visita veterinaria. Acepta JSON o multipart/form-data con archivo PDF/JPG/PNG (máx. 10 MB) en el campo attachment, que se almacena en Cloudinary con entrega authenticated.',
         operationId: 'createHealthRecord',
         security: [{ bearerAuth: [] }],
         requestBody: {
@@ -923,7 +984,10 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             $ref: '#/components/responses/PetNotFound',
           },
           '413': {
-            description: 'El archivo supera los 10 MB permitidos',
+            $ref: '#/components/responses/PayloadTooLarge',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -976,6 +1040,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           '404': {
             $ref: '#/components/responses/HealthRecordNotFound',
           },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
           '500': {
             $ref: '#/components/responses/InternalServerError',
           },
@@ -986,7 +1053,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
         tags: ['HealthRecords'],
         summary: 'Actualizar registro médico',
         description:
-          'Actualiza los datos y permite reemplazar o eliminar el adjunto. Para eliminarlo, enviar attachmentUrl: null en JSON.',
+          'Actualiza los datos y permite reemplazar o eliminar el adjunto. Para reemplazarlo, enviar un archivo en multipart/form-data campo attachment; para eliminarlo, enviar attachmentUrl: null en JSON.',
         operationId: 'updateHealthRecord',
         security: [{ bearerAuth: [] }],
         requestBody: {
@@ -1064,7 +1131,10 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             $ref: '#/components/responses/HealthRecordNotFound',
           },
           '413': {
-            description: 'El archivo supera los 10 MB permitidos',
+            $ref: '#/components/responses/PayloadTooLarge',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -1086,6 +1156,9 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
           },
           '404': {
             $ref: '#/components/responses/HealthRecordNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -1121,7 +1194,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       get: {
         tags: ['HealthRecords'],
         summary: 'Obtener acceso al documento médico',
-        description: 'Genera una URL firmada válida durante cinco minutos.',
+        description:
+          'Genera una URL firmada de Cloudinary válida durante cinco minutos para el adjunto del registro médico propio.',
         operationId: 'getHealthRecordAttachment',
         security: [{ bearerAuth: [] }],
         responses: {
@@ -1150,7 +1224,11 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             $ref: '#/components/responses/Unauthorized',
           },
           '404': {
-            description: 'Mascota, registro o archivo no encontrado',
+            description:
+              'Mascota, registro o adjunto no encontrado (`PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND` o `ATTACHMENT_NOT_FOUND`).',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
           },
           '500': {
             $ref: '#/components/responses/InternalServerError',
@@ -1639,7 +1717,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             nullable: true,
             enum: [null],
             description:
-              'Omitir o enviar null. Para subir un archivo, usar multipart/form-data.',
+              'Omitir o enviar null. No se aceptan URLs desde el cliente; para subir un archivo usar multipart/form-data con el campo attachment.',
           },
         },
       },
@@ -1686,7 +1764,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             nullable: true,
             enum: [null],
             description:
-              'Enviar null para eliminar un adjunto existente. Omitir para conservarlo.',
+              'Enviar null para eliminar un adjunto existente. Omitir para conservarlo; para reemplazarlo usar multipart/form-data con el campo attachment.',
           },
         },
       },
@@ -1822,7 +1900,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       },
 
       Unauthorized: {
-        description: 'No se proporcionó un token válido.',
+        description:
+          'No se proporcionó un token válido. Códigos posibles: `AUTH_TOKEN_REQUIRED`, `INVALID_AUTH_FORMAT` o `INVALID_TOKEN`.',
         content: {
           'application/json': {
             schema: {
@@ -1830,8 +1909,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             },
             example: {
               error: {
-                code: 'UNAUTHORIZED',
-                message: 'No autorizado',
+                code: 'AUTH_TOKEN_REQUIRED',
+                message: 'Token de autenticación requerido',
               },
             },
           },
@@ -1875,7 +1954,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
 
       HealthRecordNotFound: {
         description:
-          'El registro médico no existe o no pertenece a la mascota.',
+          'La mascota o el registro médico no existen o no pertenecen al usuario autenticado (`PET_NOT_FOUND` o `HEALTH_RECORD_NOT_FOUND`).',
         content: {
           'application/json': {
             schema: {
@@ -1885,6 +1964,64 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               error: {
                 code: 'HEALTH_RECORD_NOT_FOUND',
                 message: 'Registro médico no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      AttachmentNotFound: {
+        description:
+          'La mascota, el registro médico o su archivo adjunto en Cloudinary no existen o no pertenecen al usuario autenticado (`PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND` o `ATTACHMENT_NOT_FOUND`).',
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            example: {
+              error: {
+                code: 'ATTACHMENT_NOT_FOUND',
+                message: 'Archivo adjunto no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      PayloadTooLarge: {
+        description:
+          'La solicitud o el archivo superan el tamaño máximo permitido (JSON 100kb, fotos 5 MB o documentos 10 MB).',
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            example: {
+              error: {
+                code: 'PAYLOAD_TOO_LARGE',
+                message: 'La solicitud excede el tamaño permitido',
+              },
+            },
+          },
+        },
+      },
+
+      TooManyRequests: {
+        description: 'Se excedió el límite de solicitudes permitido.',
+        headers: {
+          'Retry-After': {
+            description: 'Tiempo de espera en segundos.',
+            schema: {
+              type: 'integer',
+            },
+          },
+        },
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'TOO_MANY_REQUESTS',
+                message:
+                  'Demasiadas solicitudes. Intente nuevamente más tarde.',
               },
             },
           },

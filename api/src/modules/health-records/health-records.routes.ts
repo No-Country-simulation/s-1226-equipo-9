@@ -3,21 +3,22 @@ import { Router } from 'express';
 import {
   createHealthRecordHandler,
   deleteHealthRecordHandler,
-  getHealthRecordHandler,
   getHealthRecordAttachmentHandler,
+  getHealthRecordHandler,
   listHealthRecordsHandler,
   updateHealthRecordHandler,
 } from './health-records.controller.js';
-
 import { authenticate } from '../../middlewares/authenticate.js';
-
+import {
+  requireHealthRecordAccess,
+  requirePetAccess,
+} from '../../middlewares/authorize.js';
 import {
   uploadMedicalAttachment,
   validateMedicalAttachment,
 } from '../../middlewares/uploadCloudinary.js';
-
 import { validateBody } from '../../middlewares/validateBody.js';
-
+import { validateUuidParams } from '../../middlewares/validateParams.js';
 import {
   createHealthRecordSchema,
   updateHealthRecordSchema,
@@ -27,23 +28,35 @@ import {
 const router = Router({ mergeParams: true });
 
 router.use(authenticate);
+router.use(validateUuidParams('petId'));
 
 router.get('/', listHealthRecordsHandler);
 
 router.post(
   '/',
+  requirePetAccess('petId'),
   uploadMedicalAttachment,
   validateMedicalAttachment,
   validateBody(createHealthRecordSchema),
   createHealthRecordHandler
 );
 
-router.get('/:recordId', getHealthRecordHandler);
+router.get(
+  '/:recordId/attachment',
+  validateUuidParams('recordId'),
+  getHealthRecordAttachmentHandler
+);
 
-router.get('/:recordId/attachment', getHealthRecordAttachmentHandler);
+router.get(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  getHealthRecordHandler
+);
 
 router.put(
   '/:recordId',
+  validateUuidParams('recordId'),
+  requireHealthRecordAccess('petId', 'recordId'),
   uploadMedicalAttachment,
   validateMedicalAttachment,
   (req, res, next) => {
@@ -60,6 +73,10 @@ router.put(
   updateHealthRecordHandler
 );
 
-router.delete('/:recordId', deleteHealthRecordHandler);
+router.delete(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  deleteHealthRecordHandler
+);
 
 export default router;

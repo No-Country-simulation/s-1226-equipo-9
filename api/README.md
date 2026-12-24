@@ -19,11 +19,14 @@ Este servicio proporciona la lógica de negocio, autenticación, persistencia de
 | Cloudinary              | Almacenamiento de imágenes y documentos |
 | Zod                     | Validación de datos                     |
 | JWT                     | Autenticación mediante tokens           |
-| Bcrypt                  | Hash de contraseñas                     |
+| bcrypt                  | Hash de contraseñas                     |
+| CORS                    | Control de acceso entre orígenes        |
+| Helmet                  | Encabezados HTTP de seguridad           |
+| Express Rate Limit      | Limitación de solicitudes HTTP          |
 | Docker / Docker Compose | Entorno local de base de datos          |
-| Swagger / OpenAPI       | Documentación de la API                 |
-| Vitest                  | Pruebas automatizadas                   |
-| Supertest               | Pruebas HTTP                            |
+| Swagger / OpenAPI       | Documentación interactiva de la API     |
+| Vitest                  | Framework de pruebas automatizadas      |
+| Supertest               | Pruebas de endpoints HTTP               |
 
 ---
 
@@ -361,8 +364,17 @@ Las operaciones de eliminación en Cloudinary se realizan
 como limpieza de mejor esfuerzo. Los fallos se registran
 y pueden requerir una limpieza posterior.
 
-Los tests automatizados utilizan mocks de Cloudinary para
-evitar llamadas externas y consumo de recursos.
+Los tests automatizados utilizan mocks de Cloudinary y de Prisma para
+evitar llamadas externas y consumo de recursos. No es necesario contar con
+credenciales reales de Cloudinary ni con la base de datos de producción
+para ejecutar `npm test`.
+
+Los documentos médicos se descargan mediante
+`GET /api/v1/pets/:petId/health-records/:recordId/attachment`, que verifica
+autenticación y propiedad y devuelve una URL firmada temporal
+(`{ url, expiresIn: 300 }`). En JSON, `attachmentUrl` no se acepta desde el
+cliente; para subir un adjunto se usa `multipart/form-data` con el campo
+`attachment`.
 
 ## 🌿 Convenciones de Git
 
@@ -416,14 +428,37 @@ refactor(api): reorganizar servicios
 
 ## 🔐 Seguridad
 
-- No subir archivos `.env` al repositorio.
-- No publicar credenciales de Neon.
-- No almacenar contraseñas en texto plano.
-- Utilizar variables de entorno para información sensible.
-- Validar los datos recibidos en los endpoints.
-- Proteger las rutas que requieren autenticación.
-- Verificar permisos y aislamiento de datos por usuario.
-- No exponer stack traces ni información interna en producción.
+- Autenticación JWT mediante Bearer Token.
+- Hash de contraseñas con bcrypt.
+- Encabezados HTTP de seguridad mediante Helmet.
+- Rate limiting general y específico para autenticación.
+- CORS mediante una lista de orígenes autorizados.
+- Validación de body y parámetros UUID mediante Zod.
+- Limitación del tamaño de solicitudes JSON y multipart.
+- Manejo centralizado de errores.
+- Protección de recursos asociados al usuario autenticado.
+- Configuración de trust proxy según el despliegue.
+- Variables de entorno para información sensible.
+- JWT firmado con `HS256` y validación de expiración.
+- Límite de body JSON (`100kb`) y archivos (fotos 5 MB, documentos 10 MB).
+- Pruebas automatizadas de seguridad.
+
+### Variables de entorno de seguridad
+
+| Variable | Descripción |
+| --- | --- |
+| `FRONTEND_URL` | Origen principal permitido por CORS. |
+| `CORS_ORIGINS` | Lista separada por comas de orígenes adicionales (en producción, solo `https://`). |
+| `TRUST_PROXY` | Número de proxies confiables para resolver la IP del cliente (`0` en local). |
+| `JWT_SECRET` | Clave de firma con al menos 32 bytes. |
+| `JWT_EXPIRES_IN` | Vigencia del token entre `1m` y `1d` (por defecto `1d`). |
+| `RATE_LIMIT_API_MAX` | Solicitudes por IP cada 15 minutos para `/api/v1`. |
+| `RATE_LIMIT_LOGIN_MAX` | Límite para `POST /auth/login`. |
+| `RATE_LIMIT_REGISTER_MAX` | Límite para `POST /auth/register`. |
+| `RATE_LIMIT_FORGOT_MAX` | Límite para `POST /auth/forgot-password`. |
+| `RATE_LIMIT_RESET_MAX` | Límite para `POST /auth/reset-password`. |
+
+La API valida todos los parámetros UUID de las rutas y responde con errores consistentes (`400`, `401`, `404`, `413`, `415`, `429` y `500`). Los detalles del contrato están en `docs/API_CONTRACT.md` y en Swagger (`/api-docs`).
 
 ---
 

@@ -32,7 +32,7 @@ import app from '../src/app.js';
 import { signAuthToken } from '../src/utils/jwt.js';
 
 const userId = 'user-1';
-const petId = 'pet-1';
+const petId = '11111111-1111-4111-8111-111111111111';
 
 const token = signAuthToken(userId);
 
@@ -107,7 +107,7 @@ describe('Pets Cloudinary API', () => {
 
       expect(prismaMock.pet.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { id: petId },
+          where: { id: petId, userId },
           data: expect.objectContaining({
             photoUrl,
             photoPublicId,
@@ -246,7 +246,7 @@ describe('Pets Cloudinary API', () => {
 
       expect(prismaMock.pet.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { id: petId },
+          where: { id: petId, userId },
           data: expect.objectContaining({
             photoUrl: null,
             photoPublicId: null,

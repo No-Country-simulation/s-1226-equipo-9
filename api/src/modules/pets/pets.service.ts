@@ -1,6 +1,13 @@
 import { prisma } from '../../config/database.js';
-import { AppError } from '../../errors/AppError.js';
+import {
+  createResourceNotFoundError,
+  isPrismaRecordNotFound,
+} from '../../errors/resourceErrors.js';
 import { uploadFile, deleteFile } from '../../services/cloudinary.service.js';
+import {
+  ensurePetOwnership,
+  ensureUserOwnedResource,
+} from '../../services/ownership.service.js';
 
 interface CreatePetInput {
   name: string;
@@ -37,18 +44,16 @@ export const getPetsByUser = async (userId: string) => {
 };
 
 export const getPetById = async (petId: string, userId: string) => {
-  const pet = await prisma.pet.findFirst({
-    where: {
-      id: petId,
-      userId,
-    },
-  });
-
-  if (!pet) {
-    throw new AppError(404, 'PET_NOT_FOUND', 'Mascota no encontrada');
-  }
-
-  return pet;
+  return ensureUserOwnedResource(
+    () =>
+      prisma.pet.findFirst({
+        where: {
+          id: petId,
+          userId,
+        },
+      }),
+    'PET_NOT_FOUND'
+  );
 };
 
 export const updatePet = async (
@@ -56,20 +61,19 @@ export const updatePet = async (
   userId: string,
   data: UpdatePetInput
 ) => {
-  await getPetById(petId, userId);
+  await ensurePetOwnership(petId, userId);
 
-  return prisma.pet.update({
-    where: { id: petId },
-    data,
-  });
-};
-
-export const deletePet = async (petId: string, userId: string) => {
-  await getPetById(petId, userId);
-
-  await prisma.pet.delete({
-    where: { id: petId },
-  });
+  try {
+    return await prisma.pet.update({
+      where: { id: petId, userId },
+      data,
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+    throw error;
+  }
 };
 
 const safeDeletePetPhoto = async (publicId: string | null): Promise<void> => {
@@ -80,6 +84,49 @@ const safeDeletePetPhoto = async (publicId: string | null): Promise<void> => {
   } catch {
     console.error('Error deleting pet photo from Cloudinary');
   }
+};
+
+const safeDeleteHealthRecordAttachment = async (
+  publicId: string | null
+): Promise<void> => {
+  if (!publicId) return;
+
+  try {
+    await deleteFile(publicId, 'authenticated');
+  } catch {
+    console.error('Error deleting attachment from Cloudinary');
+  }
+};
+
+export const deletePet = async (petId: string, userId: string) => {
+  const pet = await getPetById(petId, userId);
+
+  const recordsWithAttachments = await prisma.healthRecord.findMany({
+    where: {
+      petId,
+      pet: { userId },
+      attachmentPublicId: { not: null },
+    },
+    select: { attachmentPublicId: true },
+  });
+
+  try {
+    await prisma.pet.delete({
+      where: { id: petId, userId },
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+    throw error;
+  }
+
+  await Promise.all([
+    safeDeletePetPhoto(pet.photoPublicId),
+    ...recordsWithAttachments.map((record) =>
+      safeDeleteHealthRecordAttachment(record.attachmentPublicId)
+    ),
+  ]);
 };
 
 export const uploadPetPhoto = async (
@@ -95,7 +142,7 @@ export const uploadPetPhoto = async (
 
   try {
     updatedPet = await prisma.pet.update({
-      where: { id: petId },
+      where: { id: petId, userId },
       data: {
         photoUrl: asset.url,
         photoPublicId: asset.publicId,
@@ -103,6 +150,11 @@ export const uploadPetPhoto = async (
     });
   } catch (error) {
     await safeDeletePetPhoto(asset.publicId);
+
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+
     throw error;
   }
 
@@ -117,13 +169,20 @@ export const deletePetPhoto = async (
 ): Promise<void> => {
   const pet = await getPetById(petId, userId);
 
-  await prisma.pet.update({
-    where: { id: petId },
-    data: {
-      photoUrl: null,
-      photoPublicId: null,
-    },
-  });
+  try {
+    await prisma.pet.update({
+      where: { id: petId, userId },
+      data: {
+        photoUrl: null,
+        photoPublicId: null,
+      },
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('PET_NOT_FOUND');
+    }
+    throw error;
+  }
 
   await safeDeletePetPhoto(pet.photoPublicId);
 };

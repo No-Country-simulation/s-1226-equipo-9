@@ -1,6 +1,19 @@
 import { prisma } from '../../config/database.js';
 import { AppError } from '../../errors/AppError.js';
 import {
+  createResourceNotFoundError,
+  isPrismaRecordNotFound,
+} from '../../errors/resourceErrors.js';
+import {
+  ensureHealthRecordOwnership,
+  ensurePetOwnership,
+} from '../../services/ownership.service.js';
+import {
+  uploadFile,
+  deleteFile,
+  generateSignedUrl,
+} from '../../services/cloudinary.service.js';
+import {
   toHealthRecordDTO,
   type HealthRecord,
 } from './health-records.types.js';
@@ -8,48 +21,9 @@ import type {
   CreateHealthRecordInput,
   UpdateHealthRecordInput,
 } from './health-records.validator.js';
-import {
-  uploadFile,
-  deleteFile,
-  generateSignedUrl,
-} from '../../services/cloudinary.service.js';
 
 const parseDateOnly = (value: string): Date =>
   new Date(`${value}T00:00:00.000Z`);
-
-const ensurePetOwnership = async (
-  petId: string,
-  userId: string
-): Promise<void> => {
-  const pet = await prisma.pet.findFirst({
-    where: { id: petId, userId },
-    select: { id: true },
-  });
-  if (!pet) {
-    throw new AppError(404, 'PET_NOT_FOUND', 'Mascota no encontrada');
-  }
-};
-
-const ensureRecordOwnership = async (
-  petId: string,
-  userId: string,
-  recordId: string
-) => {
-  await ensurePetOwnership(petId, userId);
-
-  const record = await prisma.healthRecord.findFirst({
-    where: { id: recordId, petId },
-  });
-
-  if (!record) {
-    throw new AppError(
-      404,
-      'HEALTH_RECORD_NOT_FOUND',
-      'Registro médico no encontrado'
-    );
-  }
-  return record;
-};
 
 const safeDeleteFile = async (publicId: string | null): Promise<void> => {
   if (!publicId) return;
@@ -71,6 +45,7 @@ export const listHealthRecords = async (
   const records = await prisma.healthRecord.findMany({
     where: {
       petId,
+      pet: { userId },
       ...(type ? { type } : {}),
     },
     orderBy: { appliedDate: 'desc' },
@@ -84,7 +59,7 @@ export const getHealthRecordById = async (
   userId: string,
   recordId: string
 ): Promise<HealthRecord> => {
-  const record = await ensureRecordOwnership(petId, userId, recordId);
+  const record = await ensureHealthRecordOwnership(petId, userId, recordId);
   return toHealthRecordDTO(record);
 };
 
@@ -132,7 +107,11 @@ export const updateHealthRecord = async (
   input: UpdateHealthRecordInput,
   attachment?: Buffer
 ): Promise<HealthRecord> => {
-  const existing = await ensureRecordOwnership(petId, userId, recordId);
+  const existing = await ensureHealthRecordOwnership(
+    petId,
+    userId,
+    recordId
+  );
 
   const nextType = input.type ?? existing.type;
 
@@ -165,7 +144,7 @@ export const updateHealthRecord = async (
 
   try {
     updated = await prisma.healthRecord.update({
-      where: { id: recordId },
+      where: { id: recordId, petId, pet: { userId } },
       data: {
         ...(input.type !== undefined ? { type: input.type } : {}),
         ...(input.title !== undefined ? { title: input.title } : {}),
@@ -200,6 +179,11 @@ export const updateHealthRecord = async (
     });
   } catch (error) {
     await safeDeleteFile(asset?.publicId ?? null);
+
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('HEALTH_RECORD_NOT_FOUND');
+    }
+
     throw error;
   }
 
@@ -215,11 +199,22 @@ export const deleteHealthRecord = async (
   userId: string,
   recordId: string
 ): Promise<void> => {
-  const existing = await ensureRecordOwnership(petId, userId, recordId);
+  const existing = await ensureHealthRecordOwnership(
+    petId,
+    userId,
+    recordId
+  );
 
-  await prisma.healthRecord.delete({
-    where: { id: recordId },
-  });
+  try {
+    await prisma.healthRecord.delete({
+      where: { id: recordId, petId, pet: { userId } },
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('HEALTH_RECORD_NOT_FOUND');
+    }
+    throw error;
+  }
 
   await safeDeleteFile(existing.attachmentPublicId);
 };
@@ -229,7 +224,7 @@ export const getHealthRecordAttachment = async (
   userId: string,
   recordId: string
 ): Promise<string> => {
-  const record = await ensureRecordOwnership(petId, userId, recordId);
+  const record = await ensureHealthRecordOwnership(petId, userId, recordId);
 
   if (!record.attachmentPublicId || !record.attachmentUrl) {
     throw new AppError(

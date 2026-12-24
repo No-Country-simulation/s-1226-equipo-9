@@ -13,16 +13,16 @@ const { prismaMock } = vi.hoisted(() => ({
   },
 }));
 
-
 vi.mock('../src/config/database.js', () => ({
   prisma: prismaMock,
 }));
 
-import { AppError } from '.././src/errors/AppError.js';
+import { AppError } from '../src/errors/AppError.js';
 import {
   createNutritionPlan,
-  listNutritionPlansByPet,
   deleteNutritionPlan,
+  getNutritionPlanById,
+  listNutritionPlansByPet,
   updateNutritionPlan,
 } from '../src/modules/nutrition/nutrition.service.js';
 
@@ -86,20 +86,58 @@ describe('nutrition.service', () => {
   });
 
   describe('listNutritionPlansByPet', () => {
-    it('devuelve los planes del usuario autenticado', async () => {
+    it('devuelve los planes del usuario autenticado filtrando por userId', async () => {
       prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
       prismaMock.nutritionPlan.findMany.mockResolvedValue([dbPlan]);
 
       const result = await listNutritionPlansByPet('pet-1', 'user-1');
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe('np-1');
+      expect(prismaMock.nutritionPlan.findMany).toHaveBeenCalledWith({
+        where: { petId: 'pet-1', pet: { userId: 'user-1' } },
+        orderBy: { createdAt: 'desc' },
+      });
+    });
+  });
+
+  describe('getNutritionPlanById', () => {
+    it('devuelve el plan cuando la mascota y el plan pertenecen al usuario', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+      prismaMock.nutritionPlan.findFirst.mockResolvedValue(dbPlan);
+
+      const result = await getNutritionPlanById('pet-1', 'user-1', 'np-1');
+
+      expect(result.id).toBe('np-1');
+      expect(prismaMock.nutritionPlan.findFirst).toHaveBeenCalledWith({
+        where: { id: 'np-1', petId: 'pet-1', pet: { userId: 'user-1' } },
+      });
+    });
+
+    it('lanza 404 PET_NOT_FOUND si la mascota es ajena', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue(null);
+
+      await expect(
+        getNutritionPlanById('pet-1', 'user-2', 'np-1')
+      ).rejects.toMatchObject({ statusCode: 404, code: 'PET_NOT_FOUND' });
+    });
+
+    it('lanza 404 NUTRITION_PLAN_NOT_FOUND si el plan es ajeno o no existe', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+      prismaMock.nutritionPlan.findFirst.mockResolvedValue(null);
+
+      await expect(
+        getNutritionPlanById('pet-1', 'user-1', 'np-ajeno')
+      ).rejects.toMatchObject({
+        statusCode: 404,
+        code: 'NUTRITION_PLAN_NOT_FOUND',
+      });
     });
   });
 
   describe('updateNutritionPlan', () => {
     it('actualiza el plan cuando la mascota y el plan pertenecen al usuario', async () => {
       prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
-      prismaMock.nutritionPlan.findFirst.mockResolvedValue({ id: 'np-1' });
+      prismaMock.nutritionPlan.findFirst.mockResolvedValue(dbPlan);
       prismaMock.nutritionPlan.update.mockResolvedValue({
         ...dbPlan,
         portionGrams: 200,
@@ -111,7 +149,7 @@ describe('nutrition.service', () => {
 
       expect(result.portionGrams).toBe(200);
       expect(prismaMock.nutritionPlan.update).toHaveBeenCalledWith({
-        where: { id: 'np-1' },
+        where: { id: 'np-1', petId: 'pet-1', pet: { userId: 'user-1' } },
         data: { portionGrams: 200 },
       });
     });
@@ -135,18 +173,31 @@ describe('nutrition.service', () => {
         code: 'NUTRITION_PLAN_NOT_FOUND',
       });
     });
+
+    it('convierte P2025 en 404 NUTRITION_PLAN_NOT_FOUND', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+      prismaMock.nutritionPlan.findFirst.mockResolvedValue(dbPlan);
+      prismaMock.nutritionPlan.update.mockRejectedValue({ code: 'P2025' });
+
+      await expect(
+        updateNutritionPlan('pet-1', 'user-1', 'np-1', { portionGrams: 200 })
+      ).rejects.toMatchObject({
+        statusCode: 404,
+        code: 'NUTRITION_PLAN_NOT_FOUND',
+      });
+    });
   });
 
   describe('deleteNutritionPlan', () => {
     it('elimina el plan cuando pertenece al usuario', async () => {
       prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
-      prismaMock.nutritionPlan.findFirst.mockResolvedValue({ id: 'np-1' });
+      prismaMock.nutritionPlan.findFirst.mockResolvedValue(dbPlan);
       prismaMock.nutritionPlan.delete.mockResolvedValue(dbPlan);
 
       await deleteNutritionPlan('pet-1', 'user-1', 'np-1');
 
       expect(prismaMock.nutritionPlan.delete).toHaveBeenCalledWith({
-        where: { id: 'np-1' },
+        where: { id: 'np-1', petId: 'pet-1', pet: { userId: 'user-1' } },
       });
     });
 
@@ -164,6 +215,19 @@ describe('nutrition.service', () => {
 
       await expect(
         deleteNutritionPlan('pet-1', 'user-1', 'np-x')
+      ).rejects.toMatchObject({
+        statusCode: 404,
+        code: 'NUTRITION_PLAN_NOT_FOUND',
+      });
+    });
+
+    it('convierte P2025 en 404 NUTRITION_PLAN_NOT_FOUND', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+      prismaMock.nutritionPlan.findFirst.mockResolvedValue(dbPlan);
+      prismaMock.nutritionPlan.delete.mockRejectedValue({ code: 'P2025' });
+
+      await expect(
+        deleteNutritionPlan('pet-1', 'user-1', 'np-1')
       ).rejects.toMatchObject({
         statusCode: 404,
         code: 'NUTRITION_PLAN_NOT_FOUND',
