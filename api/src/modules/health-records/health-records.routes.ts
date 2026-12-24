@@ -3,21 +3,21 @@ import { Router } from 'express';
 import {
   createHealthRecordHandler,
   deleteHealthRecordHandler,
-  getHealthRecordHandler,
   getHealthRecordAttachmentHandler,
+  getHealthRecordHandler,
   listHealthRecordsHandler,
   updateHealthRecordHandler,
 } from './health-records.controller.js';
-
 import { authenticate } from '../../middlewares/authenticate.js';
-
+import {
+  requireHealthRecordAccess,
+  requirePetAccess,
+} from '../../middlewares/authorize.js';
 import {
   uploadMedicalAttachment,
   validateMedicalAttachment,
 } from '../../middlewares/uploadCloudinary.js';
-
 import { validateBody } from '../../middlewares/validateBody.js';
-
 import {
   createHealthRecordSchema,
   updateHealthRecordSchema,
@@ -32,18 +32,20 @@ router.get('/', listHealthRecordsHandler);
 
 router.post(
   '/',
+  requirePetAccess('petId'),
   uploadMedicalAttachment,
   validateMedicalAttachment,
   validateBody(createHealthRecordSchema),
   createHealthRecordHandler
 );
 
-router.get('/:recordId', getHealthRecordHandler);
-
 router.get('/:recordId/attachment', getHealthRecordAttachmentHandler);
+
+router.get('/:recordId', getHealthRecordHandler);
 
 router.put(
   '/:recordId',
+  requireHealthRecordAccess('petId', 'recordId'),
   uploadMedicalAttachment,
   validateMedicalAttachment,
   (req, res, next) => {

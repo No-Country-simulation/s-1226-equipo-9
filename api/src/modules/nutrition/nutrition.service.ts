@@ -1,41 +1,17 @@
 import { prisma } from '../../config/database.js';
-import { AppError } from '../../errors/AppError.js';
+import {
+  createResourceNotFoundError,
+  isPrismaRecordNotFound,
+} from '../../errors/resourceErrors.js';
+import {
+  ensureNutritionPlanOwnership,
+  ensurePetOwnership,
+} from '../../services/ownership.service.js';
 import { toNutritionPlanDTO, type NutritionPlan } from './nutrition.types.js';
 import type {
   CreateNutritionPlanInput,
   UpdateNutritionPlanInput,
 } from './nutrition.validator.js';
-
-const ensurePetOwnership = async (petId: string, userId: string): Promise<void> => {
-  const pet = await prisma.pet.findFirst({
-    where: { id: petId, userId },
-    select: { id: true },
-  });
-  if (!pet) {
-    throw new AppError(404, 'PET_NOT_FOUND', 'Mascota no encontrada');
-  }
-};
-
-const ensureNutritionPlanOwnership = async (
-  petId: string,
-  userId: string,
-  nutritionId: string
-): Promise<void> => {
-  await ensurePetOwnership(petId, userId);
-
-  const plan = await prisma.nutritionPlan.findFirst({
-    where: { id: nutritionId, petId },
-    select: { id: true },
-  });
-
-  if (!plan) {
-    throw new AppError(
-      404,
-      'NUTRITION_PLAN_NOT_FOUND',
-      'Plan nutricional no encontrado'
-    );
-  }
-};
 
 export const listNutritionPlansByPet = async (
   petId: string,
@@ -44,11 +20,20 @@ export const listNutritionPlansByPet = async (
   await ensurePetOwnership(petId, userId);
 
   const plans = await prisma.nutritionPlan.findMany({
-    where: { petId },
+    where: { petId, pet: { userId } },
     orderBy: { createdAt: 'desc' },
   });
 
   return plans.map(toNutritionPlanDTO);
+};
+
+export const getNutritionPlanById = async (
+  petId: string,
+  userId: string,
+  nutritionId: string
+): Promise<NutritionPlan> => {
+  const plan = await ensureNutritionPlanOwnership(petId, userId, nutritionId);
+  return toNutritionPlanDTO(plan);
 };
 
 export const createNutritionPlan = async (
@@ -63,7 +48,7 @@ export const createNutritionPlan = async (
       petId,
       dietType: input.dietType,
       foodDescription: input.foodDescription,
-      portionGrams: input.portionGrams, 
+      portionGrams: input.portionGrams,
       feedingTimes: input.feedingTimes,
       reminderActive: input.reminderActive,
     },
@@ -80,12 +65,19 @@ export const updateNutritionPlan = async (
 ): Promise<NutritionPlan> => {
   await ensureNutritionPlanOwnership(petId, userId, nutritionId);
 
-  const updated = await prisma.nutritionPlan.update({
-    where: { id: nutritionId },
-    data: input, 
-  });
+  try {
+    const updated = await prisma.nutritionPlan.update({
+      where: { id: nutritionId, petId, pet: { userId } },
+      data: input,
+    });
 
-  return toNutritionPlanDTO(updated);
+    return toNutritionPlanDTO(updated);
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('NUTRITION_PLAN_NOT_FOUND');
+    }
+    throw error;
+  }
 };
 
 export const deleteNutritionPlan = async (
@@ -95,7 +87,14 @@ export const deleteNutritionPlan = async (
 ): Promise<void> => {
   await ensureNutritionPlanOwnership(petId, userId, nutritionId);
 
-  await prisma.nutritionPlan.delete({
-    where: { id: nutritionId },
-  });
+  try {
+    await prisma.nutritionPlan.delete({
+      where: { id: nutritionId, petId, pet: { userId } },
+    });
+  } catch (error) {
+    if (isPrismaRecordNotFound(error)) {
+      throw createResourceNotFoundError('NUTRITION_PLAN_NOT_FOUND');
+    }
+    throw error;
+  }
 };

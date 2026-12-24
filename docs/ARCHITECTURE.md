@@ -174,6 +174,26 @@ La estructura de respuesta de error sigue el formato:
 }
 ```
 
+### Autorización y aislamiento de datos por usuario
+
+Toda ruta privada aplica `authenticate` (JWT `Bearer` con claim `sub` en `req.userId`) y valida la propiedad del recurso desde el backend usando utilidades compartidas:
+
+- **`api/src/errors/resourceErrors.ts`:** centraliza códigos `404` por dominio (`PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND`, `NUTRITION_PLAN_NOT_FOUND`, `ATTACHMENT_NOT_FOUND`, y los reservados `PROFESSIONAL_NOT_FOUND` y `APPOINTMENT_NOT_FOUND`) y el detector de `P2025`.
+- **`api/src/services/ownership.service.ts`:** helpers reutilizables (`ensureUserOwnedResource`, `ensurePetOwnership`, `ensurePetChildOwnership`, `ensureHealthRecordOwnership`, `ensureNutritionPlanOwnership`).
+- **`api/src/middlewares/authorize.ts`:** guards previos (`requirePetAccess`, `requireHealthRecordAccess`) para cortar peticiones no autorizadas antes de efectos secundarios como `multer`.
+- **`api/src/services/attachment-storage.service.ts`:** validación estricta de rutas locales (`realpath`), limpieza segura de archivos temporales y eliminación solo tras éxito en base de datos.
+
+**Criterio uniforme anti-enumeración (2 pasos):**
+1. Si `petId` no existe o pertenece a otro usuario, la API responde siempre `404 PET_NOT_FOUND`.
+2. Si `petId` pertenece al usuario pero el recurso hijo no existe o es ajeno, responde siempre `404 <RECURSO>_NOT_FOUND`.
+3. Todas las operaciones `update`/`delete` incluyen el ámbito de propiedad en el `where` de Prisma (`userId` / `pet: { userId }`) y convierten `P2025` en el mismo `404`.
+
+**Archivos adjuntos:** no se exponen bajo `/uploads` público. Los archivos locales (PDF/JPG/PNG, máx. 10 MB) se sirven únicamente mediante `GET /api/v1/pets/:petId/health-records/:recordId/attachment` con autenticación, verificación de propiedad y `X-Content-Type-Options: nosniff`. En JSON, `attachmentUrl` solo acepta URLs externas `https://` o `null`.
+
+**Extensión a futuros módulos (`professionals` y `appointments`):**
+- `professionals`: validar propiedad con `ensureUserOwnedResource(..., 'PROFESSIONAL_NOT_FOUND')` filtrando siempre por `userId`.
+- `appointments`: validar `ensurePetOwnership(petId, userId)` y, si se envía `professionalId`, validar también propiedad del profesional por el mismo `userId`, manteniendo filtros `userId` / `pet: { userId }` en todas las consultas y mutaciones.
+
 ---
 
 ## 6. Consideraciones de Despliegue y Git

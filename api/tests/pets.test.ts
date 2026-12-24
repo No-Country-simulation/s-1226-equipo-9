@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 
-const { prismaMock } = vi.hoisted(() => ({
+const { prismaMock, cloudinaryMock } = vi.hoisted(() => ({
   prismaMock: {
     pet: {
       create: vi.fn(),
@@ -14,11 +14,18 @@ const { prismaMock } = vi.hoisted(() => ({
       findMany: vi.fn().mockResolvedValue([]),
     },
   },
+  cloudinaryMock: {
+    uploadFile: vi.fn(),
+    deleteFile: vi.fn(),
+    generateSignedUrl: vi.fn(),
+  },
 }));
 
 vi.mock('../src/config/database.js', () => ({
   prisma: prismaMock,
 }));
+
+vi.mock('../src/services/cloudinary.service.js', () => cloudinaryMock);
 
 import app from '../src/app.js';
 import { signAuthToken } from '../src/utils/jwt.js';
@@ -27,7 +34,7 @@ const BASE_URL = '/api/v1/pets';
 
 const userId = 'user-1';
 const otherUserId = 'user-2';
-const petId = 'pet-1';
+const petId = '11111111-1111-4111-8111-111111111111';
 
 const token = signAuthToken(userId);
 const otherUserToken = signAuthToken(otherUserId);
@@ -53,6 +60,8 @@ const mockPet = {
 describe('Pets API', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    prismaMock.healthRecord.findMany.mockResolvedValue([]);
+    cloudinaryMock.deleteFile.mockResolvedValue(undefined);
   });
 
   describe('POST /pets', () => {
@@ -97,6 +106,23 @@ describe('Pets API', () => {
 
       expect(response.status).toBe(400);
       expect(prismaMock.pet.create).not.toHaveBeenCalled();
+    });
+
+    it('should ignore forged userId when creating a pet', async () => {
+      prismaMock.pet.create.mockResolvedValue(mockPet);
+
+      const response = await request(app)
+        .post(BASE_URL)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...validPetInput, userId: otherUserId });
+
+      expect(response.status).toBe(201);
+      expect(prismaMock.pet.create).toHaveBeenCalledWith({
+        data: {
+          ...validPetInput,
+          userId,
+        },
+      });
     });
   });
 
@@ -159,6 +185,7 @@ describe('Pets API', () => {
         .set('Authorization', `Bearer ${otherUserToken}`);
 
       expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe('PET_NOT_FOUND');
     });
   });
 
@@ -181,7 +208,7 @@ describe('Pets API', () => {
       expect(response.body.name).toBe('Luna Updated');
 
       expect(prismaMock.pet.update).toHaveBeenCalledWith({
-        where: { id: petId },
+        where: { id: petId, userId },
         data: { name: 'Luna Updated' },
       });
     });
@@ -195,7 +222,26 @@ describe('Pets API', () => {
         .send({ name: 'Unauthorized update' });
 
       expect(response.status).toBe(404);
+      expect(response.body).toEqual({
+        error: {
+          code: 'PET_NOT_FOUND',
+          message: 'Mascota no encontrada',
+        },
+      });
       expect(prismaMock.pet.update).not.toHaveBeenCalled();
+    });
+
+    it('should return 404 on P2025 race condition during update', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue({ id: petId });
+      prismaMock.pet.update.mockRejectedValue({ code: 'P2025' });
+
+      const response = await request(app)
+        .put(`${BASE_URL}/${petId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ name: 'Race Update' });
+
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe('PET_NOT_FOUND');
     });
 
     it('should return 400 when no fields are provided', async () => {
@@ -210,8 +256,16 @@ describe('Pets API', () => {
   });
 
   describe('DELETE /pets/:id', () => {
-    it('should delete a pet belonging to the authenticated user', async () => {
-      prismaMock.pet.findFirst.mockResolvedValue(mockPet);
+    it('should delete a pet belonging to the authenticated user and clean up Cloudinary assets afterwards', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue({
+        ...mockPet,
+        photoPublicId: 'pet-health-tracker/pets/photo-1',
+      });
+      prismaMock.healthRecord.findMany.mockResolvedValue([
+        {
+          attachmentPublicId: 'pet-health-tracker/health-records/receta-1',
+        },
+      ]);
       prismaMock.pet.delete.mockResolvedValue(mockPet);
 
       const response = await request(app)
@@ -219,9 +273,46 @@ describe('Pets API', () => {
         .set('Authorization', `Bearer ${token}`);
 
       expect(response.status).toBe(204);
-      expect(prismaMock.pet.delete).toHaveBeenCalledWith({
-        where: { id: petId },
+      expect(prismaMock.healthRecord.findMany).toHaveBeenCalledWith({
+        where: {
+          petId,
+          pet: { userId },
+          attachmentPublicId: { not: null },
+        },
+        select: { attachmentPublicId: true },
       });
+      expect(prismaMock.pet.delete).toHaveBeenCalledWith({
+        where: { id: petId, userId },
+      });
+      expect(cloudinaryMock.deleteFile).toHaveBeenCalledWith(
+        'pet-health-tracker/health-records/receta-1',
+        'authenticated'
+      );
+      expect(cloudinaryMock.deleteFile).toHaveBeenCalledWith(
+        'pet-health-tracker/pets/photo-1',
+        'upload'
+      );
+      expect(
+        prismaMock.pet.delete.mock.invocationCallOrder[0]
+      ).toBeLessThan(cloudinaryMock.deleteFile.mock.invocationCallOrder[0]);
+    });
+
+    it('should not delete attachments when pet deletion fails with P2025', async () => {
+      prismaMock.pet.findFirst.mockResolvedValue(mockPet);
+      prismaMock.healthRecord.findMany.mockResolvedValue([
+        {
+          attachmentPublicId: 'pet-health-tracker/health-records/receta-1',
+        },
+      ]);
+      prismaMock.pet.delete.mockRejectedValue({ code: 'P2025' });
+
+      const response = await request(app)
+        .delete(`${BASE_URL}/${petId}`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe('PET_NOT_FOUND');
+      expect(cloudinaryMock.deleteFile).not.toHaveBeenCalled();
     });
 
     it('should return 404 when trying to delete another user pet', async () => {
@@ -232,7 +323,14 @@ describe('Pets API', () => {
         .set('Authorization', `Bearer ${otherUserToken}`);
 
       expect(response.status).toBe(404);
+      expect(response.body).toEqual({
+        error: {
+          code: 'PET_NOT_FOUND',
+          message: 'Mascota no encontrada',
+        },
+      });
       expect(prismaMock.pet.delete).not.toHaveBeenCalled();
+      expect(cloudinaryMock.deleteFile).not.toHaveBeenCalled();
     });
   });
 });

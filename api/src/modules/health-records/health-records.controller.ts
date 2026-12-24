@@ -1,11 +1,12 @@
 import type { RequestHandler } from 'express';
 
 import { AppError } from '../../errors/AppError.js';
+import { requireAuthenticatedUserId } from '../../middlewares/authenticate.js';
 import {
   createHealthRecord,
   deleteHealthRecord,
-  getHealthRecordById,
   getHealthRecordAttachment,
+  getHealthRecordById,
   listHealthRecords,
   updateHealthRecord,
 } from './health-records.service.js';
@@ -22,7 +23,7 @@ export const listHealthRecordsHandler: RequestHandler<PetParams> = async (
   req,
   res
 ) => {
-  const userId = req.userId!;
+  const userId = requireAuthenticatedUserId(req);
   const { petId } = req.params;
 
   const parsed = listHealthRecordsQuerySchema.safeParse(req.query);
@@ -46,7 +47,7 @@ export const getHealthRecordHandler: RequestHandler<RecordParams> = async (
   req,
   res
 ) => {
-  const userId = req.userId!;
+  const userId = requireAuthenticatedUserId(req);
   const { petId, recordId } = req.params;
 
   const record = await getHealthRecordById(petId, userId, recordId);
@@ -57,7 +58,7 @@ export const createHealthRecordHandler: RequestHandler<PetParams> = async (
   req,
   res
 ) => {
-  const userId = req.userId!;
+  const userId = requireAuthenticatedUserId(req);
   const { petId } = req.params;
 
   const input = req.body as CreateHealthRecordInput;
@@ -76,7 +77,7 @@ export const updateHealthRecordHandler: RequestHandler<RecordParams> = async (
   req,
   res
 ) => {
-  const userId = req.userId!;
+  const userId = requireAuthenticatedUserId(req);
   const { petId, recordId } = req.params;
 
   const input = req.body as UpdateHealthRecordInput;
@@ -96,7 +97,7 @@ export const deleteHealthRecordHandler: RequestHandler<RecordParams> = async (
   req,
   res
 ) => {
-  const userId = req.userId!;
+  const userId = requireAuthenticatedUserId(req);
   const { petId, recordId } = req.params;
 
   await deleteHealthRecord(petId, userId, recordId);
@@ -106,7 +107,7 @@ export const deleteHealthRecordHandler: RequestHandler<RecordParams> = async (
 export const getHealthRecordAttachmentHandler: RequestHandler<
   RecordParams
 > = async (req, res) => {
-  const userId = req.userId!;
+  const userId = requireAuthenticatedUserId(req);
   const { petId, recordId } = req.params;
 
   const url = await getHealthRecordAttachment(petId, userId, recordId);

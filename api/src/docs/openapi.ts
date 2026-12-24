@@ -1822,7 +1822,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
       },
 
       Unauthorized: {
-        description: 'No se proporcionó un token válido.',
+        description:
+          'No se proporcionó un token válido. Códigos posibles: `AUTH_TOKEN_REQUIRED`, `INVALID_AUTH_FORMAT` o `INVALID_TOKEN`.',
         content: {
           'application/json': {
             schema: {
@@ -1830,8 +1831,8 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
             },
             example: {
               error: {
-                code: 'UNAUTHORIZED',
-                message: 'No autorizado',
+                code: 'AUTH_TOKEN_REQUIRED',
+                message: 'Token de autenticación requerido',
               },
             },
           },
@@ -1875,7 +1876,7 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
 
       HealthRecordNotFound: {
         description:
-          'El registro médico no existe o no pertenece a la mascota.',
+          'La mascota o el registro médico no existen o no pertenecen al usuario autenticado (`PET_NOT_FOUND` o `HEALTH_RECORD_NOT_FOUND`).',
         content: {
           'application/json': {
             schema: {
@@ -1885,6 +1886,37 @@ Los endpoints protegidos utilizan autenticación JWT Bearer.
               error: {
                 code: 'HEALTH_RECORD_NOT_FOUND',
                 message: 'Registro médico no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      AttachmentNotFound: {
+        description:
+          'La mascota, el registro médico o su archivo adjunto local no existen o no pertenecen al usuario autenticado (`PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND` o `ATTACHMENT_NOT_FOUND`).',
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            example: {
+              error: {
+                code: 'ATTACHMENT_NOT_FOUND',
+                message: 'Archivo adjunto no encontrado',
+              },
+            },
+          },
+        },
+      },
+
+      FileTooLarge: {
+        description: 'El archivo adjunto supera el límite máximo permitido (10 MB).',
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/ErrorResponse' },
+            example: {
+              error: {
+                code: 'FILE_TOO_LARGE',
+                message: 'El archivo supera el tamaño máximo permitido (10 MB)',
               },
             },
           },
