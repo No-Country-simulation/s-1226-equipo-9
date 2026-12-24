@@ -10,22 +10,28 @@ const getEmailConfig = () => {
     emailFrom,
   } = env;
 
-  if (
-    !smtpUser ||
-    !googleClientId ||
-    !googleClientSecret ||
-    !googleRefreshToken ||
-    !emailFrom
-  ) {
-    throw new Error('Email configuration is incomplete');
+  const missingVariables = Object.entries({
+    SMTP_USER: smtpUser,
+    GOOGLE_CLIENT_ID: googleClientId,
+    GOOGLE_CLIENT_SECRET: googleClientSecret,
+    GOOGLE_REFRESH_TOKEN: googleRefreshToken,
+    EMAIL_FROM: emailFrom,
+  })
+    .filter(([, value]) => !value?.trim())
+    .map(([name]) => name);
+
+  if (missingVariables.length > 0) {
+    throw new Error(
+      `Email configuration is incomplete. Missing: ${missingVariables.join(', ')}`
+    );
   }
 
   return {
-    smtpUser,
-    googleClientId,
-    googleClientSecret,
-    googleRefreshToken,
-    emailFrom,
+    smtpUser: smtpUser!,
+    googleClientId: googleClientId!,
+    googleClientSecret: googleClientSecret!,
+    googleRefreshToken: googleRefreshToken!,
+    emailFrom: emailFrom!,
   };
 };
 
