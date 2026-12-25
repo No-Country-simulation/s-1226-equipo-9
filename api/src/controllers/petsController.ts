@@ -4,10 +4,11 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-export const deletePet = async (req: Request, res: Response, next: NextFunction) => {
+export const createHealthRecord = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = res.locals.user;
-    const petId = req.params.id;
+    const petId = req.params.petId;
+    const healthRecordData = req.body;
 
     const pet = await prisma.pet.findFirst({
       where: {
@@ -20,13 +21,20 @@ export const deletePet = async (req: Request, res: Response, next: NextFunction)
       throw new HttpError(404, 'Pet not found');
     }
 
-    await prisma.pet.delete({
-      where: {
-        id: petId,
+    const createdHealthRecord = await prisma.healthRecord.create({
+      data: {
+        type: healthRecordData.type,
+        title: healthRecordData.title,
+        visitReason: healthRecordData.visitReason,
+        dosage: healthRecordData.dosage,
+        appliedDate: healthRecordData.appliedDate,
+        nextDueDate: healthRecordData.nextDueDate,
+        notes: healthRecordData.notes,
+        petId: petId,
       },
     });
 
-    res.status(204).send();
+    res.status(201).json(createdHealthRecord);
   } catch (error) {
     next(error);
   }

@@ -12,5 +12,6 @@
  "BE-012 - Autorizacion y aislamiento de datos por usuario.",
  "BE-013 - Crear mascota. POST /api/v1/pets",
  "BE-014 - Listar y consultar mascotas. GET /api/v1/pets y GET /api/v1/pets/:id",
- "BE-015 - Actualizar mascota. PUT /api/v1/pets/:id"
+ "BE-015 - Actualizar mascota. PUT /api/v1/pets/:id",
+ "BE-016 - Eliminar mascota. DELETE /api/v1/pets/:id"
 ]
