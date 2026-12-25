@@ -16,3 +16,4 @@ const validateEnv = () => {
 validateEnv();
 
 export { env };
+

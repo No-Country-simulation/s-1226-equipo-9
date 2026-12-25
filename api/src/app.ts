@@ -4,6 +4,7 @@ import morgan from 'morgan';
 import { env } from '../config/env';
 import authMiddleware from '../middlewares/authMiddleware';
 import petsRouter from '../routes/petsRouter';
+import calendarsRouter from '../routes/calendarsRouter';
 
 const app = express();
 
@@ -21,4 +22,7 @@ app.use(authMiddleware);
 
 app.use('/api/v1/pets', petsRouter);
 
+app.use('/api/v1/calendars', calendarsRouter);
+
 export default app;
+

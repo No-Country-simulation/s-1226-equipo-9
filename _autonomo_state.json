@@ -1,6 +1,15 @@
 [
  "BE-001 - Inicializar proyecto Backend (Node.js + Express + TypeScript) en la car",
  "BE-002 - Configuracion centralizada de variables de entorno.",
+ "BE-003 - Servidor Express y middleware globales.",
+ "BE-005 - Configurar Prisma y conectar PostgreSQL (Neon).",
+ "BE-006 - Modelo de datos inicial en Prisma.",
+ "BE-007 - Migraciones de base de datos con Prisma.",
+ "BE-008 - Registro de usuarios. POST /api/v1/auth/register",
+ "BE-009 - Inicio de sesion. POST /api/v1/auth/login",
+ "BE-010 - Middleware de autenticacion JWT.",
+ "BE-011 - Recuperacion de contraseña. POST /api/v1/auth/forgot-password y POST /a",
+ "BE-012 - Autorizacion y aislamiento de datos por usuario.",
  "BE-013 - Crear mascota. POST /api/v1/pets",
  "BE-014 - Listar y consultar mascotas. GET /api/v1/pets y GET /api/v1/pets/:id",
  "BE-015 - Actualizar mascota. PUT /api/v1/pets/:id",
@@ -10,5 +19,7 @@
  "BE-019 - Actualizar y eliminar registro medico.",
  "BE-020 - Crear plan nutricional. POST /api/v1/pets/:petId/nutrition",
  "BE-021 - Gestionar planes nutricionales.",
- "BE-023 - Generacion de eventos y recordatorios."
+ "BE-022 - Documentar el backend.",
+ "BE-023 - Generacion de eventos y recordatorios.",
+ "BE-024 - Calendario. GET /api/v1/calendar?startDate=&endDate="
 ]

@@ -1,6 +1,8 @@
-# Documentación del Proyecto
+# Pet Health Tracker - Backend
 
-## Migraciones de base de datos con Prisma
+## Dockerización
 
-Para crear una nueva migración, ejecuta el siguiente comando:
+### Build
+
+Para construir la imagen Docker:
 

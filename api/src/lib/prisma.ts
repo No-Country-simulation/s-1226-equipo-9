@@ -1,4 +1,8 @@
-import { PrismaClient, PrismaClientInitializationError, PrismaClientKnownRequestError } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+
+declare global {
+  var prisma: PrismaClient | undefined;
+}
 
 let prisma: PrismaClient;
 

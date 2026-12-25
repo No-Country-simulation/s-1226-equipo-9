@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 
 export const generateEvents = async () => {
   const currentDate = new Date();
-  const events = [];
+  const events: { date: Date; category: string; petId: string }[] = [];
 
   const healthRecords = await prisma.healthRecord.findMany({
     where: {
@@ -24,16 +24,12 @@ export const generateEvents = async () => {
     events.push(event);
   });
 
-  const nutritionPlans = await prisma.nutritionPlan.findMany({
-    where: {
-      reminderActive: true,
-    },
-  });
+  const nutritionPlans = await prisma.nutritionPlan.findMany();
 
   nutritionPlans.forEach(plan => {
     plan.feedingTimes.forEach(time => {
       const event = {
-        date: new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), time.split(':')[0], time.split(':')[1]),
+        date: new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), Number(time.split(':')[0]), Number(time.split(':')[1])),
         category: 'Nutrition',
         petId: plan.petId,
       };

@@ -12,6 +12,7 @@ s-1226-equipo-9/
   .github/
     pull_request_template.md
   api/
+    .dockerignore
     .env
     .env.example
     .eslintrc.js
@@ -20,7 +21,9 @@ s-1226-equipo-9/
     .gitignore.bak
     .prettierrc
     .prettierrc.bak
+    Dockerfile
     README.md
+    README.md.bak
     package-lock.json
     package.json
     package.json.bak
@@ -44,17 +47,32 @@ s-1226-equipo-9/
         env.ts
         env.ts.bak
       controllers/
+        calendarsController.ts
+        calendarsController.ts.bak
+        eventsController.ts
+        eventsController.ts.bak
         petsController.ts
+        petsController.ts.bak
       lib/
+        httpError.ts
+        httpError.ts.bak
         prisma.ts
+        prisma.ts.bak
       middlewares/
         authMiddleware.ts
         authMiddleware.ts.bak
       routes/
+        calendarsRouter.ts
+        calendarsRouter.ts.bak
+        eventsRouter.ts
+        eventsRouter.ts.bak
         petsRouter.ts
         petsRouter.ts.bak
       services/
+        eventsService.ts
+        eventsService.ts.bak
         petsService.ts
+        petsService.ts.bak
   docs/
     API_CONTRACT.md
     ARCHITECTURE.md
@@ -145,6 +163,7 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "@types/dotenv": "^6.1.1",
     "@types/morgan": "^1.9.10",
     "bcrypt": "^5.0.1",
@@ -154,7 +173,6 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
     "helmet": "^5.0.2",
     "jsonwebtoken": "^9.0.0",
     "morgan": "^1.12.1",
-    "prisma": "^4.7.0",
     "reflect-metadata": "^0.1.13"
   },
   "devDependencies": {
@@ -168,8 +186,9 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
     "eslint-plugin-import": "^2.27.5",
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-prettier": "^4.0.0",
+    "prisma": "^6.19.3",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^4.8.3"
+    "typescript": "^7.1.2"
   }
 }
 
@@ -197,11 +216,13 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
 
 ## api\README.md
 ```
-# Documentación del Proyecto
+# Pet Health Tracker - Backend
 
-## Migraciones de base de datos con Prisma
+## Dockerización
 
-Para crear una nueva migración, ejecuta el siguiente comando:
+### Build
+
+Para construir la imagen Docker:
 
 
 ```
@@ -383,8 +404,5 @@ Lista el historial médico de una mascota (se puede filtrar por `?type=VACCINE`)
 ### `POST /pets/:petId/health-records`
 Agrega una vacuna, desparasitación o cita veterinaria.
 **Reglas de validación y valores permitidos:**
-* `type` *(obligatorio)*: `"VACCINE"` | `"DEWORMING"` | `"VET_VISIT"`.
-* `title` *(obligatorio)*: Nombre comercial de vacuna/desparasitante o título breve de la consulta.
-* `visitReason` *(condicional)*: **Obligatorio** cuando `type` es `"VET_VISIT"` (`"GENERAL"` | `"FOLLOW_UP"` | `"SURGERY"` | `"URGENCY"`). Debe enviarse como `null` u omitirse cuando `type` es `"VACCINE"` o `"DEWORMING"`.
-* `dosage` *(opcional)*: Dosis aplicada (útil principalmente para `"DEWORMING"`, `null` si no aplic
+* `type` *(obligatorio)*: `"VACCIN
 ... [TRUNCADO]
