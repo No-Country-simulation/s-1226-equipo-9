@@ -1,59 +1,38 @@
-import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
-import prisma from '../lib/prisma';
+import { Request, Response, NextFunction } from 'express';
+import { HttpError } from '../lib/httpError';
+import { PrismaClient, PetWhereInput } from '@prisma/client';
 
-const getPets = async (req: Request, res: Response) => {
-  const pets = await prisma.pet.findMany({
-    where: {
-      ownerId: req.user.id,
-    },
-  });
-  res.status(200).json(pets);
+const prisma = new PrismaClient();
+
+export const getPets = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = res.locals.user;
+    const pets = await prisma.pet.findMany({
+      where: {
+        userId: user.id,
+      },
+    });
+    res.status(200).json(pets);
+  } catch (error) {
+    next(error);
+  }
 };
 
-const createPet = async (req: Request, res: Response) => {
-  const { name, species, breed, age, weight, photoUrl } = req.body;
-  const newPet = await prisma.pet.create({
-    data: {
-      name,
-      species,
-      breed,
-      age,
-      weight,
-      photoUrl,
-      ownerId: req.user.id,
-    },
-  });
-  res.status(201).json(newPet);
+export const getPetById = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = res.locals.user;
+    const petId = req.params.id;
+    const pet = await prisma.pet.findFirst({
+      where: {
+        id: petId,
+        userId: user.id,
+      },
+    });
+    if (!pet) {
+      throw new HttpError(404, 'Pet not found');
+    }
+    res.status(200).json(pet);
+  } catch (error) {
+    next(error);
+  }
 };
-
-const updatePet = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { name, species, breed, age, weight, photoUrl } = req.body;
-  const updatedPet = await prisma.pet.update({
-    where: {
-      id,
-    },
-    data: {
-      name,
-      species,
-      breed,
-      age,
-      weight,
-      photoUrl,
-    },
-  });
-  res.status(200).json(updatedPet);
-};
-
-const deletePet = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  await prisma.pet.delete({
-    where: {
-      id,
-    },
-  });
-  res.status(204).send();
-};
-
-export { getPets, createPet, updatePet, deletePet };

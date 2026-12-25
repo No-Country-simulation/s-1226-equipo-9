@@ -1,14 +1,10 @@
 import express from 'express';
+import { getPets, getPetById } from '../controllers/petsController';
 import { authMiddleware } from '../middlewares/authMiddleware';
-import { petsController } from '../controllers/petsController';
 
-const router = express.Router();
+const petsRouter = express.Router();
 
-router.use(authMiddleware);
+petsRouter.get('/', authMiddleware, getPets);
+petsRouter.get('/:id', authMiddleware, getPetById);
 
-router.get('/', petsController.getPets);
-router.post('/', petsController.createPet);
-router.put('/:id', petsController.updatePet);
-router.delete('/:id', petsController.deletePet);
-
-export default router;
+export default petsRouter;

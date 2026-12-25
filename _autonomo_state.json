@@ -1,3 +1,14 @@
 [
- "BE-001 - Inicializar proyecto Backend (Node.js + Express + TypeScript) en la car"
+ "BE-001 - Inicializar proyecto Backend (Node.js + Express + TypeScript) en la car",
+ "BE-002 - Configuracion centralizada de variables de entorno.",
+ "BE-003 - Servidor Express y middleware globales.",
+ "BE-005 - Configurar Prisma y conectar PostgreSQL (Neon).",
+ "BE-006 - Modelo de datos inicial en Prisma.",
+ "BE-007 - Migraciones de base de datos con Prisma.",
+ "BE-008 - Registro de usuarios. POST /api/v1/auth/register",
+ "BE-009 - Inicio de sesion. POST /api/v1/auth/login",
+ "BE-010 - Middleware de autenticacion JWT.",
+ "BE-011 - Recuperacion de contraseña. POST /api/v1/auth/forgot-password y POST /a",
+ "BE-012 - Autorizacion y aislamiento de datos por usuario.",
+ "BE-013 - Crear mascota. POST /api/v1/pets"
 ]

@@ -1,25 +1,12 @@
 import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import morgan from 'morgan';
-import { env } from '../config/env';
-import { authMiddleware } from '../middlewares/authMiddleware';
-import { petsRouter } from '../routes/petsRouter';
+import http from 'http';
+import app from './app';
+import { env } from './config/env';
 
-const app = express();
 const port = parseInt(process.env.PORT!, 10);
 
-app.use(cors());
-app.use(helmet());
-app.use(express.json());
-app.use(morgan('dev'));
+const server = http.createServer(app);
 
-app.use('/api/v1/auth', petsRouter);
-
-app.use(authMiddleware);
-
-app.use('/api/v1/pets', petsRouter);
-
-app.listen(port, () => {
+server.listen(port, () => {
   console.log(`Server is running on port ${port}`);
 });

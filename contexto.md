@@ -3,6 +3,8 @@
 ## Arbol de archivos
 ```
 s-1226-equipo-9/
+  Ejemplo de archivo .env
+  Ejemplo de archivo .env.bak
   README.md
   _autonomo_state.json
   contexto.md
@@ -18,6 +20,7 @@ s-1226-equipo-9/
     .gitignore.bak
     .prettierrc
     .prettierrc.bak
+    README.md
     package-lock.json
     package.json
     package.json.bak
@@ -38,11 +41,20 @@ s-1226-equipo-9/
       routes.pre_dirs.bak
       services.pre_dirs.bak
       config/
+        env.ts
+        env.ts.bak
       controllers/
+        petsController.ts
       lib/
+        prisma.ts
       middlewares/
+        authMiddleware.ts
+        authMiddleware.ts.bak
       routes/
+        petsRouter.ts
+        petsRouter.ts.bak
       services/
+        petsService.ts
   docs/
     API_CONTRACT.md
     ARCHITECTURE.md
@@ -125,17 +137,23 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
     "dev": "ts-node-dev src/app.ts",
     "build": "tsc --skipLibCheck",
     "start": "node dist/app.js",
-    "lint": "eslint . --ext .js,.ts"
+    "lint": "eslint . --ext .js,.ts",
+    "migrate:dev": "prisma migrate dev --name dev",
+    "migrate:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@types/dotenv": "^6.1.1",
+    "@types/morgan": "^1.9.10",
     "bcrypt": "^5.0.1",
     "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
     "express": "^4.18.2",
     "helmet": "^5.0.2",
     "jsonwebtoken": "^9.0.0",
+    "morgan": "^1.12.1",
     "prisma": "^4.7.0",
     "reflect-metadata": "^0.1.13"
   },
@@ -143,7 +161,6 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
     "@types/bcrypt": "^5.0.0",
     "@types/cors": "^2.8.13",
     "@types/express": "^4.17.18",
-    "@types/helmet": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.2",
     "@types/node": "^18.11.9",
     "eslint": "^8.38.0",
@@ -151,7 +168,6 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
     "eslint-plugin-import": "^2.27.5",
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-prettier": "^4.0.0",
-    "prisma-client-js": "^4.7.0",
     "ts-node-dev": "^2.0.0",
     "typescript": "^4.8.3"
   }
@@ -179,6 +195,17 @@ Para mantener una comunicación clara entre Frontend, Backend, AI y QA, toda la 
 
 ```
 
+## api\README.md
+```
+# Documentación del Proyecto
+
+## Migraciones de base de datos con Prisma
+
+Para crear una nueva migración, ejecuta el siguiente comando:
+
+
+```
+
 ## api\.env.example
 ```
 # Copiar a .env y completar
@@ -198,6 +225,70 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum Species {
+  DOG
+  CAT
+  OTHER
+}
+
+enum HealthCategory {
+  VACCINE
+  DEWORMING
+  VET_VISIT
+}
+
+enum DietType {
+  BALANCED
+  SOFT
+  LOW_CARB
+  SUPPLEMENT
+  OTHER
+}
+
+model User {
+  id    String  @id @default(uuid())
+  name  String
+  email String  @unique
+  pets  Pet[]
+}
+
+model Pet {
+  id            String  @id @default(uuid())
+  name          String
+  species       Species
+  breed         String?
+  age           Int?
+  weight        Float?
+  photoUrl      String?
+  user          User    @relation(fields: [userId], references: [id])
+  userId        String
+  healthRecords HealthRecord[]
+  nutritionPlans NutritionPlan[]
+}
+
+model HealthRecord {
+  id            String  @id @default(uuid())
+  type          HealthCategory
+  title         String
+  visitReason   HealthCategory?
+  dosage        String?
+  appliedDate   DateTime
+  nextDueDate   DateTime?
+  notes         String?
+  attachmentUrl String?
+  pet           Pet     @relation(fields: [petId], references: [id])
+  petId         String
+}
+
+model NutritionPlan {
+  id          String  @id @default(uuid())
+  dietType    DietType
+  foodDescription String
+  feedingTimes  String[]
+  pet           Pet     @relation(fields: [petId], references: [id])
+  petId       String
 }
 
 ```
@@ -295,62 +386,5 @@ Agrega una vacuna, desparasitación o cita veterinaria.
 * `type` *(obligatorio)*: `"VACCINE"` | `"DEWORMING"` | `"VET_VISIT"`.
 * `title` *(obligatorio)*: Nombre comercial de vacuna/desparasitante o título breve de la consulta.
 * `visitReason` *(condicional)*: **Obligatorio** cuando `type` es `"VET_VISIT"` (`"GENERAL"` | `"FOLLOW_UP"` | `"SURGERY"` | `"URGENCY"`). Debe enviarse como `null` u omitirse cuando `type` es `"VACCINE"` o `"DEWORMING"`.
-* `dosage` *(opcional)*: Dosis aplicada (útil principalmente para `"DEWORMING"`, `null` si no aplica).
-* `appliedDate` *(obligatorio)*: Fecha en formato `YYYY-MM-DD`.
-* `nextDueDate` *(opcional)*: Fecha en formato `YYYY-MM-DD`. Si se incluye, genera recordatorio automático.
-* `notes` *(opcional)*: Texto libre para tratamiento, analgésicos o datos del veterinario.
-* `attachmentUrl` *(opcional)*: URL de receta o cartilla médica.
-
-**Request Body (Ejemplo Vacuna):**
-```json
-{
-  "type": "VACCINE",
-  "title": "Vacuna Séxtuple",
-  "visitReason": null,
-  "dosage": null,
-  "appliedDate": "2026-12-07",
-  "nextDueDate": "2027-12-07",
-  "notes": "Aplicada sin reacciones adversas. Dr. Pérez (Tel: 555-1234).",
-  "attachmentUrl": null
-}
-```
-
-**Request Body (Ejemplo Cita Veterinaria):**
-```json
-{
-  "type": "VET_VISIT",
-  "title": "Control post-esterilización",
-  "visitReason": "FOLLOW_UP",
-  "dosage": null,
-  "appliedDate": "2026-12-07",
-  "nextDueDate": "2026-12-14",
-  "notes": "Retiro de puntos en 7 días. Continuar con analgésico cada 12h.",
-  "attachmentUrl": null
-}
-```
-* **Response (`201 Created`):** Registro creado con su `id`.
-
----
-
-## 4. Seguimiento Nutricional (`/pets/:petId/nutrition`)
-
-### `GET /pets/:petId/nutrition`
-Obtiene los planes alimenticios activos de la mascota.
-
-### `POST /pets/:petId/nutrition`
-Registra una dieta y sus horarios.
-Registra una dieta y sus horarios.
-
-**Reglas de validación y valores permitidos:**
-* `dietType` *(obligatorio)*: `"BALANCED"` | `"SOFT"` | `"LOW_CARB"` | `"SUPPLEMENT"` | `"OTHER"`.
-* `foodDescription` *(obligatorio)*: Detalle del alimento o suplementación.
-* `feedingTimes` *(obligatorio)*: Arreglo de strings con horas en formato 24h (`HH:mm`).
-* `reminderActive` *(obligatorio)*: Booleano (`true` | `false`).
-
-**Request Body:**
-```json
-{
-  "dietType": "LOW_CARB",
-  "foodDescription": "Croquetas bajas en carbohidratos + 1 cápsula de Omega 3",
-  "feedingT
+* `dosage` *(opcional)*: Dosis aplicada (útil principalmente para `"DEWORMING"`, `null` si no aplic
 ... [TRUNCADO]

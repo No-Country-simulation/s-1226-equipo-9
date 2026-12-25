@@ -6,3 +6,67 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum Species {
+  DOG
+  CAT
+  OTHER
+}
+
+enum HealthCategory {
+  VACCINE
+  DEWORMING
+  VET_VISIT
+}
+
+enum DietType {
+  BALANCED
+  SOFT
+  LOW_CARB
+  SUPPLEMENT
+  OTHER
+}
+
+model User {
+  id    String  @id @default(uuid())
+  name  String
+  email String  @unique
+  pets  Pet[]
+}
+
+model Pet {
+  id            String  @id @default(uuid())
+  name          String
+  species       Species
+  breed         String?
+  age           Int?
+  weight        Float?
+  photoUrl      String?
+  user          User    @relation(fields: [userId], references: [id])
+  userId        String
+  healthRecords HealthRecord[]
+  nutritionPlans NutritionPlan[]
+}
+
+model HealthRecord {
+  id            String  @id @default(uuid())
+  type          HealthCategory
+  title         String
+  visitReason   HealthCategory?
+  dosage        String?
+  appliedDate   DateTime
+  nextDueDate   DateTime?
+  notes         String?
+  attachmentUrl String?
+  pet           Pet     @relation(fields: [petId], references: [id])
+  petId         String
+}
+
+model NutritionPlan {
+  id          String  @id @default(uuid())
+  dietType    DietType
+  foodDescription String
+  feedingTimes  String[]
+  pet           Pet     @relation(fields: [petId], references: [id])
+  petId       String
+}
