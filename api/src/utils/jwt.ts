@@ -17,9 +17,11 @@ export const verifyAuthToken = (token: string): string => {
   if (
     typeof payload === 'string' ||
     typeof payload.sub !== 'string' ||
-    !payload.sub
+    !payload.sub ||
+    typeof payload.exp !== 'number' ||
+    !Number.isFinite(payload.exp)
   ) {
-    throw new Error('Token sin subject');
+    throw new Error('Token inválido');
   }
 
   return payload.sub;

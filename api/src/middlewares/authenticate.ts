@@ -1,9 +1,21 @@
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 
 import { AppError } from '../errors/AppError.js';
 import { verifyAuthToken } from '../utils/jwt.js';
 
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
+
+export const requireAuthenticatedUserId = (req: Request): string => {
+  if (!req.userId) {
+    throw new AppError(
+      401,
+      'AUTH_TOKEN_REQUIRED',
+      'Token de autenticación requerido'
+    );
+  }
+
+  return req.userId;
+};
 
 export const authenticate: RequestHandler = (req, _res, next) => {
   const authorization = req.headers.authorization?.trim();

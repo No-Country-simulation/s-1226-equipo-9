@@ -3,50 +3,80 @@ import { Router } from 'express';
 import {
   createHealthRecordHandler,
   deleteHealthRecordHandler,
+  getHealthRecordAttachmentHandler,
   getHealthRecordHandler,
   listHealthRecordsHandler,
   updateHealthRecordHandler,
 } from './health-records.controller.js';
 import { authenticate } from '../../middlewares/authenticate.js';
 import {
-  normalizeMultipartBody,
-  uploadHealthRecordAttachment,
-} from '../../middlewares/uploadAttachment.js';
+  requireHealthRecordAccess,
+  requirePetAccess,
+} from '../../middlewares/authorize.js';
+import {
+  uploadMedicalAttachment,
+  validateMedicalAttachment,
+} from '../../middlewares/uploadCloudinary.js';
 import { validateBody } from '../../middlewares/validateBody.js';
+import { validateUuidParams } from '../../middlewares/validateParams.js';
 import {
   createHealthRecordSchema,
   updateHealthRecordSchema,
+  updateHealthRecordFieldsSchema,
 } from './health-records.validator.js';
 
 const router = Router({ mergeParams: true });
 
 router.use(authenticate);
+router.use(validateUuidParams('petId'));
 
-// GET /api/v1/pets/:petId/health-records?type=VACCINE
 router.get('/', listHealthRecordsHandler);
 
-// POST /api/v1/pets/:petId/health-records
 router.post(
   '/',
-  uploadHealthRecordAttachment,
-  normalizeMultipartBody,
+  requirePetAccess('petId'),
+  uploadMedicalAttachment,
+  validateMedicalAttachment,
   validateBody(createHealthRecordSchema),
   createHealthRecordHandler
 );
 
-// GET /api/v1/pets/:petId/health-records/:recordId
-router.get('/:recordId', getHealthRecordHandler);
+router.get(
+  '/:recordId/attachment',
+  validateUuidParams('recordId'),
+  getHealthRecordAttachmentHandler
+);
 
-// PUT /api/v1/pets/:petId/health-records/:recordId
+router.get(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  getHealthRecordHandler
+);
+
 router.put(
   '/:recordId',
-  uploadHealthRecordAttachment,
-  normalizeMultipartBody,
-  validateBody(updateHealthRecordSchema),
+  validateUuidParams('recordId'),
+  requireHealthRecordAccess('petId', 'recordId'),
+  uploadMedicalAttachment,
+  validateMedicalAttachment,
+  (req, res, next) => {
+    if (req.is('multipart/form-data') && req.body?.attachmentUrl === 'null') {
+      req.body.attachmentUrl = null;
+    }
+
+    const schema = req.file
+      ? updateHealthRecordFieldsSchema
+      : updateHealthRecordSchema;
+
+    return validateBody(schema)(req, res, next);
+  },
   updateHealthRecordHandler
 );
 
-// DELETE /api/v1/pets/:petId/health-records/:recordId
-router.delete('/:recordId', deleteHealthRecordHandler);
+router.delete(
+  '/:recordId',
+  validateUuidParams('recordId'),
+  deleteHealthRecordHandler
+);
 
 export default router;

@@ -86,8 +86,10 @@ Los turnos futuros deben mantenerse separados de los registros `VET_VISIT`. El b
 - **ORM:** Prisma 7.
 - **Base de datos:** PostgreSQL (Neon para entorno compartido y Docker Compose para desarrollo local).
 - **Validación:** Zod.
-- **Autenticación:** JWT.
+- **Autenticación:** JWT (algoritmo `HS256` y expiración obligatoria).
 - **Hash de contraseñas:** bcrypt.
+- **Almacenamiento de archivos:** Cloudinary.
+- **Seguridad HTTP:** Helmet, CORS con orígenes permitidos y rate limiting por IP.
 - **Documentación:** Swagger / OpenAPI.
 
 ### Organización del código
@@ -160,7 +162,7 @@ npx prisma migrate deploy
 
 ### Manejo de errores
 
-Las excepciones controladas se gestionan mediante `AppError` y un middleware centralizado.
+Las excepciones controladas se gestionan mediante `AppError` y un middleware centralizado (`api/src/middlewares/errorHandler.ts`).
 
 La estructura de respuesta de error sigue el formato:
 
@@ -173,6 +175,52 @@ La estructura de respuesta de error sigue el formato:
   }
 }
 ```
+
+Códigos HTTP transversales:
+
+- `400 VALIDATION_ERROR` / `INVALID_FILE_TYPE` / `INVALID_FILE_CONTENT` / `INVALID_JSON`: datos, parámetros UUID o archivos inválidos.
+- `401`: token ausente, formato inválido, firma incorrecta o token expirado.
+- `404`: recurso inexistente o ajeno (sin revelar cuál de los dos casos).
+- `413 PAYLOAD_TOO_LARGE`: body JSON o archivo supera el límite permitido.
+- `415 UNSUPPORTED_MEDIA_TYPE`: formato o codificación no admitidos.
+- `429 TOO_MANY_REQUESTS`: límite de solicitudes excedido (incluye `Retry-After`).
+- `500 INTERNAL_ERROR`: error no controlado, sin exponer detalles internos.
+
+### Seguridad de endpoints
+
+- **Cabeceras HTTP:** Helmet aplica cabeceras de seguridad (CSP, `X-Content-Type-Options`, `X-Frame-Options`, HSTS en producción) y `x-powered-by` queda deshabilitado.
+- **CORS:** solo se permiten `FRONTEND_URL` y los orígenes adicionales declarados en `CORS_ORIGINS`; en producción deben usar HTTPS.
+- **Rate limiting:** límite general para `/api/v1` y límites específicos para registro, login, recuperación y restablecimiento de contraseña (`RATE_LIMIT_*`). Se configura `TRUST_PROXY` según el despliegue.
+- **Tamaño de solicitudes:** el body JSON se limita a `100kb`; los archivos se procesan en memoria con Multer y límites de 5 MB (fotos) y 10 MB (documentos médicos).
+- **Validación de parámetros:** todos los identificadores de ruta (`petId`, `recordId`, `nutritionId`, `id`) se validan como UUID mediante `api/src/middlewares/validateParams.ts` antes de llegar a los servicios.
+- **Autenticación:** `api/src/middlewares/authenticate.ts` valida el esquema Bearer, firmas `HS256`, expiración y claim `sub`; las rutas privadas obtienen el usuario exclusivamente de `requireAuthenticatedUserId(req)`.
+- **Pruebas de seguridad:** `api/tests/security.test.ts` cubre cabeceras, CORS, rate limiting, validación UUID, límites de body y expiración de JWT.
+
+### Autorización y aislamiento de datos por usuario
+
+Toda ruta privada aplica `authenticate` (JWT `Bearer` con claim `sub` en `req.userId`) y valida la propiedad del recurso desde el backend usando utilidades compartidas:
+
+- **`api/src/errors/resourceErrors.ts`:** centraliza códigos `404` por dominio (`PET_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND`, `NUTRITION_PLAN_NOT_FOUND`, `ATTACHMENT_NOT_FOUND`, y los reservados `PROFESSIONAL_NOT_FOUND` y `APPOINTMENT_NOT_FOUND`) y el detector de `P2025`.
+- **`api/src/services/ownership.service.ts`:** helpers reutilizables (`ensureUserOwnedResource`, `ensurePetOwnership`, `ensurePetChildOwnership`, `ensureHealthRecordOwnership`, `ensureNutritionPlanOwnership`).
+- **`api/src/middlewares/authorize.ts`:** guards previos (`requirePetAccess`, `requireHealthRecordAccess`) para cortar peticiones no autorizadas antes de efectos secundarios como `multer`.
+- **`api/src/middlewares/uploadCloudinary.ts`:** `multer` en memoria, filtro de MIME, validación del contenido real con `file-type` y límites de 5 MB / 10 MB.
+- **`api/src/services/cloudinary.service.ts`:** subida a Cloudinary (fotos de mascotas con entrega `upload`; documentos médicos con entrega `authenticated`), eliminación y generación de URLs firmadas por 5 minutos.
+
+**Criterio uniforme anti-enumeración (2 pasos):**
+1. Si `petId` no existe o pertenece a otro usuario, la API responde siempre `404 PET_NOT_FOUND`.
+2. Si `petId` pertenece al usuario pero el recurso hijo no existe o es ajeno, responde siempre `404 <RECURSO>_NOT_FOUND`.
+3. Todas las operaciones `update`/`delete` incluyen el ámbito de propiedad en el `where` de Prisma (`userId` / `pet: { userId }`) y convierten `P2025` en el mismo `404`.
+
+**Archivos y Cloudinary:** todos los archivos se almacenan en Cloudinary, nunca en disco local ni bajo un `/uploads` público.
+
+- **Fotos de mascotas:** `PUT /api/v1/pets/:id/photo` (JPG/PNG/WebP, máx. 5 MB). Se guarda `photoUrl` y `photoPublicId`; al reemplazar o eliminar se borra el recurso anterior después de confirmar el cambio en base de datos.
+- **Documentos médicos:** `POST/PUT /api/v1/pets/:petId/health-records` aceptan `multipart/form-data` en el campo `attachment` (PDF/JPG/PNG, máx. 10 MB) y lo almacenan con entrega `authenticated`. En JSON, `attachmentUrl` solo admite `null` u omitirse; el servidor controla la URL resultante.
+- **Descarga segura:** `GET /api/v1/pets/:petId/health-records/:recordId/attachment` verifica autenticación y propiedad, y devuelve `{ "url": "...", "expiresIn": 300 }` con una URL firmada temporal. Si el registro no tiene adjunto responde `404 ATTACHMENT_NOT_FOUND`.
+- **Limpieza:** si falla la persistencia en base de datos se elimina el recurso recién subido; los borrados en Cloudinary son de mejor esfuerzo y se registran si fallan.
+
+**Extensión a futuros módulos (`professionals` y `appointments`):**
+- `professionals`: validar propiedad con `ensureUserOwnedResource(..., 'PROFESSIONAL_NOT_FOUND')` filtrando siempre por `userId`.
+- `appointments`: validar `ensurePetOwnership(petId, userId)` y, si se envía `professionalId`, validar también propiedad del profesional por el mismo `userId`, manteniendo filtros `userId` / `pet: { userId }` en todas las consultas y mutaciones.
 
 ---
 

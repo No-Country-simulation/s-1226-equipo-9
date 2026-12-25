@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { prismaMock } = vi.hoisted(() => ({
+const { prismaMock, cloudinaryMock } = vi.hoisted(() => ({
   prismaMock: {
     pet: { findFirst: vi.fn() },
     healthRecord: {
@@ -11,15 +11,23 @@ const { prismaMock } = vi.hoisted(() => ({
       delete: vi.fn(),
     },
   },
+  cloudinaryMock: {
+    uploadFile: vi.fn(),
+    deleteFile: vi.fn(),
+    generateSignedUrl: vi.fn(),
+  },
 }));
 
 vi.mock('../src/config/database.js', () => ({
   prisma: prismaMock,
 }));
 
+vi.mock('../src/services/cloudinary.service.js', () => cloudinaryMock);
+
 import {
   createHealthRecord,
   deleteHealthRecord,
+  getHealthRecordAttachment,
   getHealthRecordById,
   listHealthRecords,
   updateHealthRecord,
@@ -38,15 +46,30 @@ const dbRecord = {
   appliedDate: applied,
   nextDueDate: null,
   notes: null,
-  attachmentUrl: null,
+  attachmentUrl: null as string | null,
+  attachmentPublicId: null as string | null,
   createdAt: now,
   updatedAt: now,
 };
 
-describe('health-records.service', () => {
-  beforeEach(() => vi.clearAllMocks());
+const cloudinaryAsset = {
+  publicId: 'pet-health-tracker/health-records/new',
+  url: 'https://res.cloudinary.com/demo/image/authenticated/new.pdf',
+  resourceType: 'image' as const,
+  deliveryType: 'authenticated' as const,
+};
 
-  it('lista registros filtrando por type', async () => {
+describe('health-records.service', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    cloudinaryMock.uploadFile.mockResolvedValue(cloudinaryAsset);
+    cloudinaryMock.deleteFile.mockResolvedValue(undefined);
+    cloudinaryMock.generateSignedUrl.mockReturnValue(
+      'https://res.cloudinary.com/demo/signed-url'
+    );
+  });
+
+  it('lista registros filtrando por type y userId', async () => {
     prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
     prismaMock.healthRecord.findMany.mockResolvedValue([dbRecord]);
 
@@ -54,12 +77,20 @@ describe('health-records.service', () => {
     expect(res).toHaveLength(1);
     expect(res[0].appliedDate).toBe('2026-12-21');
     expect(prismaMock.healthRecord.findMany).toHaveBeenCalledWith({
-      where: { petId: 'pet-1', type: 'VACCINE' },
+      where: { petId: 'pet-1', pet: { userId: 'user-1' }, type: 'VACCINE' },
       orderBy: { appliedDate: 'desc' },
     });
   });
 
-  it('crea un registro VACCINE', async () => {
+  it('lanza 404 PET_NOT_FOUND si la mascota es ajena', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue(null);
+
+    await expect(
+      listHealthRecords('pet-1', 'user-x')
+    ).rejects.toMatchObject({ statusCode: 404, code: 'PET_NOT_FOUND' });
+  });
+
+  it('crea un registro VACCINE sin adjunto', async () => {
     prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
     prismaMock.healthRecord.create.mockResolvedValue(dbRecord);
 
@@ -86,8 +117,76 @@ describe('health-records.service', () => {
         nextDueDate: null,
         notes: null,
         attachmentUrl: null,
+        attachmentPublicId: null,
       },
     });
+    expect(cloudinaryMock.uploadFile).not.toHaveBeenCalled();
+  });
+
+  it('sube el adjunto a Cloudinary y guarda su URL y publicId', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.create.mockResolvedValue({
+      ...dbRecord,
+      attachmentUrl: cloudinaryAsset.url,
+      attachmentPublicId: cloudinaryAsset.publicId,
+    });
+
+    const buffer = Buffer.from('%PDF-1.4');
+    const res = await createHealthRecord(
+      'pet-1',
+      'user-1',
+      {
+        type: 'VACCINE',
+        title: 'Vacuna Séxtuple',
+        visitReason: null,
+        dosage: null,
+        appliedDate: '2026-12-21',
+        nextDueDate: null,
+        notes: null,
+        attachmentUrl: null,
+      },
+      buffer
+    );
+
+    expect(res.attachmentUrl).toBe(cloudinaryAsset.url);
+    expect(cloudinaryMock.uploadFile).toHaveBeenCalledWith(
+      buffer,
+      'health-records'
+    );
+    expect(prismaMock.healthRecord.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        attachmentUrl: cloudinaryAsset.url,
+        attachmentPublicId: cloudinaryAsset.publicId,
+      }),
+    });
+  });
+
+  it('limpia el archivo subido si falla la creación en BD', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.create.mockRejectedValue(new Error('DB down'));
+
+    await expect(
+      createHealthRecord(
+        'pet-1',
+        'user-1',
+        {
+          type: 'VACCINE',
+          title: 'Vacuna',
+          visitReason: null,
+          dosage: null,
+          appliedDate: '2026-12-21',
+          nextDueDate: null,
+          notes: null,
+          attachmentUrl: null,
+        },
+        Buffer.from('%PDF-1.4')
+      )
+    ).rejects.toThrow('DB down');
+
+    expect(cloudinaryMock.deleteFile).toHaveBeenCalledWith(
+      cloudinaryAsset.publicId,
+      'authenticated'
+    );
   });
 
   it('lanza 404 si la mascota es ajena en getHealthRecordById', async () => {
@@ -98,7 +197,19 @@ describe('health-records.service', () => {
     ).rejects.toMatchObject({ statusCode: 404, code: 'PET_NOT_FOUND' });
   });
 
-  it('actualiza parcialmente y valida consistencia de visitReason', async () => {
+  it('lanza 404 HEALTH_RECORD_NOT_FOUND si el registro no pertenece a la mascota', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findFirst.mockResolvedValue(null);
+
+    await expect(
+      getHealthRecordById('pet-1', 'user-1', 'hr-ajeno')
+    ).rejects.toMatchObject({
+      statusCode: 404,
+      code: 'HEALTH_RECORD_NOT_FOUND',
+    });
+  });
+
+  it('actualiza parcialmente con where compuesto y valida consistencia de visitReason', async () => {
     prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
     prismaMock.healthRecord.findFirst.mockResolvedValue(dbRecord);
     prismaMock.healthRecord.update.mockResolvedValue({
@@ -111,8 +222,57 @@ describe('health-records.service', () => {
       type: 'VET_VISIT',
       visitReason: 'GENERAL',
     });
+
     expect(res.type).toBe('VET_VISIT');
-    expect(res.visitReason).toBe('GENERAL');
+    expect(prismaMock.healthRecord.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'hr-1', petId: 'pet-1', pet: { userId: 'user-1' } },
+      })
+    );
+  });
+
+  it('borra el adjunto anterior de Cloudinary solo después de actualizar en BD', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findFirst.mockResolvedValue({
+      ...dbRecord,
+      attachmentUrl: 'https://res.cloudinary.com/demo/image/authenticated/old.pdf',
+      attachmentPublicId: 'pet-health-tracker/health-records/old',
+    });
+    prismaMock.healthRecord.update.mockResolvedValue({
+      ...dbRecord,
+      attachmentUrl: null,
+      attachmentPublicId: null,
+    });
+
+    await updateHealthRecord('pet-1', 'user-1', 'hr-1', {
+      attachmentUrl: null,
+    });
+
+    expect(cloudinaryMock.deleteFile).toHaveBeenCalledWith(
+      'pet-health-tracker/health-records/old',
+      'authenticated'
+    );
+    expect(
+      prismaMock.healthRecord.update.mock.invocationCallOrder[0]
+    ).toBeLessThan(cloudinaryMock.deleteFile.mock.invocationCallOrder[0]);
+  });
+
+  it('no borra el adjunto anterior si update falla en BD y convierte P2025 en 404', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findFirst.mockResolvedValue({
+      ...dbRecord,
+      attachmentUrl: 'https://res.cloudinary.com/demo/image/authenticated/old.pdf',
+      attachmentPublicId: 'pet-health-tracker/health-records/old',
+    });
+    prismaMock.healthRecord.update.mockRejectedValue({ code: 'P2025' });
+
+    await expect(
+      updateHealthRecord('pet-1', 'user-1', 'hr-1', { attachmentUrl: null })
+    ).rejects.toMatchObject({
+      statusCode: 404,
+      code: 'HEALTH_RECORD_NOT_FOUND',
+    });
+    expect(cloudinaryMock.deleteFile).not.toHaveBeenCalled();
   });
 
   it('rechaza cambiar a VET_VISIT sin visitReason', async () => {
@@ -124,14 +284,68 @@ describe('health-records.service', () => {
     ).rejects.toMatchObject({ statusCode: 400, code: 'VALIDATION_ERROR' });
   });
 
-  it('elimina registro existente', async () => {
+  it('elimina registro con where compuesto y limpia el adjunto después', async () => {
+    const existing = {
+      ...dbRecord,
+      attachmentUrl: 'https://res.cloudinary.com/demo/image/authenticated/delete.pdf',
+      attachmentPublicId: 'pet-health-tracker/health-records/delete',
+    };
     prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
-    prismaMock.healthRecord.findFirst.mockResolvedValue(dbRecord);
-    prismaMock.healthRecord.delete.mockResolvedValue(dbRecord);
+    prismaMock.healthRecord.findFirst.mockResolvedValue(existing);
+    prismaMock.healthRecord.delete.mockResolvedValue(existing);
 
     await deleteHealthRecord('pet-1', 'user-1', 'hr-1');
+
     expect(prismaMock.healthRecord.delete).toHaveBeenCalledWith({
-      where: { id: 'hr-1' },
+      where: { id: 'hr-1', petId: 'pet-1', pet: { userId: 'user-1' } },
     });
+    expect(cloudinaryMock.deleteFile).toHaveBeenCalledWith(
+      'pet-health-tracker/health-records/delete',
+      'authenticated'
+    );
+    expect(
+      prismaMock.healthRecord.delete.mock.invocationCallOrder[0]
+    ).toBeLessThan(cloudinaryMock.deleteFile.mock.invocationCallOrder[0]);
+  });
+
+  it('convierte P2025 en 404 al eliminar', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findFirst.mockResolvedValue(dbRecord);
+    prismaMock.healthRecord.delete.mockRejectedValue({ code: 'P2025' });
+
+    await expect(
+      deleteHealthRecord('pet-1', 'user-1', 'hr-1')
+    ).rejects.toMatchObject({
+      statusCode: 404,
+      code: 'HEALTH_RECORD_NOT_FOUND',
+    });
+    expect(cloudinaryMock.deleteFile).not.toHaveBeenCalled();
+  });
+
+  it('genera una URL firmada para el adjunto del dueño', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findFirst.mockResolvedValue({
+      ...dbRecord,
+      attachmentUrl:
+        'https://res.cloudinary.com/demo/image/authenticated/cartilla.pdf',
+      attachmentPublicId: 'pet-health-tracker/health-records/cartilla',
+    });
+
+    const url = await getHealthRecordAttachment('pet-1', 'user-1', 'hr-1');
+
+    expect(url).toBe('https://res.cloudinary.com/demo/signed-url');
+    expect(cloudinaryMock.generateSignedUrl).toHaveBeenCalledWith(
+      'pet-health-tracker/health-records/cartilla',
+      'pdf'
+    );
+  });
+
+  it('lanza 404 ATTACHMENT_NOT_FOUND si el registro no tiene adjunto', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findFirst.mockResolvedValue(dbRecord);
+
+    await expect(
+      getHealthRecordAttachment('pet-1', 'user-1', 'hr-1')
+    ).rejects.toMatchObject({ statusCode: 404, code: 'ATTACHMENT_NOT_FOUND' });
   });
 });

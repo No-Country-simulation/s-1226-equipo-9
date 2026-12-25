@@ -15,7 +15,9 @@ export const visitReasonSchema = z.enum([
   'URGENCY',
 ]);
 
-const dateSchema = z.string().regex(DATE_REGEX, 'Formato de fecha inválido (YYYY-MM-DD)');
+const dateSchema = z
+  .string()
+  .regex(DATE_REGEX, 'Formato de fecha inválido (YYYY-MM-DD)');
 
 const baseFields = {
   title: z.string().trim().min(1, 'El título es obligatorio').max(150),
@@ -32,13 +34,7 @@ const baseFields = {
     .union([z.string().trim().max(1000), z.null()])
     .optional()
     .transform((v) => (v === undefined ? null : v)),
-  attachmentUrl: z
-    .union([
-      z.string().trim().min(1).max(500),
-      z.null(),
-    ])
-    .optional()
-    .transform((v) => (v === undefined ? null : v)),
+  attachmentUrl: z.null().optional(),
 };
 
 const validateConditionalVisitReason = (
@@ -58,7 +54,8 @@ const validateConditionalVisitReason = (
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['visitReason'],
-        message: 'visitReason debe ser null u omitirse para VACCINE o DEWORMING',
+        message:
+          'visitReason debe ser null u omitirse para VACCINE o DEWORMING',
       });
     }
   }
@@ -72,20 +69,23 @@ export const createHealthRecordSchema = z
   })
   .superRefine(validateConditionalVisitReason);
 
-export const updateHealthRecordSchema = z
-  .object({
-    type: healthRecordTypeSchema.optional(),
-    visitReason: visitReasonSchema.nullable().optional(),
-    title: baseFields.title.optional(),
-    dosage: baseFields.dosage.optional(),
-    appliedDate: dateSchema.optional(),
-    nextDueDate: baseFields.nextDueDate.optional(),
-    notes: baseFields.notes.optional(),
-    attachmentUrl: baseFields.attachmentUrl.optional(),
-  })
-  .refine((data) => Object.keys(data).length > 0, {
+export const updateHealthRecordFieldsSchema = z.object({
+  type: healthRecordTypeSchema.optional(),
+  visitReason: visitReasonSchema.nullable().optional(),
+  title: baseFields.title.optional(),
+  dosage: z.string().trim().min(1).max(150).nullable().optional(),
+  appliedDate: dateSchema.optional(),
+  nextDueDate: dateSchema.nullable().optional(),
+  notes: z.string().trim().max(1000).nullable().optional(),
+  attachmentUrl: baseFields.attachmentUrl,
+});
+
+export const updateHealthRecordSchema = updateHealthRecordFieldsSchema.refine(
+  (data) => Object.keys(data).length > 0,
+  {
     message: 'Debe enviar al menos un campo para actualizar',
-  });
+  }
+);
 
 export const listHealthRecordsQuerySchema = z.object({
   type: healthRecordTypeSchema.optional(),
