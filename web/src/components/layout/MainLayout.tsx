@@ -1,12 +1,13 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {ROUTES} from '@/router/paths';
 import { useAuthStore } from '@/store/authStore';
-import { PawPrint, LogOut,LayoutDashboard,CalendarDays } from "lucide-react";
+import { PawPrint, LogOut,LayoutDashboard,CalendarDays, Stethoscope } from "lucide-react";
 
 const NAV_ITEMS = [
   { to: ROUTES.dashboard, label: "Resumen", icon: LayoutDashboard },
   { to: ROUTES.pets, label: "Mascotas", icon: PawPrint },
   { to: ROUTES.calendar, label: "Calendario", icon: CalendarDays },
+  { to: ROUTES.professionals, label: "Profesionales", icon: Stethoscope },
 ] as const;
 
 
@@ -89,7 +90,7 @@ export function MainLayout() {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-card/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3">
+        <div className="mx-auto grid max-w-md grid-cols-4">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
