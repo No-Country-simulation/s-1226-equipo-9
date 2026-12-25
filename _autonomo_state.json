@@ -14,5 +14,6 @@
  "BE-014 - Listar y consultar mascotas. GET /api/v1/pets y GET /api/v1/pets/:id",
  "BE-015 - Actualizar mascota. PUT /api/v1/pets/:id",
  "BE-016 - Eliminar mascota. DELETE /api/v1/pets/:id",
- "BE-017 - Crear registro medico. POST /api/v1/pets/:petId/health-records"
+ "BE-017 - Crear registro medico. POST /api/v1/pets/:petId/health-records",
+ "BE-018 - Listar y filtrar registros medicos. GET /api/v1/pets/:petId/health-reco"
 ]
