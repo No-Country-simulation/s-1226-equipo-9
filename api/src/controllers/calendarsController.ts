@@ -4,7 +4,8 @@ import { generateEvents } from '../services/eventsService';
 
 export const getCalendar = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { startDate, endDate } = req.query;
+    const startDate = String(req.query.startDate ?? "");
+    const endDate = String(req.query.endDate ?? "");
 
     if (!startDate || !endDate) {
       throw new HttpError(400, 'Start date and end date are required');

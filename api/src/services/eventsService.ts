@@ -1,4 +1,4 @@
-import { Event } from '@prisma/client';
+export type Event = { id: string; title: string; date: string; type: string };
 
 export const generateEvents = async (): Promise<Event[]> => {
   // Simulación de generación de eventos
