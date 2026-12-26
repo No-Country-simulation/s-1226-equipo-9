@@ -2,6 +2,7 @@
  "BE-001 - Inicializar proyecto Backend (Node.js + Express + TypeScript) en la car",
  "BE-002 - Configuracion centralizada de variables de entorno.",
  "BE-003 - Servidor Express y middleware globales.",
+ "BE-004 - Dockerizar el backend.",
  "BE-005 - Configurar Prisma y conectar PostgreSQL (Neon).",
  "BE-006 - Modelo de datos inicial en Prisma.",
  "BE-007 - Migraciones de base de datos con Prisma.",
