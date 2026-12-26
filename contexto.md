@@ -13,6 +13,7 @@ s-1226-equipo-9/
     pull_request_template.md
   api/
     .dockerignore
+    .dockerignore.bak
     .env
     .env.example
     .eslintrc.js
@@ -22,6 +23,7 @@ s-1226-equipo-9/
     .prettierrc
     .prettierrc.bak
     Dockerfile
+    Dockerfile.pre_fix.bak
     README.md
     README.md.bak
     package-lock.json
@@ -404,6 +406,5 @@ Actualiza o elimina una mascota específica.
 ### `GET /pets/:petId/health-records`
 Lista el historial médico de una mascota (se puede filtrar por `?type=VACCINE`).
 
-### `POST /pets/:petId/health-records`
-Agrega una vacuna, des
+### `POST /p
 ... [TRUNCADO]
