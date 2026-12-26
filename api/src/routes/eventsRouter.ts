@@ -6,3 +6,4 @@ const eventsRouter = express.Router();
 eventsRouter.get('/', getEvents);
 
 export default eventsRouter;
+

@@ -1,4 +1,4 @@
-import { PrismaClient, PetWhereInput } from '@prisma/client';
+import { Pet } from '@prisma/client';
 import prisma from '../lib/prisma';
 
 export const getPets = async (userId: string): Promise<Pet[]> => {
@@ -17,3 +17,4 @@ export const getPetById = async (userId: string, petId: string): Promise<Pet | n
     },
   });
 };
+

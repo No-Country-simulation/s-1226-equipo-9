@@ -6,3 +6,4 @@ const calendarsRouter = express.Router();
 calendarsRouter.get('/', getCalendar);
 
 export default calendarsRouter;
+

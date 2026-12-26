@@ -15,13 +15,13 @@ export const generateEvents = async () => {
   });
 
   healthRecords.forEach(record => {
-    const event = {
-      date: record.nextDueDate,
-      category: 'Health Record',
-      petId: record.petId,
-    };
-
-    events.push(event);
+    if (record.nextDueDate) {
+      events.push({
+        date: record.nextDueDate,
+        category: 'Health Record',
+        petId: record.petId,
+      });
+    }
   });
 
   const nutritionPlans = await prisma.nutritionPlan.findMany();
@@ -48,3 +48,4 @@ export const generateEvents = async () => {
 
   return uniqueEvents;
 };
+
