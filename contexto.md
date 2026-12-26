@@ -51,13 +51,16 @@ s-1226-equipo-9/
         calendarsController.ts.bak
         eventsController.ts
         eventsController.ts.bak
+        eventsController.ts.pre_final.bak
         petsController.ts
         petsController.ts.bak
+        petsController.ts.pre_final.bak
       lib/
         httpError.ts
         httpError.ts.bak
         prisma.ts
         prisma.ts.bak
+        prisma.ts.pre_final.bak
       middlewares/
         authMiddleware.ts
         authMiddleware.ts.bak
@@ -402,7 +405,5 @@ Actualiza o elimina una mascota específica.
 Lista el historial médico de una mascota (se puede filtrar por `?type=VACCINE`).
 
 ### `POST /pets/:petId/health-records`
-Agrega una vacuna, desparasitación o cita veterinaria.
-**Reglas de validación y valores permitidos:**
-* `type` *(obligatorio)*: `"VACCIN
+Agrega una vacuna, des
 ... [TRUNCADO]

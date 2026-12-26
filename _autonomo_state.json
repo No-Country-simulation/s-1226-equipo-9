@@ -21,5 +21,6 @@
  "BE-021 - Gestionar planes nutricionales.",
  "BE-022 - Documentar el backend.",
  "BE-023 - Generacion de eventos y recordatorios.",
- "BE-024 - Calendario. GET /api/v1/calendar?startDate=&endDate="
+ "BE-024 - Calendario. GET /api/v1/calendar?startDate=&endDate=",
+ "mejora httpError.ts"
 ]
