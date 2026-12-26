@@ -14,7 +14,7 @@ export const getCalendar = async (req: Request, res: Response, next: NextFunctio
 
     const filteredEvents = events.filter(event => {
       const eventDate = new Date(event.date);
-      return eventDate >= new Date(String(startDate)) && eventDate <= new Date(String(endDate));
+      return eventDate >= new Date(startDate) && eventDate <= new Date(endDate);
     });
 
     filteredEvents.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -24,5 +24,4 @@ export const getCalendar = async (req: Request, res: Response, next: NextFunctio
     next(error);
   }
 };
-
 

@@ -1,19 +1,26 @@
-import { Pet } from '@prisma/client';
-import prisma from '../lib/prisma';
+import { PrismaClient } from '@prisma/client';
 
-export const getPets = async (userId: string): Promise<Pet[]> => {
-  return prisma.pet.findMany({
-    where: {
-      userId: userId,
-    },
+const prisma = new PrismaClient();
+
+export const createPet = async (petData: any) => {
+  return await prisma.pet.create({
+    data: petData,
   });
 };
 
-export const getPetById = async (userId: string, petId: string): Promise<Pet | null> => {
-  return prisma.pet.findFirst({
+export const updatePet = async (petId: string, petData: any) => {
+  return await prisma.pet.update({
     where: {
       id: petId,
-      userId: userId,
+    },
+    data: petData,
+  });
+};
+
+export const deletePet = async (petId: string) => {
+  return await prisma.pet.delete({
+    where: {
+      id: petId,
     },
   });
 };
