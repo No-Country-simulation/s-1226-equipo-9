@@ -23,7 +23,9 @@
  "BE-022 - Documentar el backend.",
  "BE-023 - Generacion de eventos y recordatorios.",
  "BE-024 - Calendario. GET /api/v1/calendar?startDate=&endDate=",
+ "MEJORA-ROJA: mejora index.ts",
  "mejora .eslintrc.js",
  "mejora Usamos una imagen base oficial de Node.js",
- "mejora httpError.ts"
+ "mejora httpError.ts",
+ "mejora index.ts"
 ]

@@ -34,6 +34,7 @@ s-1226-equipo-9/
     prisma/
       schema.prisma
       schema.prisma.bak
+      schema.prisma.pre_pw.bak
     src/
       app.ts
       app.ts.bak
@@ -49,14 +50,19 @@ s-1226-equipo-9/
         env.ts
         env.ts.bak
       controllers/
+        authController.ts
+        authController.ts.bak
+        authController.ts.pre_pw.bak
         calendarsController.ts
         calendarsController.ts.bak
+        calendarsController.ts.pre_fix3.bak
         eventsController.ts
         eventsController.ts.bak
         eventsController.ts.pre_final.bak
         petsController.ts
         petsController.ts.bak
         petsController.ts.pre_final.bak
+        petsController.ts.pre_fix3.bak
       lib/
         httpError.ts
         httpError.ts.bak
@@ -67,15 +73,18 @@ s-1226-equipo-9/
         authMiddleware.ts
         authMiddleware.ts.bak
       routes/
+        authRouter.ts
         calendarsRouter.ts
         calendarsRouter.ts.bak
         eventsRouter.ts
         eventsRouter.ts.bak
+        index.ts
         petsRouter.ts
         petsRouter.ts.bak
       services/
         eventsService.ts
         eventsService.ts.bak
+        eventsService.ts.pre_fix3.bak
         petsService.ts
         petsService.ts.bak
   docs/
@@ -277,6 +286,7 @@ model User {
   id    String  @id @default(uuid())
   name  String
   email String  @unique
+  password        String
   pets  Pet[]
 }
 
@@ -394,17 +404,5 @@ Crea un nuevo perfil de mascota.
   "photoUrl": "https://cloudinary.com"
 }
 ```
-* **Response (`201 Created`):** Objeto de la mascota creada con su `id`.
-
-### `PUT /pets/:id` & `DELETE /pets/:id`
-Actualiza o elimina una mascota específica.
-
----
-
-## 3. Registro de Salud (`/pets/:petId/health-records`)
-
-### `GET /pets/:petId/health-records`
-Lista el historial médico de una mascota (se puede filtrar por `?type=VACCINE`).
-
-### `POST /p
+* **Response (`201 Created`):** Objeto de la 
 ... [TRUNCADO]
