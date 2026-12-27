@@ -68,3 +68,23 @@ export interface DashboardSummary {
   totalPets: number;
   upcomingReminders: UpcomingReminder[];
 }
+
+export type ProfessionalType = "VETERINARIAN" | "CLINIC";
+
+export interface Professional {
+  id: string;
+  name: string;
+  type: ProfessionalType;
+  phone: string;
+  address: string;
+  email?: string | null;
+  website?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type ProfessionalPayload = Omit<
+  Professional,
+  "id" | "createdAt" | "updatedAt"
+>;

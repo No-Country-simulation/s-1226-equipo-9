@@ -28,6 +28,12 @@ const loadDashboardPlaceholder = async () => {
   return { Component: DashboardPlaceholder };
 };
 
+const loadProfessionalsPage = async () => {
+  const { ProfessionalsPage } =
+    await import("@/features/professionals/pages/ProfessionalsPage");
+  return { Component: ProfessionalsPage };
+};
+
 const loadPetsPage = async () => {
   const { PetsPage } = await import("@/features/pets/pages/PetsPage");
   return { Component: PetsPage };
@@ -96,6 +102,10 @@ export const router = createBrowserRouter([
                     Módulo de Calendario (en construcción)
                   </div>
                 ),
+              },
+              {
+                path: ROUTES.professionals,
+                lazy: loadProfessionalsPage,
               },
             ],
           },

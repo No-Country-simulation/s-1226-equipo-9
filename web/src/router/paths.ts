@@ -4,6 +4,7 @@ export const ROUTES = {
   register: "/register",
   dashboard: "/dashboard",
   pets: "/pets",
+  professionals: "/professionals",
   calendar: "/calendar",
   petDetail: "/pets/:id",
 } as const;
