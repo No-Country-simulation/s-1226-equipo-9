@@ -28,5 +28,6 @@
  "mejora Usamos una imagen base oficial de Node.js",
  "mejora eventsController.ts",
  "mejora httpError.ts",
- "mejora index.ts"
+ "mejora index.ts",
+ "mejora prisma.ts"
 ]
