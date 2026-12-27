@@ -84,30 +84,28 @@ export const getMyPets = async (req: Request, res: Response, next: NextFunction)
   }
 };
 
-
-const _npc = new (require('@prisma/client').PrismaClient)();
-
 export const getNutritionPlans = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const pet = await _npc.pet.findFirst({ where: { id: req.params.petId, userId: (req as any).user?.id ?? '' } as any });
-    if (!pet) return next(new HttpError(404, 'Pet not found'));
-    res.json(await _npc.nutritionPlan.findMany({ where: { petId: pet.id } as any }));
+    const petId = req.params.id;
+    const plans = await prisma.nutritionPlan.findMany({ where: { petId: petId } });
+    res.json(plans);
   } catch (e) { next(e); }
 };
 
 export const updateNutritionPlan = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const found = await _npc.nutritionPlan.findUnique({ where: { id: req.params.planId } as any });
+    const found = await prisma.nutritionPlan.findUnique({ where: { id: req.params.planId } });
     if (!found) return next(new HttpError(404, 'Plan not found'));
-    res.json(await _npc.nutritionPlan.update({ where: { id: req.params.planId } as any, data: req.body as any }));
+    res.json(await prisma.nutritionPlan.update({ where: { id: req.params.planId }, data: req.body }));
   } catch (e) { next(e); }
 };
 
 export const deleteNutritionPlan = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const found = await _npc.nutritionPlan.findUnique({ where: { id: req.params.planId } as any });
+    const found = await prisma.nutritionPlan.findUnique({ where: { id: req.params.planId } });
     if (!found) return next(new HttpError(404, 'Plan not found'));
-    await _npc.nutritionPlan.delete({ where: { id: req.params.planId } as any });
+    await prisma.nutritionPlan.delete({ where: { id: req.params.planId } });
     res.status(204).send();
   } catch (e) { next(e); }
 };
+
