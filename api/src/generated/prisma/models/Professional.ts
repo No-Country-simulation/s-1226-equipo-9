@@ -231,6 +231,7 @@ export type ProfessionalWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  appointments?: Prisma.AppointmentListRelationFilter
 }
 
 export type ProfessionalOrderByWithRelationInput = {
@@ -246,6 +247,7 @@ export type ProfessionalOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  appointments?: Prisma.AppointmentOrderByRelationAggregateInput
 }
 
 export type ProfessionalWhereUniqueInput = Prisma.AtLeast<{
@@ -264,6 +266,7 @@ export type ProfessionalWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  appointments?: Prisma.AppointmentListRelationFilter
 }, "id">
 
 export type ProfessionalOrderByWithAggregationInput = {
@@ -312,6 +315,7 @@ export type ProfessionalCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProfessionalsInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
 }
 
 export type ProfessionalUncheckedCreateInput = {
@@ -326,6 +330,7 @@ export type ProfessionalUncheckedCreateInput = {
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
 }
 
 export type ProfessionalUpdateInput = {
@@ -340,6 +345,7 @@ export type ProfessionalUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProfessionalsNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
 }
 
 export type ProfessionalUncheckedUpdateInput = {
@@ -354,6 +360,7 @@ export type ProfessionalUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
 }
 
 export type ProfessionalCreateManyInput = {
@@ -449,6 +456,11 @@ export type ProfessionalMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type ProfessionalNullableScalarRelationFilter = {
+  is?: Prisma.ProfessionalWhereInput | null
+  isNot?: Prisma.ProfessionalWhereInput | null
+}
+
 export type ProfessionalCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.ProfessionalCreateWithoutUserInput, Prisma.ProfessionalUncheckedCreateWithoutUserInput> | Prisma.ProfessionalCreateWithoutUserInput[] | Prisma.ProfessionalUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.ProfessionalCreateOrConnectWithoutUserInput | Prisma.ProfessionalCreateOrConnectWithoutUserInput[]
@@ -495,6 +507,22 @@ export type EnumProfessionalTypeFieldUpdateOperationsInput = {
   set?: $Enums.ProfessionalType
 }
 
+export type ProfessionalCreateNestedOneWithoutAppointmentsInput = {
+  create?: Prisma.XOR<Prisma.ProfessionalCreateWithoutAppointmentsInput, Prisma.ProfessionalUncheckedCreateWithoutAppointmentsInput>
+  connectOrCreate?: Prisma.ProfessionalCreateOrConnectWithoutAppointmentsInput
+  connect?: Prisma.ProfessionalWhereUniqueInput
+}
+
+export type ProfessionalUpdateOneWithoutAppointmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfessionalCreateWithoutAppointmentsInput, Prisma.ProfessionalUncheckedCreateWithoutAppointmentsInput>
+  connectOrCreate?: Prisma.ProfessionalCreateOrConnectWithoutAppointmentsInput
+  upsert?: Prisma.ProfessionalUpsertWithoutAppointmentsInput
+  disconnect?: Prisma.ProfessionalWhereInput | boolean
+  delete?: Prisma.ProfessionalWhereInput | boolean
+  connect?: Prisma.ProfessionalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfessionalUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.ProfessionalUpdateWithoutAppointmentsInput>, Prisma.ProfessionalUncheckedUpdateWithoutAppointmentsInput>
+}
+
 export type ProfessionalCreateWithoutUserInput = {
   id?: string
   name: string
@@ -506,6 +534,7 @@ export type ProfessionalCreateWithoutUserInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutProfessionalInput
 }
 
 export type ProfessionalUncheckedCreateWithoutUserInput = {
@@ -519,6 +548,7 @@ export type ProfessionalUncheckedCreateWithoutUserInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutProfessionalInput
 }
 
 export type ProfessionalCreateOrConnectWithoutUserInput = {
@@ -564,6 +594,78 @@ export type ProfessionalScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Professional"> | Date | string
 }
 
+export type ProfessionalCreateWithoutAppointmentsInput = {
+  id?: string
+  name: string
+  type: $Enums.ProfessionalType
+  phone: string
+  address: string
+  email?: string | null
+  website?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProfessionalsInput
+}
+
+export type ProfessionalUncheckedCreateWithoutAppointmentsInput = {
+  id?: string
+  name: string
+  type: $Enums.ProfessionalType
+  phone: string
+  address: string
+  email?: string | null
+  website?: string | null
+  notes?: string | null
+  userId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProfessionalCreateOrConnectWithoutAppointmentsInput = {
+  where: Prisma.ProfessionalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfessionalCreateWithoutAppointmentsInput, Prisma.ProfessionalUncheckedCreateWithoutAppointmentsInput>
+}
+
+export type ProfessionalUpsertWithoutAppointmentsInput = {
+  update: Prisma.XOR<Prisma.ProfessionalUpdateWithoutAppointmentsInput, Prisma.ProfessionalUncheckedUpdateWithoutAppointmentsInput>
+  create: Prisma.XOR<Prisma.ProfessionalCreateWithoutAppointmentsInput, Prisma.ProfessionalUncheckedCreateWithoutAppointmentsInput>
+  where?: Prisma.ProfessionalWhereInput
+}
+
+export type ProfessionalUpdateToOneWithWhereWithoutAppointmentsInput = {
+  where?: Prisma.ProfessionalWhereInput
+  data: Prisma.XOR<Prisma.ProfessionalUpdateWithoutAppointmentsInput, Prisma.ProfessionalUncheckedUpdateWithoutAppointmentsInput>
+}
+
+export type ProfessionalUpdateWithoutAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProfessionalTypeFieldUpdateOperationsInput | $Enums.ProfessionalType
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProfessionalsNestedInput
+}
+
+export type ProfessionalUncheckedUpdateWithoutAppointmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProfessionalTypeFieldUpdateOperationsInput | $Enums.ProfessionalType
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ProfessionalCreateManyUserInput = {
   id?: string
   name: string
@@ -588,6 +690,7 @@ export type ProfessionalUpdateWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUpdateManyWithoutProfessionalNestedInput
 }
 
 export type ProfessionalUncheckedUpdateWithoutUserInput = {
@@ -601,6 +704,7 @@ export type ProfessionalUncheckedUpdateWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutProfessionalNestedInput
 }
 
 export type ProfessionalUncheckedUpdateManyWithoutUserInput = {
@@ -617,6 +721,35 @@ export type ProfessionalUncheckedUpdateManyWithoutUserInput = {
 }
 
 
+/**
+ * Count Type ProfessionalCountOutputType
+ */
+
+export type ProfessionalCountOutputType = {
+  appointments: number
+}
+
+export type ProfessionalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  appointments?: boolean | ProfessionalCountOutputTypeCountAppointmentsArgs
+}
+
+/**
+ * ProfessionalCountOutputType without action
+ */
+export type ProfessionalCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProfessionalCountOutputType
+   */
+  select?: Prisma.ProfessionalCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ProfessionalCountOutputType without action
+ */
+export type ProfessionalCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppointmentWhereInput
+}
+
 
 export type ProfessionalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -631,6 +764,8 @@ export type ProfessionalSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  appointments?: boolean | Prisma.Professional$appointmentsArgs<ExtArgs>
+  _count?: boolean | Prisma.ProfessionalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["professional"]>
 
 export type ProfessionalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -680,6 +815,8 @@ export type ProfessionalSelectScalar = {
 export type ProfessionalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "type" | "phone" | "address" | "email" | "website" | "notes" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["professional"]>
 export type ProfessionalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  appointments?: boolean | Prisma.Professional$appointmentsArgs<ExtArgs>
+  _count?: boolean | Prisma.ProfessionalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProfessionalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -692,6 +829,7 @@ export type $ProfessionalPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "Professional"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    appointments: Prisma.$AppointmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1100,6 +1238,7 @@ readonly fields: ProfessionalFieldRefs;
 export interface Prisma__ProfessionalClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  appointments<T extends Prisma.Professional$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Professional$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1538,6 +1677,30 @@ export type ProfessionalDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Professionals to delete.
    */
   limit?: number
+}
+
+/**
+ * Professional.appointments
+ */
+export type Professional$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Appointment
+   */
+  select?: Prisma.AppointmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Appointment
+   */
+  omit?: Prisma.AppointmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppointmentInclude<ExtArgs> | null
+  where?: Prisma.AppointmentWhereInput
+  orderBy?: Prisma.AppointmentOrderByWithRelationInput | Prisma.AppointmentOrderByWithRelationInput[]
+  cursor?: Prisma.AppointmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
 }
 
 /**
