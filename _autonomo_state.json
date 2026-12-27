@@ -27,6 +27,7 @@
  "mejora .eslintrc.js",
  "mejora Usamos una imagen base oficial de Node.js",
  "mejora authMiddleware.ts",
+ "mejora authRouter.ts",
  "mejora eventsController.ts",
  "mejora httpError.ts",
  "mejora index.ts",
