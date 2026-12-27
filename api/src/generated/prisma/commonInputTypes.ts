@@ -297,6 +297,23 @@ export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
+export type EnumProfessionalTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfessionalType | Prisma.EnumProfessionalTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfessionalTypeFilter<$PrismaModel> | $Enums.ProfessionalType
+}
+
+export type EnumProfessionalTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfessionalType | Prisma.EnumProfessionalTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfessionalTypeWithAggregatesFilter<$PrismaModel> | $Enums.ProfessionalType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProfessionalTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProfessionalTypeFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -580,6 +597,23 @@ export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumProfessionalTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfessionalType | Prisma.EnumProfessionalTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfessionalTypeFilter<$PrismaModel> | $Enums.ProfessionalType
+}
+
+export type NestedEnumProfessionalTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfessionalType | Prisma.EnumProfessionalTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfessionalType[] | Prisma.ListEnumProfessionalTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfessionalTypeWithAggregatesFilter<$PrismaModel> | $Enums.ProfessionalType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProfessionalTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProfessionalTypeFilter<$PrismaModel>
 }
 
 

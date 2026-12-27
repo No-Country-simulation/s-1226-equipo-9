@@ -55,7 +55,8 @@ export const ModelName = {
   Pet: 'Pet',
   NutritionPlan: 'NutritionPlan',
   HealthRecord: 'HealthRecord',
-  PasswordResetToken: 'PasswordResetToken'
+  PasswordResetToken: 'PasswordResetToken',
+  Professional: 'Professional'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -147,6 +148,23 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const ProfessionalScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  type: 'type',
+  phone: 'phone',
+  address: 'address',
+  email: 'email',
+  website: 'website',
+  notes: 'notes',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfessionalScalarFieldEnum = (typeof ProfessionalScalarFieldEnum)[keyof typeof ProfessionalScalarFieldEnum]
 
 
 export const SortOrder = {
