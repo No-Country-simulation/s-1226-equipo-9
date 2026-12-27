@@ -74,6 +74,7 @@ s-1226-equipo-9/
         authMiddleware.ts.bak
       routes/
         authRouter.ts
+        authRouter.ts.bak
         calendarsRouter.ts
         calendarsRouter.ts.bak
         eventsRouter.ts
@@ -404,5 +405,5 @@ Crea un nuevo perfil de mascota.
   "photoUrl": "https://cloudinary.com"
 }
 ```
-* **Response (`201 Created`):** Objeto de la 
+* **Response (`201 
 ... [TRUNCADO]
