@@ -55,3 +55,36 @@ export function calculateAgeFromBirthDate(birthDateStr: string): {
     totalMonths: safeTotal,
   };
 }
+
+// Las fechas YYYY-MM-DD se interpretan en hora local: new Date("YYYY-MM-DD")
+// usa UTC y en América mostraría el día anterior.
+function parseDateOnly(date: string): Date {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** Formatea una fecha YYYY-MM-DD (ej. "18 nov 2026"). */
+export function formatDateOnly(date: string): string {
+  return new Intl.DateTimeFormat("es-MX", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(parseDateOnly(date));
+}
+
+/** Días desde hoy hasta una fecha YYYY-MM-DD; negativo si ya pasó. */
+export function getDaysUntil(date: string): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  // round: un cambio de horario puede hacer que un día dure 23 o 25 horas.
+  return Math.round(
+    (parseDateOnly(date).getTime() - today.getTime()) / 86_400_000,
+  );
+}
+
+export function formatDaysUntil(days: number): string {
+  if (days < 0) return "Vencida";
+  if (days === 0) return "Hoy";
+  if (days === 1) return "Mañana";
+  return `En ${days} días`;
+}
