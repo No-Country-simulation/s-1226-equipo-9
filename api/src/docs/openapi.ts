@@ -1,3 +1,55 @@
+import {
+  appointmentPaths,
+  appointmentSchemas,
+  appointmentResponses,
+} from './appointments.openapi.js';
+
+const professionalProperties = {
+  name: {
+    type: 'string',
+    minLength: 1,
+    maxLength: 150,
+    example: 'Dra. Laura Pérez',
+  },
+  type: {
+    $ref: '#/components/schemas/ProfessionalType',
+  },
+  phone: {
+    type: 'string',
+    minLength: 1,
+    maxLength: 40,
+    description: 'Teléfono con código de país, espacios, guiones o paréntesis.',
+    example: '+54 9 11 5555-1234',
+  },
+  address: {
+    type: 'string',
+    minLength: 1,
+    maxLength: 250,
+    example: 'Calle 10 456',
+  },
+  email: {
+    type: 'string',
+    format: 'email',
+    maxLength: 254,
+    nullable: true,
+    example: 'laura@example.com',
+  },
+  website: {
+    type: 'string',
+    format: 'uri',
+    maxLength: 2048,
+    nullable: true,
+    description: 'Sitio web con protocolo HTTP o HTTPS.',
+    example: 'https://example.com',
+  },
+  notes: {
+    type: 'string',
+    maxLength: 1000,
+    nullable: true,
+    example: 'Veterinaria de confianza',
+  },
+};
+
 export const openApiSpec = {
   openapi: '3.0.3',
 
@@ -5,30 +57,13 @@ export const openApiSpec = {
     title: 'Pet Health Tracker API',
     version: '1.0.0',
     description: `
-API REST de Pet Health Tracker.
+API REST para la gestión de mascotas, historial clínico,
+nutrición y profesionales veterinarios.
 
-Permite gestionar la salud, nutrición y seguimiento de mascotas.
+Los endpoints protegidos requieren autenticación mediante JWT Bearer.
 
 Base de API: /api/v1
-
-Seguridad:
-- Autenticación JWT Bearer en endpoints protegidos.
-- Validación de datos, bodies y parámetros UUID de ruta.
-- Verificación de propiedad por usuario en todos los recursos.
-- Limitación de solicitudes por dirección IP.
-- Restricción de orígenes mediante CORS.
-- Encabezados HTTP de seguridad mediante Helmet.
-- Límites de tamaño de solicitudes JSON (100kb) y archivos (5 MB fotos, 10 MB documentos).
-
-Respuestas de error transversales:
-- 400: datos o archivos inválidos.
-- 401: token ausente, inválido o expirado.
-- 404: recurso inexistente o ajeno (sin revelar cuál).
-- 413: solicitud o archivo demasiado grande.
-- 415: formato o codificación no admitidos.
-- 429: límite de solicitudes excedido (incluye Retry-After).
-- 500: error interno controlado.
-`,
+  `,
   },
 
   servers: [
@@ -59,9 +94,18 @@ Respuestas de error transversales:
       name: 'HealthRecords',
       description: 'Historial médico, vacunas, desparasitaciones y visitas',
     },
+    {
+      name: 'Professionals',
+      description: 'Gestión de profesionales y clínicas veterinarias',
+    },
+    {
+      name: 'Appointments',
+      description: 'Gestión de turnos veterinarios',
+    },
   ],
 
   paths: {
+    ...appointmentPaths,
     '/health': {
       get: {
         tags: ['Health'],
@@ -601,6 +645,198 @@ Respuestas de error transversales:
       },
     },
 
+    '/api/v1/professionals': {
+      get: {
+        tags: ['Professionals'],
+        summary: 'Listar profesionales y clínicas',
+        description:
+          'Obtiene los profesionales y clínicas veterinarias registrados por el usuario autenticado.',
+        operationId: 'getProfessionals',
+        security: [{ bearerAuth: [] }],
+
+        responses: {
+          '200': {
+            description: 'Listado de profesionales',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: {
+                    $ref: '#/components/schemas/Professional',
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      post: {
+        tags: ['Professionals'],
+        summary: 'Registrar profesional o clínica',
+        description:
+          'Registra un veterinario o clínica en la agenda privada del usuario autenticado.',
+        operationId: 'createProfessional',
+        security: [{ bearerAuth: [] }],
+
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/CreateProfessionalRequest',
+              },
+              example: {
+                name: 'Dra. Laura Pérez',
+                type: 'VETERINARIAN',
+                phone: '+54 9 11 5555-1234',
+                address: 'Calle 10 456',
+                email: 'laura@example.com',
+                website: null,
+                notes: 'Veterinaria de confianza',
+              },
+            },
+          },
+        },
+
+        responses: {
+          '201': {
+            description: 'Profesional registrado correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/Professional',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '413': {
+            $ref: '#/components/responses/PayloadTooLarge',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
+    '/api/v1/professionals/{id}': {
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          description: 'Identificador del profesional o clínica',
+          schema: {
+            type: 'string',
+            format: 'uuid',
+          },
+        },
+      ],
+
+      put: {
+        tags: ['Professionals'],
+        summary: 'Actualizar profesional o clínica',
+        description:
+          'Actualiza los datos de un profesional perteneciente al usuario autenticado. Los campos omitidos conservan su valor actual.',
+        operationId: 'updateProfessional',
+        security: [{ bearerAuth: [] }],
+
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/UpdateProfessionalRequest',
+              },
+              example: {
+                phone: '+54 9 11 5555-9876',
+                address: 'Calle 20 789',
+                notes: 'Nuevo domicilio',
+              },
+            },
+          },
+        },
+
+        responses: {
+          '200': {
+            description: 'Profesional actualizado correctamente',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/Professional',
+                },
+              },
+            },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/ProfessionalNotFound',
+          },
+          '413': {
+            $ref: '#/components/responses/PayloadTooLarge',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+
+      delete: {
+        tags: ['Professionals'],
+        summary: 'Eliminar profesional o clínica',
+        description:
+          'Elimina un profesional perteneciente a la agenda privada del usuario autenticado.',
+        operationId: 'deleteProfessional',
+        security: [{ bearerAuth: [] }],
+
+        responses: {
+          '204': {
+            description: 'Profesional eliminado correctamente',
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
+          },
+          '401': {
+            $ref: '#/components/responses/Unauthorized',
+          },
+          '404': {
+            $ref: '#/components/responses/ProfessionalNotFound',
+          },
+          '429': {
+            $ref: '#/components/responses/TooManyRequests',
+          },
+          '500': {
+            $ref: '#/components/responses/InternalServerError',
+          },
+        },
+      },
+    },
     '/api/v1/pets/{petId}/nutrition': {
       parameters: [
         {
@@ -1250,6 +1486,7 @@ Respuestas de error transversales:
     },
 
     schemas: {
+      ...appointmentSchemas,
       HealthResponse: {
         type: 'object',
         properties: {
@@ -1488,6 +1725,73 @@ Respuestas de error transversales:
             type: 'string',
             format: 'date-time',
           },
+          updatedAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+        },
+      },
+      ProfessionalType: {
+        type: 'string',
+        enum: ['VETERINARIAN', 'CLINIC'],
+        description: 'Tipo de profesional veterinario',
+        example: 'VETERINARIAN',
+      },
+
+      CreateProfessionalRequest: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name', 'type', 'phone', 'address'],
+        properties: {
+          ...professionalProperties,
+        },
+      },
+
+      UpdateProfessionalRequest: {
+        type: 'object',
+        additionalProperties: false,
+        minProperties: 1,
+        description:
+          'Los campos omitidos conservan su valor. Los campos opcionales pueden recibir null para eliminar su contenido.',
+        properties: {
+          ...professionalProperties,
+        },
+      },
+
+      Professional: {
+        type: 'object',
+        required: [
+          'id',
+          'userId',
+          'name',
+          'type',
+          'phone',
+          'address',
+          'email',
+          'website',
+          'notes',
+          'createdAt',
+          'updatedAt',
+        ],
+        properties: {
+          id: {
+            type: 'string',
+            format: 'uuid',
+          },
+
+          userId: {
+            type: 'string',
+            format: 'uuid',
+            description: 'Identificador del usuario propietario',
+          },
+
+          ...professionalProperties,
+
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+
           updatedAt: {
             type: 'string',
             format: 'date-time',
@@ -1842,6 +2146,7 @@ Respuestas de error transversales:
     },
 
     responses: {
+      ...appointmentResponses,
       ValidationError: {
         description: 'Los datos enviados no cumplen las validaciones.',
         content: {
@@ -1928,6 +2233,23 @@ Respuestas de error transversales:
               error: {
                 code: 'PET_NOT_FOUND',
                 message: 'Mascota no encontrada',
+              },
+            },
+          },
+        },
+      },
+      ProfessionalNotFound: {
+        description:
+          'El profesional no existe o no pertenece al usuario autenticado.',
+        content: {
+          'application/json': {
+            schema: {
+              $ref: '#/components/schemas/ErrorResponse',
+            },
+            example: {
+              error: {
+                code: 'PROFESSIONAL_NOT_FOUND',
+                message: 'Profesional no encontrado',
               },
             },
           },

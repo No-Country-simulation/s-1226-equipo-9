@@ -27,6 +27,7 @@ Este servicio proporciona la lógica de negocio, autenticación, persistencia de
 | Swagger / OpenAPI       | Documentación interactiva de la API     |
 | Vitest                  | Framework de pruebas automatizadas      |
 | Supertest               | Pruebas de endpoints HTTP               |
+| GitHub Actions          | Integración continua (CI)               |
 
 ---
 
@@ -290,6 +291,29 @@ Cuando se incorporen nuevos endpoints, actualizar también la documentación.
 
 ---
 
+## Gestión de profesionales y clínicas veterinarias
+
+El módulo permite registrar, consultar, actualizar y eliminar
+profesionales y clínicas veterinarias, proporcionando a cada
+usuario una agenda privada de contactos.
+
+### Características
+
+- Gestión de veterinarios y clínicas veterinarias.
+- Persistencia mediante Prisma ORM y PostgreSQL.
+- Validación de datos mediante Zod.
+- Autenticación JWT y control de propiedad de los recursos.
+- Aislamiento de información entre usuarios.
+- Integración prevista con el módulo de turnos veterinarios.
+- Documentación interactiva mediante Swagger.
+- Pruebas automatizadas con Vitest y Supertest.
+
+### Turnos veterinarios
+
+Gestión de citas veterinarias, asignación de profesionales
+y clínicas, reprogramación, cancelación y vinculación
+opcional con el historial clínico de las mascotas.
+
 ## 🧪 Testing y calidad de código
 
 El proyecto utiliza Vitest para pruebas automatizadas y Supertest para pruebas HTTP.
@@ -319,6 +343,33 @@ npm run format
 ```
 
 Las pruebas deben ejecutarse en un entorno aislado, sin depender de la base de datos de producción.
+
+---
+
+### Integración continua y despliegue continuo (CI/CD)
+
+El backend utiliza GitHub Actions para automatizar las
+verificaciones de calidad del código ante Pull Requests
+y cambios en las ramas develop y main.
+
+El pipeline ejecuta las siguientes etapas:
+
+- Configuración del entorno Node.js.
+- Instalación de dependencias mediante npm ci.
+- Generación de Prisma Client.
+- Análisis estático mediante ESLint.
+- Compilación de TypeScript.
+- Ejecución de pruebas automatizadas con Vitest y Supertest.
+
+Las verificaciones se ejecutan en un entorno aislado,
+sin utilizar credenciales de producción.
+
+El workflow se encuentra en:
+
+`.github/workflows/backend-ci.yml`
+
+Los resultados pueden consultarse desde la pestaña Actions
+del repositorio y en la sección Checks de cada Pull Request.
 
 ---
 
@@ -445,18 +496,18 @@ refactor(api): reorganizar servicios
 
 ### Variables de entorno de seguridad
 
-| Variable | Descripción |
-| --- | --- |
-| `FRONTEND_URL` | Origen principal permitido por CORS. |
-| `CORS_ORIGINS` | Lista separada por comas de orígenes adicionales (en producción, solo `https://`). |
-| `TRUST_PROXY` | Número de proxies confiables para resolver la IP del cliente (`0` en local). |
-| `JWT_SECRET` | Clave de firma con al menos 32 bytes. |
-| `JWT_EXPIRES_IN` | Vigencia del token entre `1m` y `1d` (por defecto `1d`). |
-| `RATE_LIMIT_API_MAX` | Solicitudes por IP cada 15 minutos para `/api/v1`. |
-| `RATE_LIMIT_LOGIN_MAX` | Límite para `POST /auth/login`. |
-| `RATE_LIMIT_REGISTER_MAX` | Límite para `POST /auth/register`. |
-| `RATE_LIMIT_FORGOT_MAX` | Límite para `POST /auth/forgot-password`. |
-| `RATE_LIMIT_RESET_MAX` | Límite para `POST /auth/reset-password`. |
+| Variable                  | Descripción                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| `FRONTEND_URL`            | Origen principal permitido por CORS.                                               |
+| `CORS_ORIGINS`            | Lista separada por comas de orígenes adicionales (en producción, solo `https://`). |
+| `TRUST_PROXY`             | Número de proxies confiables para resolver la IP del cliente (`0` en local).       |
+| `JWT_SECRET`              | Clave de firma con al menos 32 bytes.                                              |
+| `JWT_EXPIRES_IN`          | Vigencia del token entre `1m` y `1d` (por defecto `1d`).                           |
+| `RATE_LIMIT_API_MAX`      | Solicitudes por IP cada 15 minutos para `/api/v1`.                                 |
+| `RATE_LIMIT_LOGIN_MAX`    | Límite para `POST /auth/login`.                                                    |
+| `RATE_LIMIT_REGISTER_MAX` | Límite para `POST /auth/register`.                                                 |
+| `RATE_LIMIT_FORGOT_MAX`   | Límite para `POST /auth/forgot-password`.                                          |
+| `RATE_LIMIT_RESET_MAX`    | Límite para `POST /auth/reset-password`.                                           |
 
 La API valida todos los parámetros UUID de las rutas y responde con errores consistentes (`400`, `401`, `404`, `413`, `415`, `429` y `500`). Los detalles del contrato están en `docs/API_CONTRACT.md` y en Swagger (`/api-docs`).
 

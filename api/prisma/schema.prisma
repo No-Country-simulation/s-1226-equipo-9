@@ -23,6 +23,7 @@ model User {
 
   pets                Pet[]
   passwordResetTokens PasswordResetToken[]
+  professionals       Professional[]
 
   @@map("users")
 }
@@ -48,6 +49,18 @@ enum VisitReason {
   URGENCY
 }
 
+enum ProfessionalType {
+  VETERINARIAN
+  CLINIC
+}
+
+enum AppointmentStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+
 model Pet {
   id            String     @id @default(uuid())
   name          String
@@ -65,6 +78,7 @@ model Pet {
   updatedAt      DateTime        @updatedAt @map("updated_at")
   nutritionPlans NutritionPlan[]
   healthRecords  HealthRecord[]
+  appointments   Appointment[]
 
   @@index([userId])
   @@map("pets")
@@ -103,8 +117,9 @@ model HealthRecord {
   attachmentUrl      String?          @map("attachment_url")
   attachmentPublicId String?          @map("attachment_public_id")
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  appointment Appointment?
 
   @@index([petId])
   @@index([petId, type])
@@ -123,4 +138,52 @@ model PasswordResetToken {
 
   @@index([userId, expiresAt])
   @@map("password_reset_tokens")
+}
+
+model Professional {
+  id      String           @id @default(uuid())
+  name    String
+  type    ProfessionalType
+  phone   String
+  address String
+  email   String?
+  website String?
+  notes   String?
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  appointments Appointment[]
+
+  @@index([userId])
+  @@map("professionals")
+}
+
+model Appointment {
+  id String @id @default(uuid())
+
+  petId String @map("pet_id")
+  pet   Pet    @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  professionalId String?       @map("professional_id")
+  professional   Professional? @relation(fields: [professionalId], references: [id], onDelete: SetNull)
+
+  title                String
+  scheduledAt          DateTime          @map("scheduled_at") @db.Timestamptz(3)
+  status               AppointmentStatus @default(PENDING)
+  notes                String?
+  professionalSnapshot Json?             @map("professional_snapshot")
+
+  healthRecordId String?       @unique @map("health_record_id")
+  healthRecord   HealthRecord? @relation(fields: [healthRecordId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([petId, scheduledAt])
+  @@index([professionalId])
+  @@index([status, scheduledAt])
+  @@map("appointments")
 }

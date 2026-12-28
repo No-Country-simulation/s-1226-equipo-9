@@ -247,6 +247,7 @@ export type HealthRecordWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   pet?: Prisma.XOR<Prisma.PetScalarRelationFilter, Prisma.PetWhereInput>
+  appointment?: Prisma.XOR<Prisma.AppointmentNullableScalarRelationFilter, Prisma.AppointmentWhereInput> | null
 }
 
 export type HealthRecordOrderByWithRelationInput = {
@@ -264,6 +265,7 @@ export type HealthRecordOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   pet?: Prisma.PetOrderByWithRelationInput
+  appointment?: Prisma.AppointmentOrderByWithRelationInput
 }
 
 export type HealthRecordWhereUniqueInput = Prisma.AtLeast<{
@@ -284,6 +286,7 @@ export type HealthRecordWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
   pet?: Prisma.XOR<Prisma.PetScalarRelationFilter, Prisma.PetWhereInput>
+  appointment?: Prisma.XOR<Prisma.AppointmentNullableScalarRelationFilter, Prisma.AppointmentWhereInput> | null
 }, "id">
 
 export type HealthRecordOrderByWithAggregationInput = {
@@ -338,6 +341,7 @@ export type HealthRecordCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pet: Prisma.PetCreateNestedOneWithoutHealthRecordsInput
+  appointment?: Prisma.AppointmentCreateNestedOneWithoutHealthRecordInput
 }
 
 export type HealthRecordUncheckedCreateInput = {
@@ -354,6 +358,7 @@ export type HealthRecordUncheckedCreateInput = {
   attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  appointment?: Prisma.AppointmentUncheckedCreateNestedOneWithoutHealthRecordInput
 }
 
 export type HealthRecordUpdateInput = {
@@ -370,6 +375,7 @@ export type HealthRecordUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pet?: Prisma.PetUpdateOneRequiredWithoutHealthRecordsNestedInput
+  appointment?: Prisma.AppointmentUpdateOneWithoutHealthRecordNestedInput
 }
 
 export type HealthRecordUncheckedUpdateInput = {
@@ -386,6 +392,7 @@ export type HealthRecordUncheckedUpdateInput = {
   attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointment?: Prisma.AppointmentUncheckedUpdateOneWithoutHealthRecordNestedInput
 }
 
 export type HealthRecordCreateManyInput = {
@@ -493,6 +500,11 @@ export type HealthRecordMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type HealthRecordNullableScalarRelationFilter = {
+  is?: Prisma.HealthRecordWhereInput | null
+  isNot?: Prisma.HealthRecordWhereInput | null
+}
+
 export type HealthRecordCreateNestedManyWithoutPetInput = {
   create?: Prisma.XOR<Prisma.HealthRecordCreateWithoutPetInput, Prisma.HealthRecordUncheckedCreateWithoutPetInput> | Prisma.HealthRecordCreateWithoutPetInput[] | Prisma.HealthRecordUncheckedCreateWithoutPetInput[]
   connectOrCreate?: Prisma.HealthRecordCreateOrConnectWithoutPetInput | Prisma.HealthRecordCreateOrConnectWithoutPetInput[]
@@ -547,6 +559,22 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }
 
+export type HealthRecordCreateNestedOneWithoutAppointmentInput = {
+  create?: Prisma.XOR<Prisma.HealthRecordCreateWithoutAppointmentInput, Prisma.HealthRecordUncheckedCreateWithoutAppointmentInput>
+  connectOrCreate?: Prisma.HealthRecordCreateOrConnectWithoutAppointmentInput
+  connect?: Prisma.HealthRecordWhereUniqueInput
+}
+
+export type HealthRecordUpdateOneWithoutAppointmentNestedInput = {
+  create?: Prisma.XOR<Prisma.HealthRecordCreateWithoutAppointmentInput, Prisma.HealthRecordUncheckedCreateWithoutAppointmentInput>
+  connectOrCreate?: Prisma.HealthRecordCreateOrConnectWithoutAppointmentInput
+  upsert?: Prisma.HealthRecordUpsertWithoutAppointmentInput
+  disconnect?: Prisma.HealthRecordWhereInput | boolean
+  delete?: Prisma.HealthRecordWhereInput | boolean
+  connect?: Prisma.HealthRecordWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HealthRecordUpdateToOneWithWhereWithoutAppointmentInput, Prisma.HealthRecordUpdateWithoutAppointmentInput>, Prisma.HealthRecordUncheckedUpdateWithoutAppointmentInput>
+}
+
 export type HealthRecordCreateWithoutPetInput = {
   id?: string
   type: $Enums.HealthRecordType
@@ -560,6 +588,7 @@ export type HealthRecordCreateWithoutPetInput = {
   attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  appointment?: Prisma.AppointmentCreateNestedOneWithoutHealthRecordInput
 }
 
 export type HealthRecordUncheckedCreateWithoutPetInput = {
@@ -575,6 +604,7 @@ export type HealthRecordUncheckedCreateWithoutPetInput = {
   attachmentPublicId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  appointment?: Prisma.AppointmentUncheckedCreateNestedOneWithoutHealthRecordInput
 }
 
 export type HealthRecordCreateOrConnectWithoutPetInput = {
@@ -622,6 +652,86 @@ export type HealthRecordScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"HealthRecord"> | Date | string
 }
 
+export type HealthRecordCreateWithoutAppointmentInput = {
+  id?: string
+  type: $Enums.HealthRecordType
+  title: string
+  visitReason?: $Enums.VisitReason | null
+  dosage?: string | null
+  appliedDate: Date | string
+  nextDueDate?: Date | string | null
+  notes?: string | null
+  attachmentUrl?: string | null
+  attachmentPublicId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pet: Prisma.PetCreateNestedOneWithoutHealthRecordsInput
+}
+
+export type HealthRecordUncheckedCreateWithoutAppointmentInput = {
+  id?: string
+  petId: string
+  type: $Enums.HealthRecordType
+  title: string
+  visitReason?: $Enums.VisitReason | null
+  dosage?: string | null
+  appliedDate: Date | string
+  nextDueDate?: Date | string | null
+  notes?: string | null
+  attachmentUrl?: string | null
+  attachmentPublicId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type HealthRecordCreateOrConnectWithoutAppointmentInput = {
+  where: Prisma.HealthRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.HealthRecordCreateWithoutAppointmentInput, Prisma.HealthRecordUncheckedCreateWithoutAppointmentInput>
+}
+
+export type HealthRecordUpsertWithoutAppointmentInput = {
+  update: Prisma.XOR<Prisma.HealthRecordUpdateWithoutAppointmentInput, Prisma.HealthRecordUncheckedUpdateWithoutAppointmentInput>
+  create: Prisma.XOR<Prisma.HealthRecordCreateWithoutAppointmentInput, Prisma.HealthRecordUncheckedCreateWithoutAppointmentInput>
+  where?: Prisma.HealthRecordWhereInput
+}
+
+export type HealthRecordUpdateToOneWithWhereWithoutAppointmentInput = {
+  where?: Prisma.HealthRecordWhereInput
+  data: Prisma.XOR<Prisma.HealthRecordUpdateWithoutAppointmentInput, Prisma.HealthRecordUncheckedUpdateWithoutAppointmentInput>
+}
+
+export type HealthRecordUpdateWithoutAppointmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumHealthRecordTypeFieldUpdateOperationsInput | $Enums.HealthRecordType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  visitReason?: Prisma.NullableEnumVisitReasonFieldUpdateOperationsInput | $Enums.VisitReason | null
+  dosage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appliedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pet?: Prisma.PetUpdateOneRequiredWithoutHealthRecordsNestedInput
+}
+
+export type HealthRecordUncheckedUpdateWithoutAppointmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  petId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumHealthRecordTypeFieldUpdateOperationsInput | $Enums.HealthRecordType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  visitReason?: Prisma.NullableEnumVisitReasonFieldUpdateOperationsInput | $Enums.VisitReason | null
+  dosage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appliedDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  nextDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type HealthRecordCreateManyPetInput = {
   id?: string
   type: $Enums.HealthRecordType
@@ -650,6 +760,7 @@ export type HealthRecordUpdateWithoutPetInput = {
   attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointment?: Prisma.AppointmentUpdateOneWithoutHealthRecordNestedInput
 }
 
 export type HealthRecordUncheckedUpdateWithoutPetInput = {
@@ -665,6 +776,7 @@ export type HealthRecordUncheckedUpdateWithoutPetInput = {
   attachmentPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  appointment?: Prisma.AppointmentUncheckedUpdateOneWithoutHealthRecordNestedInput
 }
 
 export type HealthRecordUncheckedUpdateManyWithoutPetInput = {
@@ -699,6 +811,7 @@ export type HealthRecordSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   pet?: boolean | Prisma.PetDefaultArgs<ExtArgs>
+  appointment?: boolean | Prisma.HealthRecord$appointmentArgs<ExtArgs>
 }, ExtArgs["result"]["healthRecord"]>
 
 export type HealthRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -754,6 +867,7 @@ export type HealthRecordSelectScalar = {
 export type HealthRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "petId" | "type" | "title" | "visitReason" | "dosage" | "appliedDate" | "nextDueDate" | "notes" | "attachmentUrl" | "attachmentPublicId" | "createdAt" | "updatedAt", ExtArgs["result"]["healthRecord"]>
 export type HealthRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pet?: boolean | Prisma.PetDefaultArgs<ExtArgs>
+  appointment?: boolean | Prisma.HealthRecord$appointmentArgs<ExtArgs>
 }
 export type HealthRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pet?: boolean | Prisma.PetDefaultArgs<ExtArgs>
@@ -766,6 +880,7 @@ export type $HealthRecordPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "HealthRecord"
   objects: {
     pet: Prisma.$PetPayload<ExtArgs>
+    appointment: Prisma.$AppointmentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1176,6 +1291,7 @@ readonly fields: HealthRecordFieldRefs;
 export interface Prisma__HealthRecordClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   pet<T extends Prisma.PetDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PetDefaultArgs<ExtArgs>>): Prisma.Prisma__PetClient<runtime.Types.Result.GetResult<Prisma.$PetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  appointment<T extends Prisma.HealthRecord$appointmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HealthRecord$appointmentArgs<ExtArgs>>): Prisma.Prisma__AppointmentClient<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1616,6 +1732,25 @@ export type HealthRecordDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many HealthRecords to delete.
    */
   limit?: number
+}
+
+/**
+ * HealthRecord.appointment
+ */
+export type HealthRecord$appointmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Appointment
+   */
+  select?: Prisma.AppointmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Appointment
+   */
+  omit?: Prisma.AppointmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppointmentInclude<ExtArgs> | null
+  where?: Prisma.AppointmentWhereInput
 }
 
 /**

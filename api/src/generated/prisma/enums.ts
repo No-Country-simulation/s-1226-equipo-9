@@ -46,3 +46,21 @@ export const VisitReason = {
 } as const
 
 export type VisitReason = (typeof VisitReason)[keyof typeof VisitReason]
+
+
+export const ProfessionalType = {
+  VETERINARIAN: 'VETERINARIAN',
+  CLINIC: 'CLINIC'
+} as const
+
+export type ProfessionalType = (typeof ProfessionalType)[keyof typeof ProfessionalType]
+
+
+export const AppointmentStatus = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  RESCHEDULED: 'RESCHEDULED'
+} as const
+
+export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus]
