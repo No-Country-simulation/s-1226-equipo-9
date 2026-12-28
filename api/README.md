@@ -27,6 +27,7 @@ Este servicio proporciona la lógica de negocio, autenticación, persistencia de
 | Swagger / OpenAPI       | Documentación interactiva de la API     |
 | Vitest                  | Framework de pruebas automatizadas      |
 | Supertest               | Pruebas de endpoints HTTP               |
+| GitHub Actions          | Integración continua (CI)               |
 
 ---
 
@@ -336,6 +337,33 @@ npm run format
 ```
 
 Las pruebas deben ejecutarse en un entorno aislado, sin depender de la base de datos de producción.
+
+---
+
+### Integración continua y despliegue continuo (CI/CD)
+
+El backend utiliza GitHub Actions para automatizar las
+verificaciones de calidad del código ante Pull Requests
+y cambios en las ramas develop y main.
+
+El pipeline ejecuta las siguientes etapas:
+
+- Configuración del entorno Node.js.
+- Instalación de dependencias mediante npm ci.
+- Generación de Prisma Client.
+- Análisis estático mediante ESLint.
+- Compilación de TypeScript.
+- Ejecución de pruebas automatizadas con Vitest y Supertest.
+
+Las verificaciones se ejecutan en un entorno aislado,
+sin utilizar credenciales de producción.
+
+El workflow se encuentra en:
+
+`.github/workflows/backend-ci.yml`
+
+Los resultados pueden consultarse desde la pestaña Actions
+del repositorio y en la sección Checks de cada Pull Request.
 
 ---
 
