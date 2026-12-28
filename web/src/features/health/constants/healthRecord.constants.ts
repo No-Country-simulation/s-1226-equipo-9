@@ -19,3 +19,47 @@ export const VISIT_REASON_LABELS: Record<VisitReason, string> = {
   SURGERY: 'Cirugía',
   URGENCY: 'Urgencia',
 };
+
+export const HEALTH_RECORD_FILTERS: {
+  label: string;
+  type?: HealthRecordType;
+}[] = [
+  { label: 'Todos' },
+  { label: 'Vacunas', type: 'VACCINE' },
+  { label: 'Desparasitaciones', type: 'DEWORMING' },
+  { label: 'Visitas veterinarias', type: 'VET_VISIT' },
+];
+
+interface HealthRecordFormCopy {
+  title: string;
+  titlePlaceholder: string;
+  appliedDate: string;
+  nextDueDate: string;
+}
+
+export const HEALTH_RECORD_FORM_COPY: Record<
+  HealthRecordType,
+  HealthRecordFormCopy
+> = {
+  VACCINE: {
+    title: 'Nombre de la vacuna *',
+    titlePlaceholder: 'Ej. Rabia (Nobivac)',
+    appliedDate: 'Fecha de aplicación *',
+    nextDueDate: 'Próximo refuerzo (opcional)',
+  },
+  DEWORMING: {
+    title: 'Producto *',
+    titlePlaceholder: 'Ej. Drontal Plus',
+    appliedDate: 'Fecha de aplicación *',
+    nextDueDate: 'Próxima dosis (opcional)',
+  },
+  VET_VISIT: {
+    title: 'Título de la visita *',
+    titlePlaceholder: 'Ej. Revisión anual',
+    appliedDate: 'Fecha de la visita *',
+    nextDueDate: 'Próximo control (opcional)',
+  },
+};
+
+export const ATTACHMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;

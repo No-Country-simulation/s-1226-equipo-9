@@ -88,3 +88,11 @@ export function formatDaysUntil(days: number): string {
   if (days === 1) return "Mañana";
   return `En ${days} días`;
 }
+
+/** Fecha local de hoy como YYYY-MM-DD (toISOString usaría la fecha UTC). */
+export function getTodayDateOnly(): string {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${today.getFullYear()}-${month}-${day}`;
+}

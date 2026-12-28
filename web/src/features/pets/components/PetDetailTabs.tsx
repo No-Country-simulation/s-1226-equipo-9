@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { CalendarDays, HeartPulse, UtensilsCrossed } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { HealthRecordsSection } from '@/features/health/components/HealthRecordsSection';
 
 export type PetDetailTabKey = 'salud' | 'nutricion' | 'calendario';
 
 interface PetDetailTabsProps {
+  petId: string;
   petName: string;
 }
 
@@ -13,9 +15,6 @@ const TABS = [
     key: 'salud' as const,
     label: 'Salud',
     icon: HeartPulse,
-    title: 'Historial médico',
-    getDescription: (name: string) =>
-      `Aquí se mostrarán las vacunas, desparasitaciones y visitas veterinarias de ${name}.`,
   },
   {
     key: 'nutricion' as const,
@@ -35,7 +34,7 @@ const TABS = [
   },
 ];
 
-export function PetDetailTabs({ petName }: PetDetailTabsProps) {
+export function PetDetailTabs({ petId, petName }: PetDetailTabsProps) {
   const [activeTab, setActiveTab] = useState<PetDetailTabKey>('salud');
   const current = TABS.find((t) => t.key === activeTab) ?? TABS[0];
   const CurrentIcon = current.icon;
@@ -78,11 +77,15 @@ export function PetDetailTabs({ petName }: PetDetailTabsProps) {
         aria-labelledby={`pet-tab-${current.key}`}
         data-testid={`pet-panel-${current.key}`}
       >
-        <EmptyState
-          icon={<CurrentIcon className="size-8" />}
-          title={current.title}
-          description={current.getDescription(petName)}
-        />
+        {current.key === 'salud' ? (
+          <HealthRecordsSection petId={petId} petName={petName} />
+        ) : (
+          <EmptyState
+            icon={<CurrentIcon className="size-8" />}
+            title={current.title}
+            description={current.getDescription(petName)}
+          />
+        )}
       </div>
     </div>
   );

@@ -52,7 +52,7 @@ export function PetDetailPage() {
         onDelete={handleDelete}
       />
 
-      <PetDetailTabs petName={pet.name} />
+      <PetDetailTabs petId={pet.id} petName={pet.name} />
 
       <PetFormModal
         isOpen={isEditOpen}
