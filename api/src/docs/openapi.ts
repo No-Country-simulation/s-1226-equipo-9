@@ -1,3 +1,9 @@
+import {
+  appointmentPaths,
+  appointmentSchemas,
+  appointmentResponses,
+} from './appointments.openapi.js';
+
 const professionalProperties = {
   name: {
     type: 'string',
@@ -92,9 +98,14 @@ Base de API: /api/v1
       name: 'Professionals',
       description: 'Gestión de profesionales y clínicas veterinarias',
     },
+    {
+      name: 'Appointments',
+      description: 'Gestión de turnos veterinarios',
+    },
   ],
 
   paths: {
+    ...appointmentPaths,
     '/health': {
       get: {
         tags: ['Health'],
@@ -1475,6 +1486,7 @@ Base de API: /api/v1
     },
 
     schemas: {
+      ...appointmentSchemas,
       HealthResponse: {
         type: 'object',
         properties: {
@@ -2134,6 +2146,7 @@ Base de API: /api/v1
     },
 
     responses: {
+      ...appointmentResponses,
       ValidationError: {
         description: 'Los datos enviados no cumplen las validaciones.',
         content: {
