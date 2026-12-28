@@ -108,7 +108,14 @@ function CardActions({ appointment, onAction }: AppointmentCardProps) {
     onAction({ action, appointment });
 
   return (
-    <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+    <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-3">
+      <Button
+        size="sm"
+        onClick={open('COMPLETE')}
+        aria-label={`Completar ${appointment.title}`}
+      >
+        Completar
+      </Button>
       <Button
         variant="outline"
         size="sm"

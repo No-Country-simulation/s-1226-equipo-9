@@ -9,7 +9,7 @@ interface SelectFieldProps extends ComponentProps<'select'> {
   label: string;
   options: SelectOption[];
   /** Opción vacía que encabeza la lista. */
-  emptyOption: ReactNode;
+  emptyOption?: ReactNode;
   error?: string;
   hint?: ReactNode;
 }

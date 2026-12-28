@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '@/types/api';
+import type { AppointmentStatus, VisitReason } from '@/types/api';
 import type { AppointmentView } from '../types/appointment.types';
 
 export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
@@ -14,6 +14,13 @@ export const APPOINTMENT_STATUS_VARIANTS = {
   COMPLETED: 'default',
   CANCELLED: 'outline',
 } as const satisfies Record<AppointmentStatus, string>;
+
+export const VISIT_REASON_OPTIONS: { id: VisitReason; name: string }[] = [
+  { id: 'GENERAL', name: 'Consulta general' },
+  { id: 'FOLLOW_UP', name: 'Seguimiento' },
+  { id: 'SURGERY', name: 'Cirugía' },
+  { id: 'URGENCY', name: 'Urgencia' },
+];
 
 interface AppointmentViewOption {
   value: AppointmentView;

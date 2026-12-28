@@ -8,6 +8,7 @@ import { AppointmentCard } from './AppointmentCard';
 import { AppointmentFilters } from './AppointmentFilters';
 import { AppointmentFormModal } from './AppointmentFormModal';
 import { CancelAppointmentDialog } from './CancelAppointmentDialog';
+import { CompleteAppointmentModal } from './CompleteAppointmentModal';
 import { NoPetsState } from './NoPetsState';
 import { RescheduleAppointmentModal } from './RescheduleAppointmentModal';
 
@@ -16,7 +17,7 @@ function AppointmentsLoading() {
     <div
       role="status"
       aria-label="Cargando turnos"
-      className="grid gap-3 md:grid-cols-2"
+      className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
     >
       <Skeleton className="h-44 w-full rounded-2xl" />
       <Skeleton className="h-44 w-full rounded-2xl" />
@@ -55,6 +56,9 @@ function ActiveDialog({ dialog, onClose }: ActiveDialogProps) {
   const props = { appointment: dialog.appointment, onClose };
 
   if (dialog.action === 'EDIT') return <AppointmentFormModal {...props} />;
+  if (dialog.action === 'COMPLETE') {
+    return <CompleteAppointmentModal {...props} />;
+  }
   if (dialog.action === 'RESCHEDULE') {
     return <RescheduleAppointmentModal {...props} />;
   }
@@ -105,7 +109,7 @@ function AppointmentsContent() {
           }
         />
       ) : (
-        <ul className="grid items-start gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {appointments.map((appointment) => (
             <AppointmentCard
               key={appointment.id}

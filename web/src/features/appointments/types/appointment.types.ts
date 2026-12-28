@@ -33,7 +33,11 @@ export type UpdateAppointmentStatusPayload =
       healthRecord?: AppointmentVisitPayload;
     };
 
-export type AppointmentAction = 'EDIT' | 'RESCHEDULE' | 'CANCEL';
+export type AppointmentAction =
+  | 'EDIT'
+  | 'COMPLETE'
+  | 'RESCHEDULE'
+  | 'CANCEL';
 
 /** Acción abierta sobre un turno del listado. */
 export interface AppointmentDialog {

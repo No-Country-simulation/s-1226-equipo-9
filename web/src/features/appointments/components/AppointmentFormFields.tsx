@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { Input } from '@/components/ui';
@@ -7,6 +7,7 @@ import { ROUTES } from '@/router/paths';
 import { usePetStore } from '@/store/petStore';
 import type { Appointment } from '@/types/api';
 import type { AppointmentFormValues } from '../schemas/appointment.schema';
+import { NotesField } from './NotesField';
 import { ScheduleFields } from './ScheduleFields';
 import { SelectField, type SelectOption } from './SelectField';
 
@@ -69,35 +70,6 @@ function ProfessionalField({ appointment }: AppointmentFormFieldsProps) {
   );
 }
 
-function NotesField() {
-  const id = useId();
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<AppointmentFormValues>();
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        Notas (opcional)
-      </label>
-      <textarea
-        id={id}
-        rows={3}
-        placeholder="Ej. Llevar la cartilla de vacunas"
-        aria-invalid={Boolean(errors.notes)}
-        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        {...register('notes')}
-      />
-      {errors.notes && (
-        <p role="alert" className="text-xs font-medium text-destructive">
-          {errors.notes.message}
-        </p>
-      )}
-    </div>
-  );
-}
-
 export function AppointmentFormFields({
   appointment,
 }: AppointmentFormFieldsProps) {
@@ -131,7 +103,12 @@ export function AppointmentFormFields({
 
       <ScheduleFields />
       <ProfessionalField appointment={appointment} />
-      <NotesField />
+      <NotesField
+        label="Notas (opcional)"
+        placeholder="Ej. Llevar la cartilla de vacunas"
+        error={errors.notes?.message}
+        {...register('notes')}
+      />
     </>
   );
 }
