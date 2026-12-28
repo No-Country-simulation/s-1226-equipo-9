@@ -3,6 +3,10 @@ import {
   appointmentSchemas,
   appointmentResponses,
 } from './appointments.openapi.js';
+import {
+  calendarPaths,
+  calendarSchemas,
+} from './calendar.openapi.js';
 
 const professionalProperties = {
   name: {
@@ -107,10 +111,15 @@ Base de API: /api/v1
       description:
         'Eventos y recordatorios unificados de registros médicos, turnos y nutrición',
     },
+    {
+      name: 'Calendar',
+      description: 'Consulta de eventos del calendario',
+},
   ],
 
   paths: {
     ...appointmentPaths,
+    ...calendarPaths,
     '/health': {
       get: {
         tags: ['Health'],
@@ -1623,6 +1632,7 @@ Base de API: /api/v1
 
     schemas: {
       ...appointmentSchemas,
+      ...calendarSchemas,
       HealthResponse: {
         type: 'object',
         properties: {
