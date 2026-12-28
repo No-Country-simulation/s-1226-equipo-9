@@ -17,10 +17,10 @@ function AppointmentsLoading() {
     <div
       role="status"
       aria-label="Cargando turnos"
-      className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+      className="grid gap-3"
     >
-      <Skeleton className="h-44 w-full rounded-2xl" />
-      <Skeleton className="h-44 w-full rounded-2xl" />
+      <Skeleton className="h-28 w-full rounded-2xl" />
+      <Skeleton className="h-28 w-full rounded-2xl" />
     </div>
   );
 }
@@ -109,11 +109,12 @@ function AppointmentsContent() {
           }
         />
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-3">
           {appointments.map((appointment) => (
             <AppointmentCard
               key={appointment.id}
               appointment={appointment}
+              pet={section.pets.find(({ id }) => id === appointment.petId)}
               onAction={section.openDialog}
             />
           ))}

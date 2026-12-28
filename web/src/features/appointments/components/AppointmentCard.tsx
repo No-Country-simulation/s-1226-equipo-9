@@ -1,15 +1,7 @@
-import {
-  CalendarClock,
-  ClipboardCheck,
-  MapPin,
-  PawPrint,
-  Pencil,
-  Phone,
-  Stethoscope,
-} from 'lucide-react';
-import type { Appointment, AppointmentProfessional } from '@/types/api';
+import { Check, ClipboardCheck, Pencil } from 'lucide-react';
+import type { Appointment, Pet } from '@/types/api';
 import { Badge, Button } from '@/components/ui';
-import { formatDateTime } from '@/utils/formatters';
+import { formatRelativeDay, formatTime } from '@/utils/formatters';
 import {
   APPOINTMENT_STATUS_LABELS,
   APPOINTMENT_STATUS_VARIANTS,
@@ -18,48 +10,16 @@ import type {
   AppointmentAction,
   AppointmentDialog,
 } from '../types/appointment.types';
+import { AppointmentDay } from './AppointmentDay';
+import { AppointmentMoreMenu } from './AppointmentMoreMenu';
+import { AppointmentProfessionalInfo } from './AppointmentProfessionalInfo';
+import { PetAvatar } from './PetAvatar';
 
 interface AppointmentCardProps {
   appointment: Appointment;
+  /** Datos completos de la mascota, para mostrar su foto o especie. */
+  pet?: Pet;
   onAction: (dialog: AppointmentDialog) => void;
-}
-
-interface ProfessionalInfoProps {
-  professional: AppointmentProfessional;
-  isRemoved: boolean;
-}
-
-function ProfessionalInfo({ professional, isRemoved }: ProfessionalInfoProps) {
-  return (
-    <div
-      data-testid="appointment-professional"
-      className="flex flex-col gap-1.5 border-t border-border pt-3 text-sm wrap-anywhere"
-    >
-      <p className="flex items-start gap-1.5 font-medium">
-        <Stethoscope
-          className="mt-0.5 size-4 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        {professional.name}
-      </p>
-      <a
-        href={`tel:${professional.phone.replace(/[^+\d]/g, '')}`}
-        className="flex items-start gap-1.5 self-start rounded-md text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Phone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {professional.phone}
-      </a>
-      <p className="flex items-start gap-1.5 text-muted-foreground">
-        <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {professional.address}
-      </p>
-      {isRemoved && (
-        <p className="text-xs text-muted-foreground">
-          Ya no está en tu lista de profesionales.
-        </p>
-      )}
-    </div>
-  );
 }
 
 /** La API solo permite modificar turnos pendientes o reprogramados. */
@@ -70,115 +30,120 @@ const isOverdue = (appointment: Appointment): boolean =>
   isActive(appointment) &&
   new Date(appointment.scheduledAt).getTime() < Date.now();
 
-function CardHeader({ appointment, onAction }: AppointmentCardProps) {
-  const { status, title, pet } = appointment;
+function CardSummary({
+  appointment,
+  pet,
+}: Pick<AppointmentCardProps, 'appointment' | 'pet'>) {
+  const { status, title, scheduledAt } = appointment;
+  const active = isActive(appointment);
+  const overdue = isOverdue(appointment);
+  const dayTone = overdue
+    ? 'bg-alert-soft text-alert-foreground'
+    : active
+      ? 'bg-primary-soft text-accent-foreground'
+      : 'bg-muted text-foreground';
 
   return (
-    <div className="flex items-start justify-between gap-2">
+    <div className="flex items-center gap-4">
+      <AppointmentDay scheduledAt={scheduledAt} className={dayTone} />
+      <PetAvatar pet={pet} />
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 className="text-xl leading-tight font-bold wrap-anywhere">
+            {appointment.pet.name}
+          </h3>
           <Badge variant={APPOINTMENT_STATUS_VARIANTS[status]}>
             {APPOINTMENT_STATUS_LABELS[status]}
           </Badge>
-          {isOverdue(appointment) && <Badge variant="danger">Vencido</Badge>}
-          <span className="flex items-center gap-1 text-sm text-muted-foreground">
-            <PawPrint className="size-3.5 shrink-0" aria-hidden="true" />
-            {pet.name}
-          </span>
         </div>
-        <h3 className="mt-1.5 font-semibold wrap-anywhere">{title}</h3>
+        <p className="wrap-anywhere">{title}</p>
+        <p className="text-sm">
+          <span className="font-semibold">{formatTime(scheduledAt)} h</span>
+          {active && (
+            <span
+              className={overdue ? 'font-semibold text-alert-foreground' : ''}
+            >
+              {overdue && ' · Vencido'}
+              {` · ${formatRelativeDay(scheduledAt)}`}
+            </span>
+          )}
+        </p>
       </div>
+    </div>
+  );
+}
 
-      {isActive(appointment) && (
-        <button
-          type="button"
-          onClick={() => onAction({ action: 'EDIT', appointment })}
-          aria-label={`Editar ${title}`}
-          className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Pencil className="size-4" aria-hidden="true" />
-        </button>
+function CardDetails({ appointment }: { appointment: Appointment }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1 text-sm wrap-anywhere">
+      <AppointmentProfessionalInfo appointment={appointment} />
+      {appointment.notes && (
+        <p className="whitespace-pre-line">
+          <span className="font-semibold">Notas: </span>
+          {appointment.notes}
+        </p>
+      )}
+      {appointment.healthRecordId && (
+        <p className="flex items-start gap-2">
+          <ClipboardCheck
+            className="mt-0.5 size-4 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          Visita registrada en el historial de salud
+        </p>
       )}
     </div>
   );
 }
 
-function CardActions({ appointment, onAction }: AppointmentCardProps) {
+function CardActions({
+  appointment,
+  onAction,
+}: Pick<AppointmentCardProps, 'appointment' | 'onAction'>) {
+  const { title } = appointment;
   const open = (action: AppointmentAction) => () =>
     onAction({ action, appointment });
 
   return (
-    <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-3">
+    <div className="flex items-center gap-1.5">
       <Button
-        size="sm"
+        className="h-10 flex-1 sm:flex-none"
         onClick={open('COMPLETE')}
-        aria-label={`Completar ${appointment.title}`}
+        aria-label={`Completar ${title}`}
       >
+        <Check className="size-4" aria-hidden="true" />
         Completar
       </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={open('RESCHEDULE')}
-        aria-label={`Reprogramar ${appointment.title}`}
+      <button
+        type="button"
+        onClick={open('EDIT')}
+        aria-label={`Editar ${title}`}
+        title="Editar"
+        className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Reprogramar
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={open('CANCEL')}
-        aria-label={`Cancelar turno ${appointment.title}`}
-      >
-        Cancelar turno
-      </Button>
+        <Pencil className="size-4.5" aria-hidden="true" />
+      </button>
+      <AppointmentMoreMenu
+        title={title}
+        onReschedule={open('RESCHEDULE')}
+        onCancel={open('CANCEL')}
+      />
     </div>
   );
 }
 
 export function AppointmentCard({
   appointment,
+  pet,
   onAction,
 }: AppointmentCardProps) {
-  const { scheduledAt } = appointment;
-  const professional =
-    appointment.professional ?? appointment.professionalSnapshot;
-
   return (
     <li
       data-testid="appointment-card"
-      className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
+      className="grid gap-4 rounded-2xl border border-border bg-card p-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] lg:items-center lg:gap-6"
     >
-      <CardHeader appointment={appointment} onAction={onAction} />
-
-      <p className="flex items-center gap-1.5 text-sm">
-        <CalendarClock
-          className="size-4 shrink-0 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <time dateTime={scheduledAt}>{formatDateTime(scheduledAt)}</time>
-      </p>
-
-      {appointment.notes && (
-        <p className="rounded-xl bg-muted px-3 py-2.5 text-sm whitespace-pre-line text-muted-foreground wrap-anywhere">
-          {appointment.notes}
-        </p>
-      )}
-
-      {professional && (
-        <ProfessionalInfo
-          professional={professional}
-          isRemoved={!appointment.professional}
-        />
-      )}
-
-      {appointment.healthRecordId && (
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <ClipboardCheck className="size-4 shrink-0" aria-hidden="true" />
-          Visita registrada en el historial de salud
-        </p>
-      )}
-
+      <CardSummary appointment={appointment} pet={pet} />
+      <CardDetails appointment={appointment} />
       {isActive(appointment) && (
         <CardActions appointment={appointment} onAction={onAction} />
       )}

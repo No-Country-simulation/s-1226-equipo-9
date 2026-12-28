@@ -9,7 +9,7 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
 };
 
 export const APPOINTMENT_STATUS_VARIANTS = {
-  PENDING: 'primary',
+  PENDING: 'default',
   RESCHEDULED: 'alert',
   COMPLETED: 'default',
   CANCELLED: 'outline',
