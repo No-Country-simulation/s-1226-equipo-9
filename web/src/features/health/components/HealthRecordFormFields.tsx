@@ -107,6 +107,7 @@ function DateFields({ type }: { type: HealthRecordType }) {
         label={copy.appliedDate}
         type="date"
         max={getTodayDateOnly()}
+        helperText={copy.appliedDateHelp}
         error={errors.appliedDate?.message}
         {...register('appliedDate', { deps: ['nextDueDate'] })}
       />

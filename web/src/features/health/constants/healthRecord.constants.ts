@@ -34,6 +34,7 @@ interface HealthRecordFormCopy {
   title: string;
   titlePlaceholder: string;
   appliedDate: string;
+  appliedDateHelp: string;
   nextDueDate: string;
 }
 
@@ -45,18 +46,24 @@ export const HEALTH_RECORD_FORM_COPY: Record<
     title: 'Nombre de la vacuna *',
     titlePlaceholder: 'Ej. Rabia (Nobivac)',
     appliedDate: 'Fecha de aplicación *',
+    appliedDateHelp:
+      'Día en que se aplicó. Para una dosis futura, usa «Próximo refuerzo».',
     nextDueDate: 'Próximo refuerzo (opcional)',
   },
   DEWORMING: {
     title: 'Producto *',
     titlePlaceholder: 'Ej. Drontal Plus',
     appliedDate: 'Fecha de aplicación *',
+    appliedDateHelp:
+      'Día en que se aplicó. Para una dosis futura, usa «Próxima dosis».',
     nextDueDate: 'Próxima dosis (opcional)',
   },
   VET_VISIT: {
     title: 'Título de la visita *',
     titlePlaceholder: 'Ej. Revisión anual',
     appliedDate: 'Fecha de la visita *',
+    appliedDateHelp:
+      'Día en que se realizó. Para una visita futura, usa «Próximo control».',
     nextDueDate: 'Próximo control (opcional)',
   },
 };
