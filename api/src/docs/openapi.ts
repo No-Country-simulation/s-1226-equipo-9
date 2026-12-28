@@ -102,6 +102,11 @@ Base de API: /api/v1
       name: 'Appointments',
       description: 'Gestión de turnos veterinarios',
     },
+    {
+      name: 'Events',
+      description:
+        'Eventos y recordatorios unificados de registros médicos, turnos y nutrición',
+    },
   ],
 
   paths: {
@@ -1472,6 +1477,69 @@ Base de API: /api/v1
         },
       },
     },
+
+    '/api/v1/events': {
+      get: {
+        tags: ['Events'],
+        summary: 'Listar eventos y recordatorios',
+        description:
+          'Genera dinámicamente eventos próximos a partir de registros médicos, turnos veterinarios y planes nutricionales activos del usuario autenticado. Por defecto devuelve los próximos 7 días.',
+        operationId: 'listCareEvents',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'petId',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            name: 'category',
+            in: 'query',
+            required: false,
+            schema: { $ref: '#/components/schemas/CareEventCategory' },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            required: false,
+            description: 'Inicio del rango (ISO 8601 o YYYY-MM-DD). Por defecto: ahora.',
+            schema: { type: 'string', example: '2026-12-21' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            required: false,
+            description: 'Fin del rango. Por defecto: from + 7 días (máximo 90 días).',
+            schema: { type: 'string', example: '2026-12-28' },
+          },
+          {
+            name: 'timezone',
+            in: 'query',
+            required: false,
+            description: 'Zona horaria IANA para interpretar feedingTimes. Por defecto UTC.',
+            schema: { type: 'string', default: 'UTC', example: 'America/Argentina/Buenos_Aires' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Eventos ordenados por fecha ascendente',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/CareEvent' },
+                },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+    },
   },
 
   components: {
@@ -2140,6 +2208,43 @@ Base de API: /api/v1
           updatedAt: {
             type: 'string',
             format: 'date-time',
+          },
+        },
+      },
+
+      CareEventCategory: {
+        type: 'string',
+        enum: ['VACCINE', 'DEWORMING', 'VET_FOLLOW_UP', 'APPOINTMENT', 'NUTRITION'],
+      },
+
+      CareEventSource: {
+        type: 'string',
+        enum: ['HEALTH_RECORD', 'APPOINTMENT', 'NUTRITION_PLAN'],
+      },
+
+      CareEvent: {
+        type: 'object',
+        required: [
+          'id', 'category', 'source', 'sourceId', 'petId', 'petName',
+          'title', 'description', 'dueDate', 'allDay', 'isRecurring',
+          'status', 'metadata',
+        ],
+        properties: {
+          id: { type: 'string', example: 'health-record:hr-1:2026-12-23' },
+          category: { $ref: '#/components/schemas/CareEventCategory' },
+          source: { $ref: '#/components/schemas/CareEventSource' },
+          sourceId: { type: 'string', format: 'uuid' },
+          petId: { type: 'string', format: 'uuid' },
+          petName: { type: 'string', example: 'Luna' },
+          title: { type: 'string', example: 'Trivalente felina' },
+          description: { type: 'string', nullable: true },
+          dueDate: { type: 'string', format: 'date-time' },
+          allDay: { type: 'boolean' },
+          isRecurring: { type: 'boolean' },
+          status: { type: 'string', nullable: true, example: 'PENDING' },
+          metadata: {
+            type: 'object',
+            additionalProperties: true,
           },
         },
       },
