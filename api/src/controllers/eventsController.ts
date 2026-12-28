@@ -12,3 +12,4 @@ export const getEvents = async (req: Request, res: Response, next: NextFunction)
   }
 };
 
+
