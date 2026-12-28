@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { apiClient } from "@/lib/api";
 import type {
   Professional,
@@ -7,16 +8,20 @@ import { professionalsMockService } from "./professionals.mock";
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === "true";
 
+interface BackendErrorPayload {
+  error?: {
+    message?: string;
+  };
+}
+
 const mapError = (error: unknown, fallback: string): Error => {
-  if (error instanceof Error) return error;
+  // AxiosError también es instancia de Error: hay que evaluarlo primero para
+  // mostrar el mensaje del backend y no el genérico de Axios.
+  if (isAxiosError<BackendErrorPayload>(error)) {
+    return new Error(error.response?.data?.error?.message || fallback);
+  }
 
-  const message =
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (error as any)?.response?.data?.error?.message ??
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (error as any)?.response?.data?.message;
-
-  return new Error(message ?? fallback);
+  return error instanceof Error ? error : new Error(fallback);
 };
 
 export const professionalsService = {
