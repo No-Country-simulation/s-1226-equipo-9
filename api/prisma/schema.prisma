@@ -23,6 +23,7 @@ model User {
 
   pets                Pet[]
   passwordResetTokens PasswordResetToken[]
+  professionals       Professional[]
 
   @@map("users")
 }
@@ -46,6 +47,11 @@ enum VisitReason {
   FOLLOW_UP
   SURGERY
   URGENCY
+}
+
+enum ProfessionalType {
+  VETERINARIAN
+  CLINIC
 }
 
 model Pet {
@@ -123,4 +129,24 @@ model PasswordResetToken {
 
   @@index([userId, expiresAt])
   @@map("password_reset_tokens")
+}
+
+model Professional {
+  id      String           @id @default(uuid())
+  name    String
+  type    ProfessionalType
+  phone   String
+  address String
+  email   String?
+  website String?
+  notes   String?
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("professionals")
 }

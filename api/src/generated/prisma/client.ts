@@ -66,3 +66,8 @@ export type HealthRecord = Prisma.HealthRecordModel
  * 
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model Professional
+ * 
+ */
+export type Professional = Prisma.ProfessionalModel
