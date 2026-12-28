@@ -68,6 +68,7 @@ function ActiveDialog({ dialog, onClose }: ActiveDialogProps) {
 function AppointmentsContent() {
   const section = useAppointmentsSection();
   const { appointments, currentView, petId } = section;
+  const selectedPet = section.pets.find(({ id }) => id === petId);
 
   if (section.isPending) return <AppointmentsLoading />;
   if (!appointments) {
@@ -101,11 +102,15 @@ function AppointmentsContent() {
 
       {appointments.length === 0 ? (
         <EmptyState
-          title={currentView.emptyTitle}
-          description={
-            petId
-              ? 'Prueba con otra mascota u otro estado.'
-              : 'Prueba con otro estado.'
+          icon={<CalendarClock className="size-6" />}
+          title={`${selectedPet ? `${selectedPet.name} no tiene` : 'No tienes'} turnos ${currentView.label.toLowerCase()}`}
+          description={currentView.emptyDescription}
+          action={
+            selectedPet && (
+              <Button variant="outline" onClick={() => section.setPetId('')}>
+                Ver todas las mascotas
+              </Button>
+            )
           }
         />
       ) : (

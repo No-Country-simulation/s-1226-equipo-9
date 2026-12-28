@@ -26,7 +26,7 @@ interface AppointmentViewOption {
   value: AppointmentView;
   label: string;
   statuses: readonly AppointmentStatus[];
-  emptyTitle: string;
+  emptyDescription: string;
 }
 
 export const APPOINTMENT_VIEWS: readonly AppointmentViewOption[] = [
@@ -34,18 +34,20 @@ export const APPOINTMENT_VIEWS: readonly AppointmentViewOption[] = [
     value: 'ACTIVE',
     label: 'Pendientes',
     statuses: ['PENDING', 'RESCHEDULED'],
-    emptyTitle: 'No hay turnos pendientes',
+    emptyDescription:
+      'Usa «Agregar turno» para guardar la próxima visita al veterinario.',
   },
   {
     value: 'COMPLETED',
     label: 'Realizados',
     statuses: ['COMPLETED'],
-    emptyTitle: 'No hay turnos realizados',
+    emptyDescription:
+      'Cuando completes un turno, lo encontrarás aquí.',
   },
   {
     value: 'CANCELLED',
     label: 'Cancelados',
     statuses: ['CANCELLED'],
-    emptyTitle: 'No hay turnos cancelados',
+    emptyDescription: 'Si cancelas un turno, lo encontrarás aquí.',
   },
 ];
