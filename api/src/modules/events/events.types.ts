@@ -25,3 +25,15 @@ export interface CareEvent {
   status: string | null;
   metadata: Record<string, unknown>;
 }
+
+export type AlertStatus = 'OVERDUE' | 'UPCOMING';
+
+export type AlertUrgency = 'HIGH' | 'MEDIUM' | 'LOW';
+
+export interface CareAlert extends CareEvent {
+  alertId: string;
+  alertStatus: AlertStatus;
+  isOverdue: boolean;
+  urgency: AlertUrgency;
+  daysUntilDue: number;
+}

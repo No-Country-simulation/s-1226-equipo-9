@@ -1540,6 +1540,74 @@ Base de API: /api/v1
         },
       },
     },
+
+    '/api/v1/events/alerts': {
+      get: {
+        tags: ['Events'],
+        summary: 'Listar alertas de próximos eventos y vencimientos',
+        description:
+          'Reutiliza la generación centralizada de eventos y devuelve alertas clasificadas como UPCOMING u OVERDUE. Por defecto muestra próximos 7 días y vencidos de los últimos 30 días. Excluye turnos cancelados/completados y no genera alertas vencidas para planes nutricionales recurrentes.',
+        operationId: 'listCareAlerts',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'petId',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            name: 'category',
+            in: 'query',
+            required: false,
+            schema: { $ref: '#/components/schemas/CareEventCategory' },
+          },
+          {
+            name: 'days',
+            in: 'query',
+            required: false,
+            description: 'Días hacia adelante para eventos próximos (por defecto 7, máx. 90).',
+            schema: { type: 'integer', minimum: 1, maximum: 90, default: 7 },
+          },
+          {
+            name: 'overdueLookbackDays',
+            in: 'query',
+            required: false,
+            description: 'Días hacia atrás para buscar vencidos (por defecto 30, máx. 90).',
+            schema: { type: 'integer', minimum: 1, maximum: 90, default: 30 },
+          },
+          {
+            name: 'timezone',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', default: 'UTC', example: 'America/Argentina/Buenos_Aires' },
+          },
+          {
+            name: 'limit',
+            in: 'query',
+            required: false,
+            schema: { type: 'integer', minimum: 1, maximum: 500, default: 100 },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Alertas ordenadas por relevancia y fecha',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/CareAlert' },
+                },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+    },
   },
 
   components: {
@@ -2247,6 +2315,43 @@ Base de API: /api/v1
             additionalProperties: true,
           },
         },
+      },
+
+      AlertStatus: {
+        type: 'string',
+        enum: ['OVERDUE', 'UPCOMING'],
+      },
+
+      AlertUrgency: {
+        type: 'string',
+        enum: ['HIGH', 'MEDIUM', 'LOW'],
+      },
+
+      CareAlert: {
+        allOf: [
+          { $ref: '#/components/schemas/CareEvent' },
+          {
+            type: 'object',
+            required: [
+              'alertId',
+              'alertStatus',
+              'isOverdue',
+              'urgency',
+              'daysUntilDue',
+            ],
+            properties: {
+              alertId: { type: 'string', example: 'alert:health-record:hr-1:2026-12-31' },
+              alertStatus: { $ref: '#/components/schemas/AlertStatus' },
+              isOverdue: { type: 'boolean' },
+              urgency: { $ref: '#/components/schemas/AlertUrgency' },
+              daysUntilDue: {
+                type: 'integer',
+                description: 'Negativo si está vencido, 0 si es hoy, positivo si es próximo.',
+                example: -2,
+              },
+            },
+          },
+        ],
       },
     },
 
