@@ -26,8 +26,10 @@ const resetAll = () => {
     try {
       const res = await authService.requestPasswordReset(email);
       setSuccessMessage(res.message);
-    } catch {
-      setServerError('No pudimos procesar la solicitud. Intenta nuevamente.');
+    } catch (error: unknown) {
+      setServerError(
+        error instanceof Error ? error.message : 'No pudimos procesar la solicitud. Intenta nuevamente.',
+      );
     }
   });
 

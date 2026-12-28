@@ -39,11 +39,24 @@ export const registerSchema = z
 export const forgotPasswordSchema = z.object({
   email: z
     .string()
+    .trim()
     .min(1, 'El correo es obligatorio')
-    .email('Ingresa un correo electrónico válido'),
+    .email('Ingresa un correo electrónico válido')
+    .max(254, 'El correo no puede superar los 254 caracteres'),
 });
+
+export const resetPasswordSchema = z
+  .object({
+    newPassword: passwordPolicySchema,
+    confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Las contraseñas no coinciden',
+    path: ['confirmPassword'],
+  });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 export type PasswordPolicyFormValues = z.infer<typeof passwordPolicySchema>;

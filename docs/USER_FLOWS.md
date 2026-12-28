@@ -8,7 +8,7 @@
 1. **Registro / Login/ recuperación **
   * **Registro:** El usuario ingresa nombre, correo y contraseña (validada en tiempo real) -> Recibe token JWT -> Muestra notificación *Toast* (`"¡Cuenta creada con éxito!"`) -> Redirige a Dashboard.
    * **Login:** El usuario ingresa correo y contraseña -> Recibe token JWT persistido -> Redirige a Dashboard (protegido contra acceso sin sesión).
-   * **Recuperación de contraseña:** Desde Login, abre modal de recuperación -> Ingresa correo -> Solicita enlace (`POST /auth/forgot-password`) -> Muestra confirmación y regresa a Login.
+   * **Recuperación de contraseña:** Desde Login, abre el modal e ingresa su correo -> Solicita enlace (`POST /auth/forgot-password`) y ve una confirmación genérica -> Si el correo está registrado, recibe un enlace válido por 30 minutos -> Abre `/reset-password?token=...`, ingresa y confirma la nueva contraseña -> El frontend envía `POST /auth/reset-password` y muestra la confirmación para volver a Login. Si el enlace es inválido o expiró, debe solicitar uno nuevo.
 2. **Crear Mascota:** El usuario completa el formulario de mascota.
    * *Campos MVP:* Nombre, Especie (Perro, Gato, Otro), Raza, Edad (en meses enteros, `ageInMonths`), Peso (kg), Foto (URL de Cloudinary o archivo opcional).
 

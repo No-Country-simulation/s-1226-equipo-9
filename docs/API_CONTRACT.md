@@ -89,7 +89,7 @@ Inicia sesión y devuelve el token JWT.
   }
 }
 ```
-### `POST /auth/forgot-password` *(Pendiente de implementación en Backend)*
+### `POST /auth/forgot-password`
 Solicita el envío de un enlace de recuperación de contraseña al correo registrado.
 * **Request Body:**
 ```json
@@ -100,12 +100,37 @@ Solicita el envío de un enlace de recuperación de contraseña al correo regist
 * **Response (`200 OK`):**
 ```json
 {
-  "message": "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+  "message": "Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña."
 }
 ```
 
+La respuesta exitosa es la misma si el correo no existe. El enlace apunta a
+`FRONTEND_URL/reset-password?token=...`, vence a los 30 minutos y es de un solo uso.
+Una nueva solicitud invalida los enlaces anteriores.
+Para el envío real, la API requiere `FRONTEND_URL`, `SMTP_USER`,
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` y `EMAIL_FROM`.
+El frontend debe ejecutarse sin `VITE_USE_MOCKS=true`; en modo simulado no se envía correo.
 
+### `POST /auth/reset-password`
+* **Request Body:**
+```json
+{
+  "token": "<token recibido por correo>",
+  "newPassword": "Password123"
+}
+```
+La contraseña debe tener entre 8 y 50 caracteres e incluir una mayúscula,
+una minúscula y un número.
 
+* **Response (`200 OK`):**
+```json
+{
+  "message": "La contraseña se restableció correctamente"
+}
+```
+* **Errores:** `400 VALIDATION_ERROR` para datos inválidos y
+  `400 INVALID_OR_EXPIRED_RESET_TOKEN` para un enlace inválido, usado o expirado.
+  Ambos endpoints pueden responder `429` por límite de solicitudes.
 
 ### Autenticación de rutas privadas
 Las rutas privadas requieren el encabezado:

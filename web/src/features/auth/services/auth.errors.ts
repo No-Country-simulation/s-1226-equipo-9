@@ -52,16 +52,28 @@ export function mapRegisterError(error: unknown): Error {
 }
 
 export function mapForgotPasswordError(error: unknown): Error {
-  if (!isAxiosError<BackendErrorPayload>(error)) {
-    return new Error("No se pudo procesar la solicitud. Intenta más tarde.");
+  if (isAxiosError<BackendErrorPayload>(error) && error.response?.status === 429) {
+    return new Error("Demasiadas solicitudes. Intenta más tarde.");
   }
 
-  const serverMessage = extractErrorMessage(error.response?.data);
-  if (serverMessage && error.response?.status !== 404) {
-    return new Error(serverMessage);
+  return new Error("No se pudo procesar la solicitud. Intenta más tarde.");
+}
+
+export function mapResetPasswordError(error: unknown): Error {
+  if (isAxiosError<BackendErrorPayload>(error)) {
+    if (error.response?.data?.error?.code === "INVALID_OR_EXPIRED_RESET_TOKEN") {
+      return new Error("El enlace es inválido o expiró. Solicita uno nuevo.");
+    }
+    if (error.response?.status === 429) {
+      return new Error("Demasiadas solicitudes. Intenta más tarde.");
+    }
+    if (error.response?.status === 400) {
+      return new Error(
+        extractErrorMessage(error.response.data) ??
+          "No se pudo restablecer la contraseña. Revisa los datos.",
+      );
+    }
   }
 
-  return new Error(
-    "El servicio de recuperación aún no está disponible en el servidor.",
-  );
+  return new Error("No se pudo restablecer la contraseña. Intenta más tarde.");
 }

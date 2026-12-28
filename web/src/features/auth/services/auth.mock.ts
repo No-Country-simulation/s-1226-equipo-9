@@ -38,12 +38,11 @@ export const authMockService = {
     return buildMockSession(payload.name, payload.email);
   },
 
-  async requestPasswordReset(email: string): Promise<{ message: string }> {
+  async requestPasswordReset(): Promise<{ message: string }> {
     await delay(700);
 
-    // Caso de uso: Solicitud enviada (200)
     return {
-      message: `Si el correo ${email} está registrado, recibirás un enlace para restablecer tu contraseña.`,
+      message: 'Solicitud simulada: no se enviará ningún correo en modo de prueba.',
     };
   },
 };
