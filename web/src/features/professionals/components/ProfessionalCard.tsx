@@ -13,7 +13,7 @@ interface ProfessionalCardProps {
 }
 
 const ACTION_BASE =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 sm:px-4";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
 
 export function ProfessionalCard({
   professional,
@@ -32,7 +32,7 @@ export function ProfessionalCard({
         <ProfessionalTypeIcon type={professional.type} />
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold text-foreground">
+          <h3 className="break-words text-base font-semibold text-foreground">
             {professional.name}
           </h3>
           <span
@@ -46,7 +46,7 @@ export function ProfessionalCard({
           <button
             type="button"
             onClick={() => onEdit(professional)}
-            className={`${ACTION_BASE} ${styles.action}`}
+            className={`${ACTION_BASE} px-3 py-1.5 sm:px-4 ${styles.action}`}
           >
             Editar
           </button>
@@ -54,10 +54,10 @@ export function ProfessionalCard({
             type="button"
             onClick={() => onDelete(professional)}
             aria-label={`Eliminar ${professional.name}`}
-            className={`${ACTION_BASE} bg-brand-pending-soft text-destructive hover:bg-destructive/15`}
+            title="Eliminar"
+            className={`${ACTION_BASE} h-8 w-8 bg-brand-pending-soft text-destructive hover:bg-destructive/15`}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Eliminar</span>
           </button>
         </div>
       </div>

@@ -195,7 +195,13 @@ export function ProfessionalFormModal({
   });
 
   const submit = handleSubmit(async (values) => {
-    await onSubmit(values);
+    // El backend rechaza strings vacíos en los opcionales: se envían como null.
+    await onSubmit({
+      ...values,
+      email: values.email || null,
+      website: values.website || null,
+      notes: values.notes || null,
+    });
   });
 
   return (
