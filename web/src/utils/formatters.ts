@@ -25,6 +25,38 @@ export function formatPortion(grams: number): string {
   return `${grams} g`;
 }
 
+const padTwo = (value: number): string => String(value).padStart(2, "0");
+
+/** Fecha local en el formato de `<input type="date">` (YYYY-MM-DD). */
+export function toDateInputValue(date: Date): string {
+  return `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}`;
+}
+
+/** Hora local en el formato de `<input type="time">` (HH:mm). */
+export function toTimeInputValue(date: Date): string {
+  return `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}`;
+}
+
+/** Muestra una fecha UTC en la zona horaria local, con hora de 24 h. */
+export function formatDateTime(isoDate: string): string {
+  const date = new Date(isoDate);
+  const weekday = new Intl.DateTimeFormat("es-MX", {
+    weekday: "short",
+  }).format(date);
+  const day = new Intl.DateTimeFormat("es-MX", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+  const time = new Intl.DateTimeFormat("es-MX", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+
+  return `${weekday} ${day} · ${time}`;
+}
+
 export function calculateAgeFromBirthDate(birthDateStr: string): {
   years: number;
   months: number;

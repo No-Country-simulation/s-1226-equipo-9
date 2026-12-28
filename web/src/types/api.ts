@@ -84,6 +84,34 @@ export interface Professional {
   updatedAt?: string;
 }
 
+export type AppointmentStatus =
+  | "PENDING"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "RESCHEDULED";
+
+export type AppointmentProfessional = Pick<
+  Professional,
+  "name" | "type" | "phone" | "address"
+>;
+
+export interface Appointment {
+  id: string;
+  petId: string;
+  pet: Pick<Pet, "id" | "name">;
+  title: string;
+  /** Fecha y hora en UTC (ISO 8601) */
+  scheduledAt: string;
+  status: AppointmentStatus;
+  notes: string | null;
+  professionalId: string | null;
+  professional: AppointmentProfessional | null;
+  /** Copia de los datos si el profesional fue eliminado */
+  professionalSnapshot: AppointmentProfessional | null;
+  /** Visita (VET_VISIT) creada al completar el turno */
+  healthRecordId: string | null;
+}
+
 export type ProfessionalPayload = Omit<
   Professional,
   "id" | "createdAt" | "updatedAt"
