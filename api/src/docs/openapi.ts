@@ -2146,7 +2146,7 @@ Base de API: /api/v1
     },
 
     responses: {
-      ...appointmentSchemas,
+      ...appointmentResponses,
       ValidationError: {
         description: 'Los datos enviados no cumplen las validaciones.',
         content: {
