@@ -48,7 +48,6 @@ export const updatePet = async (req: Request, res: Response, next: NextFunction)
   try {
     const petId = req.params.id;
     const { name, species, breed, age, weight, photoUrl } = req.body;
-
     const updatedPet = await prisma.pet.update({
       where: {
         id: petId,
@@ -62,8 +61,7 @@ export const updatePet = async (req: Request, res: Response, next: NextFunction)
         photoUrl: photoUrl,
       },
     });
-
-    res.status(200).json(updatedPet);
+    res.json(updatedPet);
   } catch (error) {
     next(error);
   }
@@ -86,7 +84,11 @@ export const deletePet = async (req: Request, res: Response, next: NextFunction)
 export const getPetHealthRecords = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const petId = req.params.id;
-    const records = await prisma.healthRecord.findMany({ where: { petId: petId } });
+    const records = await prisma.healthRecord.findMany({
+      where: {
+        petId: petId,
+      },
+    });
     res.json(records);
   } catch (error) {
     next(error);
@@ -97,7 +99,7 @@ export const createPetHealthRecord = async (req: Request, res: Response, next: N
   try {
     const petId = req.params.id;
     const { type, title, visitReason, dosage, appliedDate, nextDueDate, notes, attachmentUrl } = req.body;
-    const record = await prisma.healthRecord.create({
+    const newRecord = await prisma.healthRecord.create({
       data: {
         type: type,
         title: title,
@@ -110,7 +112,7 @@ export const createPetHealthRecord = async (req: Request, res: Response, next: N
         petId: petId,
       },
     });
-    res.status(201).json(record);
+    res.status(201).json(newRecord);
   } catch (error) {
     next(error);
   }
@@ -121,7 +123,7 @@ export const updatePetHealthRecord = async (req: Request, res: Response, next: N
     const petId = req.params.id;
     const recordId = req.params.recordId;
     const { type, title, visitReason, dosage, appliedDate, nextDueDate, notes, attachmentUrl } = req.body;
-    const record = await prisma.healthRecord.update({
+    const updatedRecord = await prisma.healthRecord.update({
       where: {
         id: recordId,
       },
@@ -136,7 +138,7 @@ export const updatePetHealthRecord = async (req: Request, res: Response, next: N
         attachmentUrl: attachmentUrl,
       },
     });
-    res.json(record);
+    res.json(updatedRecord);
   } catch (error) {
     next(error);
   }
@@ -160,7 +162,11 @@ export const deletePetHealthRecord = async (req: Request, res: Response, next: N
 export const getPetNutritionPlans = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const petId = req.params.id;
-    const plans = await prisma.nutritionPlan.findMany({ where: { petId: petId } });
+    const plans = await prisma.nutritionPlan.findMany({
+      where: {
+        petId: petId,
+      },
+    });
     res.json(plans);
   } catch (error) {
     next(error);
@@ -171,7 +177,7 @@ export const createPetNutritionPlan = async (req: Request, res: Response, next: 
   try {
     const petId = req.params.id;
     const { dietType, foodDescription, feedingTimes } = req.body;
-    const plan = await prisma.nutritionPlan.create({
+    const newPlan = await prisma.nutritionPlan.create({
       data: {
         dietType: dietType,
         foodDescription: foodDescription,
@@ -179,7 +185,7 @@ export const createPetNutritionPlan = async (req: Request, res: Response, next: 
         petId: petId,
       },
     });
-    res.status(201).json(plan);
+    res.status(201).json(newPlan);
   } catch (error) {
     next(error);
   }
@@ -220,4 +226,5 @@ export const deletePetNutritionPlan = async (req: Request, res: Response, next: 
     next(error);
   }
 };
+
 
