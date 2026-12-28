@@ -86,11 +86,11 @@ export function useAppointmentForm(
         const payload = getChanges(initial, values);
         if (Object.keys(payload).length > 0) {
           await updateAppointment.mutateAsync({ id: appointment.id, payload });
-          showToast('Turno actualizado');
+          showToast('Turno guardado');
         }
       } else {
         await createAppointment.mutateAsync(toPayload(values));
-        showToast('Turno agregado');
+        showToast('Turno guardado');
       }
       onSaved();
     } catch (error) {

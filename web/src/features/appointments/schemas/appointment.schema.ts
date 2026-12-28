@@ -17,7 +17,9 @@ const checkFutureSchedule = (
   { scheduledDate, scheduledTime }: ScheduleFormValues,
   ctx: z.RefinementCtx,
 ) => {
-  const date = toLocalDate(scheduledDate, scheduledTime);
+  if (!scheduledDate) return;
+  // Sin hora todavía, solo se comprueba que el día no haya pasado.
+  const date = toLocalDate(scheduledDate, scheduledTime || '23:59:59');
   if (date.getTime() > Date.now()) return;
 
   if (Number.isNaN(date.getTime())) {
