@@ -307,6 +307,12 @@ usuario una agenda privada de contactos.
 - Documentación interactiva mediante Swagger.
 - Pruebas automatizadas con Vitest y Supertest.
 
+### Turnos veterinarios
+
+Gestión de citas veterinarias, asignación de profesionales
+y clínicas, reprogramación, cancelación y vinculación
+opcional con el historial clínico de las mascotas.
+
 ## 🧪 Testing y calidad de código
 
 El proyecto utiliza Vitest para pruebas automatizadas y Supertest para pruebas HTTP.
