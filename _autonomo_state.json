@@ -35,5 +35,6 @@
  "mejora eventsController.ts",
  "mejora httpError.ts",
  "mejora index.ts",
+ "mejora petsController.ts",
  "mejora prisma.ts"
 ]
