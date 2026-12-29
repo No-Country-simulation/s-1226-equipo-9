@@ -1,19 +1,10 @@
-import dotenv from 'dotenv';
+import { config } from 'dotenv';
 
-dotenv.config();
+config();
 
-const env = process.env.NODE_ENV || 'development';
-
-const validateEnv = () => {
-  const requiredEnvVars = ['DATABASE_URL', 'PORT', 'JWT_SECRET'];
-  requiredEnvVars.forEach((varName) => {
-    if (!process.env[varName]) {
-      throw new Error(`La variable de entorno ${varName} no está definida.`);
-    }
-  });
+export const env = {
+  PORT: process.env.PORT || '3000',
+  DATABASE_URL: process.env.DATABASE_URL || 'sqlite:./dev.db',
+  JWT_SECRET: process.env.JWT_SECRET || 'default-secret',
+  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3000',
 };
-
-validateEnv();
-
-export { env };
-
