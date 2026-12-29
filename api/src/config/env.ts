@@ -8,3 +8,4 @@ export const env = {
   JWT_SECRET: process.env.JWT_SECRET || 'default-secret',
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3000',
 };
+
