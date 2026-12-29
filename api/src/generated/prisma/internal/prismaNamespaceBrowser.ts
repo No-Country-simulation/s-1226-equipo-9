@@ -57,7 +57,8 @@ export const ModelName = {
   HealthRecord: 'HealthRecord',
   PasswordResetToken: 'PasswordResetToken',
   Professional: 'Professional',
-  Appointment: 'Appointment'
+  Appointment: 'Appointment',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -183,6 +184,26 @@ export const AppointmentScalarFieldEnum = {
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  petId: 'petId',
+  eventKey: 'eventKey',
+  type: 'type',
+  alertStatus: 'alertStatus',
+  title: 'title',
+  message: 'message',
+  relatedResourceId: 'relatedResourceId',
+  dueAt: 'dueAt',
+  allDay: 'allDay',
+  readAt: 'readAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const SortOrder = {
