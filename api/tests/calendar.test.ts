@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import request from 'supertest';
 
 const { prismaMock } = vi.hoisted(() => ({
@@ -66,6 +67,7 @@ describe('Calendar API', () => {
     { type: 'INVALID' },
     { petId: 'invalid-uuid' },
     { endDate: '2027-06-01' },
+    { timezone: 'Invalid/Timezone' },
   ])('should reject invalid query %j', async (query) => {
     const response = await request(app)
       .get(BASE_URL)
@@ -202,5 +204,35 @@ describe('Calendar API', () => {
     });
 
     expect(prismaMock.healthRecord.findMany).not.toHaveBeenCalled();
+  });
+
+  it('should include late nutrition reminders in the local calendar day', async () => {
+    prismaMock.nutritionPlan.findMany.mockResolvedValue([
+      {
+        id: 'nutrition-1',
+        petId,
+        dietType: 'BALANCED',
+        foodDescription: 'Croquetas',
+        portionGrams: 150,
+        feedingTimes: ['00:00', '23:30'],
+        reminderActive: true,
+      },
+    ]);
+
+    const response = await request(app)
+      .get(BASE_URL)
+      .set(auth)
+      .query({
+        ...validQuery,
+        timezone: 'America/Argentina/Buenos_Aires',
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(2);
+
+    expect(response.body.map((event: { date: string }) => event.date)).toEqual([
+      '2026-12-28T03:00:00.000Z',
+      '2026-12-29T02:30:00.000Z',
+    ]);
   });
 });

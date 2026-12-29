@@ -16,7 +16,8 @@ export const calendarSchemas = {
           date: {
             type: 'string',
             format: 'date-time',
-            description: 'Fecha y hora del evento en formato UTC.',
+            description:
+              'Fecha del evento en UTC. Para eventos allDay, interpretar YYYY-MM-DD como fecha de calendario sin convertirla a hora local.',
             example: '2026-12-28T10:00:00.000Z',
           },
         },
@@ -31,7 +32,7 @@ export const calendarPaths = {
       tags: ['Calendar'],
       summary: 'Consultar calendario de eventos',
       description:
-        'Obtiene los eventos médicos, veterinarios y nutricionales de las mascotas del usuario autenticado dentro de un período máximo de 90 días. Los resultados se ordenan cronológicamente.',
+        'Obtiene los eventos médicos, veterinarios y nutricionales de las mascotas del usuario autenticado dentro de un período máximo de 90 días. Las fechas se interpretan según la zona horaria indicada y los resultados se ordenan cronológicamente.',
       operationId: 'getCalendar',
       security: [{ bearerAuth: [] }],
       parameters: [
@@ -75,6 +76,18 @@ export const calendarPaths = {
           schema: {
             type: 'string',
             enum: ['MEDICAL', 'VETERINARY', 'NUTRITION'],
+          },
+        },
+        {
+          name: 'timezone',
+          in: 'query',
+          required: false,
+          description:
+            'Zona horaria IANA utilizada para interpretar las fechas del período y los horarios de alimentación.',
+          schema: {
+            type: 'string',
+            default: 'UTC',
+            example: 'America/Argentina/Buenos_Aires',
           },
         },
       ],
