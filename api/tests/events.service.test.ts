@@ -187,9 +187,7 @@ describe('events.service', () => {
     expect(events).toHaveLength(2);
     expect(events.every((e) => e.category === 'APPOINTMENT')).toBe(true);
     expect(events.map((e) => e.status)).toEqual(['PENDING', 'RESCHEDULED']);
-    expect(events[0].id).toBe(
-      'appointment:ap-1:2026-12-22T15:00:00.000Z'
-    );
+    expect(events[0].id).toBe('appointment:ap-1:2026-12-22T15:00:00.000Z');
     expect(events[0].metadata).toMatchObject({
       professionalId: 'prof-1',
       professional: {
@@ -340,5 +338,56 @@ describe('events.service', () => {
     expect(prismaMock.healthRecord.findMany).not.toHaveBeenCalled();
     expect(prismaMock.appointment.findMany).not.toHaveBeenCalled();
     expect(prismaMock.nutritionPlan.findMany).not.toHaveBeenCalled();
+  });
+  it('should include nutrition reminders throughout the local calendar day', async () => {
+    prismaMock.nutritionPlan.findMany.mockResolvedValue([
+      {
+        id: 'np-1',
+        petId: 'pet-1',
+        dietType: 'BALANCED',
+        foodDescription: 'Croquetas',
+        portionGrams: 150,
+        feedingTimes: ['00:00', '23:30'],
+        reminderActive: true,
+      },
+    ]);
+
+    const events = await getCareEvents('user-1', {
+      from: '2026-12-28',
+      to: '2026-12-28',
+      timezone: 'America/Argentina/Buenos_Aires',
+    });
+
+    expect(events).toHaveLength(2);
+
+    expect(events.map((event) => event.dueDate)).toEqual([
+      '2026-12-28T03:00:00.000Z',
+      '2026-12-29T02:30:00.000Z',
+    ]);
+  });
+
+  it('should respect local dates for all-day medical events', async () => {
+    prismaMock.healthRecord.findMany.mockResolvedValue([
+      {
+        id: 'hr-1',
+        petId: 'pet-1',
+        type: 'VACCINE',
+        title: 'Vacuna anual',
+        nextDueDate: new Date('2026-12-28T00:00:00.000Z'),
+        visitReason: null,
+        dosage: null,
+        notes: null,
+      },
+    ]);
+
+    const events = await getCareEvents('user-1', {
+      from: '2026-12-29T01:00:00.000Z',
+      to: '2026-12-29T02:00:00.000Z',
+      timezone: 'America/Argentina/Buenos_Aires',
+    });
+
+    expect(events).toHaveLength(1);
+    expect(events[0].category).toBe('VACCINE');
+    expect(events[0].allDay).toBe(true);
   });
 });

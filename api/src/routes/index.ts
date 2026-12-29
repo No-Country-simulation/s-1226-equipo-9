@@ -7,6 +7,7 @@ import healthRecordsRoutes from '../modules/health-records/health-records.routes
 import professionalsRouter from '../modules/professionals/professionals.routes.js';
 import appointmentsRouter from '../modules/appointments/appointments.routes.js';
 import eventsRoutes from '../modules/events/events.routes.js';
+import calendarRouter from '../modules/calendar/calendar.routes.js';
 
 const apiRouter = Router();
 
@@ -15,7 +16,8 @@ apiRouter.use('/pets/:petId/nutrition', nutritionRoutes);
 apiRouter.use('/pets/:petId/health-records', healthRecordsRoutes);
 apiRouter.use('/pets', petsRouter);
 apiRouter.use('/professionals', professionalsRouter);
-apiRouter.use('/events', eventsRoutes);
 apiRouter.use('/appointments', appointmentsRouter);
+apiRouter.use('/events', eventsRoutes);
+apiRouter.use('/calendar', calendarRouter);
 
 export default apiRouter;

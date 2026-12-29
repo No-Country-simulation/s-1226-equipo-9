@@ -110,7 +110,9 @@ describe('alerts.service', () => {
     const alerts = await getCareAlerts('user-1');
 
     // Nutrición vencida excluida
-    expect(alerts.find((a) => a.category === 'NUTRITION' && a.isOverdue)).toBeUndefined();
+    expect(
+      alerts.find((a) => a.category === 'NUTRITION' && a.isOverdue)
+    ).toBeUndefined();
 
     expect(alerts.map((a) => a.id)).toEqual([
       'health-record:hr-overdue:2026-12-20',
@@ -198,15 +200,13 @@ describe('alerts.service', () => {
     // 2026-12-28 02:00 UTC => en America/Lima es 2026-12-27 21:00
     vi.setSystemTime(new Date('2026-12-28T02:00:00.000Z'));
 
-    getCareEventsMock
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([
-        makeEvent({
-          id: 'health-record:hr-today-lima:2026-12-27',
-          dueDate: '2026-12-27T00:00:00.000Z',
-          allDay: true,
-        }),
-      ]);
+    getCareEventsMock.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      makeEvent({
+        id: 'health-record:hr-today-lima:2026-12-27',
+        dueDate: '2026-12-27T00:00:00.000Z',
+        allDay: true,
+      }),
+    ]);
 
     const alerts = await getCareAlerts('user-1', {
       timezone: 'America/Lima',
@@ -304,5 +304,54 @@ describe('alerts.service', () => {
         to: '2027-01-04T15:00:00.000Z',
       })
     );
+  });
+  it('should calculate days until due using the local calendar date', async () => {
+    vi.setSystemTime(new Date('2026-12-29T02:30:00.000Z'));
+
+    getCareEventsMock
+      .mockResolvedValueOnce([
+        makeEvent({
+          id: 'appointment-tomorrow',
+          category: 'APPOINTMENT',
+          source: 'APPOINTMENT',
+          dueDate: '2026-12-29T11:00:00.000Z',
+          allDay: false,
+          status: 'PENDING',
+        }),
+      ])
+      .mockResolvedValueOnce([
+        makeEvent({
+          id: 'appointment-overdue-today',
+          category: 'APPOINTMENT',
+          source: 'APPOINTMENT',
+          dueDate: '2026-12-29T02:00:00.000Z',
+          allDay: false,
+          status: 'PENDING',
+        }),
+      ]);
+
+    const alerts = await getCareAlerts('user-1', {
+      timezone: 'America/Argentina/Buenos_Aires',
+    });
+
+    expect(alerts).toHaveLength(2);
+
+    expect(
+      alerts.find((alert) => alert.id === 'appointment-tomorrow')
+    ).toMatchObject({
+      alertStatus: 'UPCOMING',
+      daysUntilDue: 1,
+      isOverdue: false,
+      urgency: 'LOW',
+    });
+
+    expect(
+      alerts.find((alert) => alert.id === 'appointment-overdue-today')
+    ).toMatchObject({
+      alertStatus: 'OVERDUE',
+      daysUntilDue: 0,
+      isOverdue: true,
+      urgency: 'HIGH',
+    });
   });
 });

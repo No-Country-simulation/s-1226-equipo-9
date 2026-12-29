@@ -3,6 +3,7 @@ import {
   appointmentSchemas,
   appointmentResponses,
 } from './appointments.openapi.js';
+import { calendarPaths, calendarSchemas } from './calendar.openapi.js';
 
 const professionalProperties = {
   name: {
@@ -107,10 +108,15 @@ Base de API: /api/v1
       description:
         'Eventos y recordatorios unificados de registros médicos, turnos y nutrición',
     },
+    {
+      name: 'Calendar',
+      description: 'Consulta de eventos del calendario',
+    },
   ],
 
   paths: {
     ...appointmentPaths,
+    ...calendarPaths,
     '/health': {
       get: {
         tags: ['Health'],
@@ -1503,22 +1509,29 @@ Base de API: /api/v1
             name: 'from',
             in: 'query',
             required: false,
-            description: 'Inicio del rango (ISO 8601 o YYYY-MM-DD). Por defecto: ahora.',
+            description:
+              'Inicio del rango (ISO 8601 o YYYY-MM-DD). Por defecto: ahora.',
             schema: { type: 'string', example: '2026-12-21' },
           },
           {
             name: 'to',
             in: 'query',
             required: false,
-            description: 'Fin del rango. Por defecto: from + 7 días (máximo 90 días).',
+            description:
+              'Fin del rango. Por defecto: from + 7 días (máximo 90 días).',
             schema: { type: 'string', example: '2026-12-28' },
           },
           {
             name: 'timezone',
             in: 'query',
             required: false,
-            description: 'Zona horaria IANA para interpretar feedingTimes. Por defecto UTC.',
-            schema: { type: 'string', default: 'UTC', example: 'America/Argentina/Buenos_Aires' },
+            description:
+              'Zona horaria IANA para interpretar feedingTimes. Por defecto UTC.',
+            schema: {
+              type: 'string',
+              default: 'UTC',
+              example: 'America/Argentina/Buenos_Aires',
+            },
           },
         ],
         responses: {
@@ -1566,21 +1579,27 @@ Base de API: /api/v1
             name: 'days',
             in: 'query',
             required: false,
-            description: 'Días hacia adelante para eventos próximos (por defecto 7, máx. 90).',
+            description:
+              'Días hacia adelante para eventos próximos (por defecto 7, máx. 90).',
             schema: { type: 'integer', minimum: 1, maximum: 90, default: 7 },
           },
           {
             name: 'overdueLookbackDays',
             in: 'query',
             required: false,
-            description: 'Días hacia atrás para buscar vencidos (por defecto 30, máx. 90).',
+            description:
+              'Días hacia atrás para buscar vencidos (por defecto 30, máx. 90).',
             schema: { type: 'integer', minimum: 1, maximum: 90, default: 30 },
           },
           {
             name: 'timezone',
             in: 'query',
             required: false,
-            schema: { type: 'string', default: 'UTC', example: 'America/Argentina/Buenos_Aires' },
+            schema: {
+              type: 'string',
+              default: 'UTC',
+              example: 'America/Argentina/Buenos_Aires',
+            },
           },
           {
             name: 'limit',
@@ -1623,6 +1642,7 @@ Base de API: /api/v1
 
     schemas: {
       ...appointmentSchemas,
+      ...calendarSchemas,
       HealthResponse: {
         type: 'object',
         properties: {
@@ -2282,7 +2302,13 @@ Base de API: /api/v1
 
       CareEventCategory: {
         type: 'string',
-        enum: ['VACCINE', 'DEWORMING', 'VET_FOLLOW_UP', 'APPOINTMENT', 'NUTRITION'],
+        enum: [
+          'VACCINE',
+          'DEWORMING',
+          'VET_FOLLOW_UP',
+          'APPOINTMENT',
+          'NUTRITION',
+        ],
       },
 
       CareEventSource: {
@@ -2293,9 +2319,19 @@ Base de API: /api/v1
       CareEvent: {
         type: 'object',
         required: [
-          'id', 'category', 'source', 'sourceId', 'petId', 'petName',
-          'title', 'description', 'dueDate', 'allDay', 'isRecurring',
-          'status', 'metadata',
+          'id',
+          'category',
+          'source',
+          'sourceId',
+          'petId',
+          'petName',
+          'title',
+          'description',
+          'dueDate',
+          'allDay',
+          'isRecurring',
+          'status',
+          'metadata',
         ],
         properties: {
           id: { type: 'string', example: 'health-record:hr-1:2026-12-23' },
@@ -2340,13 +2376,17 @@ Base de API: /api/v1
               'daysUntilDue',
             ],
             properties: {
-              alertId: { type: 'string', example: 'alert:health-record:hr-1:2026-12-31' },
+              alertId: {
+                type: 'string',
+                example: 'alert:health-record:hr-1:2026-12-31',
+              },
               alertStatus: { $ref: '#/components/schemas/AlertStatus' },
               isOverdue: { type: 'boolean' },
               urgency: { $ref: '#/components/schemas/AlertUrgency' },
               daysUntilDue: {
                 type: 'integer',
-                description: 'Negativo si está vencido, 0 si es hoy, positivo si es próximo.',
+                description:
+                  'Diferencia en días de calendario según la zona horaria indicada. Negativo para fechas anteriores, cero para hoy y positivo para fechas futuras. Un evento de hoy puede estar vencido si su horario ya pasó.',
                 example: -2,
               },
             },

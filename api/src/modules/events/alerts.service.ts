@@ -1,14 +1,18 @@
 import { AppError } from '../../errors/AppError.js';
+
+import { MS_PER_DAY, getLocalDateKey } from '../../utils/eventDates.js';
+
 import { getCareEvents } from './events.service.js';
+
 import type {
   AlertUrgency,
   CareAlert,
   CareEvent,
   CareEventCategory,
 } from './events.types.js';
+
 import type { AlertsQuery } from './events.validator.js';
 
-const MS_PER_DAY = 86_400_000;
 const DEFAULT_UPCOMING_DAYS = 7;
 const DEFAULT_OVERDUE_LOOKBACK_DAYS = 30;
 const DEFAULT_LIMIT = 100;
@@ -25,48 +29,38 @@ const assertValidTimeZone = (timeZone: string): void => {
     new Intl.DateTimeFormat('en-US', { timeZone }).format(new Date());
   } catch {
     throw new AppError(400, 'VALIDATION_ERROR', 'Zona horaria inválida', [
-      { field: 'timezone', message: `Zona horaria inválida: ${timeZone}` },
+      {
+        field: 'timezone',
+        message: `Zona horaria inválida: ${timeZone}`,
+      },
     ]);
   }
-};
-
-const getDateOnlyInTimeZone = (date: Date, timeZone: string): string => {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
 };
 
 const classifyEvent = (
   event: CareEvent,
   now: Date,
-  todayStr: string
+  todayStr: string,
+  timezone: string
 ): CareAlert => {
-  const dueDateOnly = event.dueDate.slice(0, 10);
+  const dueDate = new Date(event.dueDate);
 
-  let isOverdue: boolean;
-  let daysUntilDue: number;
+  const dueDateOnly = event.allDay
+    ? event.dueDate.slice(0, 10)
+    : getLocalDateKey(dueDate, timezone);
 
-  if (event.allDay) {
-    isOverdue = dueDateOnly < todayStr;
-    daysUntilDue = Math.round(
-      (Date.parse(`${dueDateOnly}T00:00:00.000Z`) -
-        Date.parse(`${todayStr}T00:00:00.000Z`)) /
-        MS_PER_DAY
-    );
-  } else {
-    const dueMs = new Date(event.dueDate).getTime();
-    isOverdue = dueMs < now.getTime();
-    daysUntilDue = Math.floor((dueMs - now.getTime()) / MS_PER_DAY);
-  }
+  const daysUntilDue =
+    (Date.parse(dueDateOnly) - Date.parse(todayStr)) / MS_PER_DAY;
+
+  const isOverdue = event.allDay
+    ? daysUntilDue < 0
+    : dueDate.getTime() < now.getTime();
 
   const alertStatus = isOverdue ? 'OVERDUE' : 'UPCOMING';
 
   const urgency: AlertUrgency = isOverdue
     ? 'HIGH'
-    : daysUntilDue <= 0
+    : daysUntilDue === 0
       ? 'MEDIUM'
       : 'LOW';
 
@@ -89,9 +83,11 @@ const urgencyRank: Record<AlertUrgency, number> = {
 const sortAlerts = (alerts: CareAlert[]): CareAlert[] => {
   return alerts.sort((a, b) => {
     const byUrgency = urgencyRank[a.urgency] - urgencyRank[b.urgency];
+
     if (byUrgency !== 0) return byUrgency;
 
     const byDate = a.dueDate.localeCompare(b.dueDate);
+
     if (byDate !== 0) return byDate;
 
     return a.id.localeCompare(b.id);
@@ -103,11 +99,14 @@ export const getCareAlerts = async (
   query: AlertsQuery = {}
 ): Promise<CareAlert[]> => {
   const timezone = query.timezone ?? 'UTC';
+
   assertValidTimeZone(timezone);
 
   const days = query.days ?? DEFAULT_UPCOMING_DAYS;
+
   const overdueLookbackDays =
     query.overdueLookbackDays ?? DEFAULT_OVERDUE_LOOKBACK_DAYS;
+
   const limit = query.limit ?? DEFAULT_LIMIT;
 
   if (days > 90 || overdueLookbackDays > 90) {
@@ -119,14 +118,17 @@ export const getCareAlerts = async (
   }
 
   const now = new Date();
-  const todayStr = getDateOnlyInTimeZone(now, timezone);
+
+  const todayStr = getLocalDateKey(now, timezone);
 
   const upcomingFrom = now;
+
   const upcomingTo = new Date(now.getTime() + days * MS_PER_DAY);
 
   const overdueFrom = new Date(
     now.getTime() - overdueLookbackDays * MS_PER_DAY
   );
+
   const overdueTo = now;
 
   const [upcomingEvents, pastEvents] = await Promise.all([
@@ -137,6 +139,7 @@ export const getCareAlerts = async (
       from: upcomingFrom.toISOString(),
       to: upcomingTo.toISOString(),
     }),
+
     getCareEvents(userId, {
       petId: query.petId,
       category: query.category,
@@ -149,37 +152,41 @@ export const getCareAlerts = async (
   const byId = new Map<string, CareAlert>();
 
   const addEvent = (event: CareEvent): void => {
-    // Defensa adicional: nunca alertar sobre cancelados/completados
     if (event.status === 'CANCELLED' || event.status === 'COMPLETED') {
       return;
     }
 
-    const alert = classifyEvent(event, now, todayStr);
+    const alert = classifyEvent(event, now, todayStr, timezone);
 
-    if (alert.isOverdue) {
-      if (!OVERDUE_ELIGIBLE_CATEGORIES.has(event.category)) {
-        return;
-      }
+    if (alert.isOverdue && !OVERDUE_ELIGIBLE_CATEGORIES.has(event.category)) {
+      return;
     }
 
-    // Deduplicación determinística por id de evento
     if (!byId.has(alert.id)) {
       byId.set(alert.id, alert);
     }
   };
 
-  for (const event of upcomingEvents) addEvent(event);
-  for (const event of pastEvents) addEvent(event);
+  for (const event of upcomingEvents) {
+    addEvent(event);
+  }
+
+  for (const event of pastEvents) {
+    addEvent(event);
+  }
 
   const sorted = sortAlerts(Array.from(byId.values()));
 
   return sorted.slice(0, limit);
 };
 
-/** Helper pensado para el Dashboard (próximos 7 días + vencidos) */
 export const getDashboardAlerts = (
   userId: string,
-  options: { petId?: string; days?: number; timezone?: string } = {}
+  options: {
+    petId?: string;
+    days?: number;
+    timezone?: string;
+  } = {}
 ): Promise<CareAlert[]> =>
   getCareAlerts(userId, {
     petId: options.petId,
