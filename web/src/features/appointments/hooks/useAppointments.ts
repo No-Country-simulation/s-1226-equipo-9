@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { appointmentService } from '../services/appointmentService';
 import type {
@@ -8,6 +13,12 @@ import type {
 } from '../types/appointment.types';
 
 const APPOINTMENTS_QUERY_KEY = ['appointments'] as const;
+
+/** Los turnos también aparecen en el calendario y en los recordatorios. */
+const invalidateAppointments = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({ queryKey: APPOINTMENTS_QUERY_KEY });
+  queryClient.invalidateQueries({ queryKey: ['care-events'] });
+};
 
 export function useAppointments() {
   const userId = useAuthStore((state) => state.user?.id);
@@ -26,7 +37,7 @@ export function useCreateAppointment() {
     mutationFn: (payload: CreateAppointmentPayload) =>
       appointmentService.create(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: APPOINTMENTS_QUERY_KEY });
+      invalidateAppointments(queryClient);
     },
   });
 }
@@ -43,7 +54,7 @@ export function useUpdateAppointment() {
       payload: UpdateAppointmentPayload;
     }) => appointmentService.update(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: APPOINTMENTS_QUERY_KEY });
+      invalidateAppointments(queryClient);
     },
   });
 }
@@ -60,7 +71,7 @@ export function useUpdateAppointmentStatus() {
       payload: UpdateAppointmentStatusPayload;
     }) => appointmentService.updateStatus(id, payload),
     onSuccess: (appointment) => {
-      queryClient.invalidateQueries({ queryKey: APPOINTMENTS_QUERY_KEY });
+      invalidateAppointments(queryClient);
       // Al completarlo se pudo crear una visita en el historial de la mascota.
       if (appointment.healthRecordId) {
         queryClient.invalidateQueries({
