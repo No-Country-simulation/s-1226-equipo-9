@@ -4,6 +4,7 @@ import {
   appointmentResponses,
 } from './appointments.openapi.js';
 import { calendarPaths, calendarSchemas } from './calendar.openapi.js';
+import { dashboardPaths, dashboardSchemas } from './dashboard.openapi.js';
 import {
   notificationPaths,
   notificationSchemas,
@@ -121,12 +122,17 @@ Base de API: /api/v1
       name: 'Notifications',
       description: 'Notificaciones y avisos del usuario autenticado',
     },
+    {
+      name: 'Dashboard',
+      description: 'Resumen consolidado de mascotas, alertas y recordatorios',
+    },
   ],
 
   paths: {
     ...appointmentPaths,
     ...calendarPaths,
     ...notificationPaths,
+    ...dashboardPaths,
     '/health': {
       get: {
         tags: ['Health'],
@@ -1654,6 +1660,7 @@ Base de API: /api/v1
       ...appointmentSchemas,
       ...calendarSchemas,
       ...notificationSchemas,
+      ...dashboardSchemas,
       HealthResponse: {
         type: 'object',
         properties: {
