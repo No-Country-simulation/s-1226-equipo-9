@@ -64,3 +64,22 @@ export const AppointmentStatus = {
 } as const
 
 export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus]
+
+
+export const NotificationType = {
+  VACCINE: 'VACCINE',
+  DEWORMING: 'DEWORMING',
+  VET_FOLLOW_UP: 'VET_FOLLOW_UP',
+  APPOINTMENT: 'APPOINTMENT',
+  NUTRITION: 'NUTRITION'
+} as const
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
+
+
+export const NotificationStatus = {
+  UPCOMING: 'UPCOMING',
+  OVERDUE: 'OVERDUE'
+} as const
+
+export type NotificationStatus = (typeof NotificationStatus)[keyof typeof NotificationStatus]

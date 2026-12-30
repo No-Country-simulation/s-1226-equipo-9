@@ -17,7 +17,6 @@ export const RESOURCE_ERROR = {
     code: 'ATTACHMENT_NOT_FOUND',
     message: 'Archivo adjunto no encontrado',
   },
-  // Reservados para módulos futuros (professionals y appointments)
   PROFESSIONAL_NOT_FOUND: {
     code: 'PROFESSIONAL_NOT_FOUND',
     message: 'Profesional no encontrado',
@@ -26,11 +25,17 @@ export const RESOURCE_ERROR = {
     code: 'APPOINTMENT_NOT_FOUND',
     message: 'Turno no encontrado',
   },
+  NOTIFICATION_NOT_FOUND: {
+    code: 'NOTIFICATION_NOT_FOUND',
+    message: 'Notificación no encontrada',
+  },
 } as const;
 
 export type ResourceErrorKey = keyof typeof RESOURCE_ERROR;
 
-export const createResourceNotFoundError = (key: ResourceErrorKey): AppError => {
+export const createResourceNotFoundError = (
+  key: ResourceErrorKey
+): AppError => {
   const { code, message } = RESOURCE_ERROR[key];
   return new AppError(404, code, message);
 };

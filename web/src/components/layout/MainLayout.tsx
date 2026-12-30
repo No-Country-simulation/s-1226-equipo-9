@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NotificationsMenu } from '@/features/reminders/components/NotificationsMenu';
 import {ROUTES} from '@/router/paths';
 import { useAuthStore } from '@/store/authStore';
 import { PawPrint, LogOut,LayoutDashboard,CalendarDays, Stethoscope } from "lucide-react";
@@ -66,6 +67,7 @@ export function MainLayout() {
                 {user.name}
               </span>
             )}
+            <NotificationsMenu />
             <button
               type="button"
               onClick={handleLogout}

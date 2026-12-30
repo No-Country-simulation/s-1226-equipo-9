@@ -314,6 +314,22 @@ Gestión de citas veterinarias, asignación de profesionales
 y clínicas, reprogramación, cancelación y vinculación
 opcional con el historial clínico de las mascotas.
 
+## Notificaciones y avisos
+
+El módulo permite gestionar las notificaciones relacionadas
+con el cuidado y seguimiento de las mascotas.
+
+### Características
+
+- Integración con el servicio de eventos y recordatorios.
+- Generación de avisos de eventos próximos y vencidos.
+- Sincronización bajo demanda y prevención de duplicados.
+- Persistencia del estado de lectura mediante Prisma y PostgreSQL.
+- Gestión individual y masiva de notificaciones.
+- Filtros, paginación y soporte de zonas horarias.
+- Autenticación JWT y aislamiento de datos por usuario.
+- Documentación Swagger y pruebas automatizadas.
+
 ## 🧪 Testing y calidad de código
 
 El proyecto utiliza Vitest para pruebas automatizadas y Supertest para pruebas HTTP.

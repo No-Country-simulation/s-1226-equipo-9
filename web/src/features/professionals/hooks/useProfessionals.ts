@@ -1,12 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/store/authStore";
 import type { ProfessionalPayload } from "@/types/api";
 import { professionalsService } from "../services/professionals.service";
 
 const PROFESSIONALS_QUERY_KEY = ["professionals"] as const;
 
 export function useProfessionals() {
+  const userId = useAuthStore((state) => state.user?.id);
+
   return useQuery({
-    queryKey: PROFESSIONALS_QUERY_KEY,
+    // La agenda es privada: cada usuario tiene su propia entrada en caché.
+    queryKey: [...PROFESSIONALS_QUERY_KEY, userId],
     queryFn: () => professionalsService.getAll(),
   });
 }

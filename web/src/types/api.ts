@@ -84,7 +84,86 @@ export interface Professional {
   updatedAt?: string;
 }
 
+export type AppointmentStatus =
+  | "PENDING"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "RESCHEDULED";
+
+export type AppointmentProfessional = Pick<
+  Professional,
+  "name" | "type" | "phone" | "address"
+>;
+
+export interface Appointment {
+  id: string;
+  petId: string;
+  pet: Pick<Pet, "id" | "name">;
+  title: string;
+  /** Fecha y hora en UTC (ISO 8601) */
+  scheduledAt: string;
+  status: AppointmentStatus;
+  notes: string | null;
+  professionalId: string | null;
+  professional: AppointmentProfessional | null;
+  /** Copia de los datos si el profesional fue eliminado */
+  professionalSnapshot: AppointmentProfessional | null;
+  /** Visita (VET_VISIT) creada al completar el turno */
+  healthRecordId: string | null;
+}
+
 export type ProfessionalPayload = Omit<
   Professional,
   "id" | "createdAt" | "updatedAt"
 >;
+
+export type CareEventCategory =
+  | "VACCINE"
+  | "DEWORMING"
+  | "VET_FOLLOW_UP"
+  | "APPOINTMENT"
+  | "NUTRITION";
+
+/** Evento de `/calendar`: turno, próxima dosis, control o comida. */
+export interface CareEvent {
+  id: string;
+  category: CareEventCategory;
+  /** Id del turno, registro de salud o plan nutricional de origen */
+  sourceId: string;
+  petId: string;
+  petName: string;
+  title: string;
+  description: string | null;
+  /** UTC (ISO 8601). Si `allDay` es verdadero, solo importa la fecha */
+  dueDate: string;
+  allDay: boolean;
+  status: string | null;
+  metadata: {
+    /** Solo en turnos */
+    professional?: AppointmentProfessional | null;
+    /** Solo en comidas */
+    foodDescription?: string;
+    portionGrams?: number | null;
+  };
+}
+
+/** Evento de `/events/alerts`, próximo o vencido. */
+export interface CareAlert extends CareEvent {
+  isOverdue: boolean;
+  daysUntilDue: number;
+}
+
+/** Aviso de `/notifications`, generado por la API desde las alertas. */
+export interface CareNotification {
+  id: string;
+  petId: string;
+  type: CareEventCategory;
+  alertStatus: "UPCOMING" | "OVERDUE";
+  title: string;
+  message: string;
+  /** Id del turno, registro de salud o plan nutricional de origen */
+  relatedResourceId: string;
+  dueAt: string;
+  allDay: boolean;
+  readAt: string | null;
+}

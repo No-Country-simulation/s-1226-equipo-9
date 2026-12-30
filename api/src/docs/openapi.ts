@@ -3,6 +3,13 @@ import {
   appointmentSchemas,
   appointmentResponses,
 } from './appointments.openapi.js';
+import { calendarPaths, calendarSchemas } from './calendar.openapi.js';
+import { dashboardPaths, dashboardSchemas } from './dashboard.openapi.js';
+import {
+  notificationPaths,
+  notificationSchemas,
+  notificationResponses,
+} from './notifications.openapi.js';
 
 const professionalProperties = {
   name: {
@@ -102,10 +109,30 @@ Base de API: /api/v1
       name: 'Appointments',
       description: 'Gestión de turnos veterinarios',
     },
+    {
+      name: 'Events',
+      description:
+        'Eventos y recordatorios unificados de registros médicos, turnos y nutrición',
+    },
+    {
+      name: 'Calendar',
+      description: 'Consulta de eventos del calendario',
+    },
+    {
+      name: 'Notifications',
+      description: 'Notificaciones y avisos del usuario autenticado',
+    },
+    {
+      name: 'Dashboard',
+      description: 'Resumen consolidado de mascotas, alertas y recordatorios',
+    },
   ],
 
   paths: {
     ...appointmentPaths,
+    ...calendarPaths,
+    ...notificationPaths,
+    ...dashboardPaths,
     '/health': {
       get: {
         tags: ['Health'],
@@ -1472,6 +1499,150 @@ Base de API: /api/v1
         },
       },
     },
+
+    '/api/v1/events': {
+      get: {
+        tags: ['Events'],
+        summary: 'Listar eventos y recordatorios',
+        description:
+          'Genera dinámicamente eventos próximos a partir de registros médicos, turnos veterinarios y planes nutricionales activos del usuario autenticado. Por defecto devuelve los próximos 7 días.',
+        operationId: 'listCareEvents',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'petId',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            name: 'category',
+            in: 'query',
+            required: false,
+            schema: { $ref: '#/components/schemas/CareEventCategory' },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            required: false,
+            description:
+              'Inicio del rango (ISO 8601 o YYYY-MM-DD). Por defecto: ahora.',
+            schema: { type: 'string', example: '2026-12-21' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            required: false,
+            description:
+              'Fin del rango. Por defecto: from + 7 días (máximo 90 días).',
+            schema: { type: 'string', example: '2026-12-28' },
+          },
+          {
+            name: 'timezone',
+            in: 'query',
+            required: false,
+            description:
+              'Zona horaria IANA para interpretar feedingTimes. Por defecto UTC.',
+            schema: {
+              type: 'string',
+              default: 'UTC',
+              example: 'America/Argentina/Buenos_Aires',
+            },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Eventos ordenados por fecha ascendente',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/CareEvent' },
+                },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+    },
+
+    '/api/v1/events/alerts': {
+      get: {
+        tags: ['Events'],
+        summary: 'Listar alertas de próximos eventos y vencimientos',
+        description:
+          'Reutiliza la generación centralizada de eventos y devuelve alertas clasificadas como UPCOMING u OVERDUE. Por defecto muestra próximos 7 días y vencidos de los últimos 30 días. Excluye turnos cancelados/completados y no genera alertas vencidas para planes nutricionales recurrentes.',
+        operationId: 'listCareAlerts',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'petId',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            name: 'category',
+            in: 'query',
+            required: false,
+            schema: { $ref: '#/components/schemas/CareEventCategory' },
+          },
+          {
+            name: 'days',
+            in: 'query',
+            required: false,
+            description:
+              'Días hacia adelante para eventos próximos (por defecto 7, máx. 90).',
+            schema: { type: 'integer', minimum: 1, maximum: 90, default: 7 },
+          },
+          {
+            name: 'overdueLookbackDays',
+            in: 'query',
+            required: false,
+            description:
+              'Días hacia atrás para buscar vencidos (por defecto 30, máx. 90).',
+            schema: { type: 'integer', minimum: 1, maximum: 90, default: 30 },
+          },
+          {
+            name: 'timezone',
+            in: 'query',
+            required: false,
+            schema: {
+              type: 'string',
+              default: 'UTC',
+              example: 'America/Argentina/Buenos_Aires',
+            },
+          },
+          {
+            name: 'limit',
+            in: 'query',
+            required: false,
+            schema: { type: 'integer', minimum: 1, maximum: 500, default: 100 },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Alertas ordenadas por relevancia y fecha',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/CareAlert' },
+                },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
+          '500': { $ref: '#/components/responses/InternalServerError' },
+        },
+      },
+    },
   },
 
   components: {
@@ -1487,6 +1658,9 @@ Base de API: /api/v1
 
     schemas: {
       ...appointmentSchemas,
+      ...calendarSchemas,
+      ...notificationSchemas,
+      ...dashboardSchemas,
       HealthResponse: {
         type: 'object',
         properties: {
@@ -2143,10 +2317,105 @@ Base de API: /api/v1
           },
         },
       },
+
+      CareEventCategory: {
+        type: 'string',
+        enum: [
+          'VACCINE',
+          'DEWORMING',
+          'VET_FOLLOW_UP',
+          'APPOINTMENT',
+          'NUTRITION',
+        ],
+      },
+
+      CareEventSource: {
+        type: 'string',
+        enum: ['HEALTH_RECORD', 'APPOINTMENT', 'NUTRITION_PLAN'],
+      },
+
+      CareEvent: {
+        type: 'object',
+        required: [
+          'id',
+          'category',
+          'source',
+          'sourceId',
+          'petId',
+          'petName',
+          'title',
+          'description',
+          'dueDate',
+          'allDay',
+          'isRecurring',
+          'status',
+          'metadata',
+        ],
+        properties: {
+          id: { type: 'string', example: 'health-record:hr-1:2026-12-23' },
+          category: { $ref: '#/components/schemas/CareEventCategory' },
+          source: { $ref: '#/components/schemas/CareEventSource' },
+          sourceId: { type: 'string', format: 'uuid' },
+          petId: { type: 'string', format: 'uuid' },
+          petName: { type: 'string', example: 'Luna' },
+          title: { type: 'string', example: 'Trivalente felina' },
+          description: { type: 'string', nullable: true },
+          dueDate: { type: 'string', format: 'date-time' },
+          allDay: { type: 'boolean' },
+          isRecurring: { type: 'boolean' },
+          status: { type: 'string', nullable: true, example: 'PENDING' },
+          metadata: {
+            type: 'object',
+            additionalProperties: true,
+          },
+        },
+      },
+
+      AlertStatus: {
+        type: 'string',
+        enum: ['OVERDUE', 'UPCOMING'],
+      },
+
+      AlertUrgency: {
+        type: 'string',
+        enum: ['HIGH', 'MEDIUM', 'LOW'],
+      },
+
+      CareAlert: {
+        allOf: [
+          { $ref: '#/components/schemas/CareEvent' },
+          {
+            type: 'object',
+            required: [
+              'alertId',
+              'alertStatus',
+              'isOverdue',
+              'urgency',
+              'daysUntilDue',
+            ],
+            properties: {
+              alertId: {
+                type: 'string',
+                example: 'alert:health-record:hr-1:2026-12-31',
+              },
+              alertStatus: { $ref: '#/components/schemas/AlertStatus' },
+              isOverdue: { type: 'boolean' },
+              urgency: { $ref: '#/components/schemas/AlertUrgency' },
+              daysUntilDue: {
+                type: 'integer',
+                description:
+                  'Diferencia en días de calendario según la zona horaria indicada. Negativo para fechas anteriores, cero para hoy y positivo para fechas futuras. Un evento de hoy puede estar vencido si su horario ya pasó.',
+                example: -2,
+              },
+            },
+          },
+        ],
+      },
     },
 
     responses: {
       ...appointmentResponses,
+      ...notificationResponses,
       ValidationError: {
         description: 'Los datos enviados no cumplen las validaciones.',
         content: {
