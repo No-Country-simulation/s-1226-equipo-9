@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { CalendarClock, CalendarX2, Ellipsis } from 'lucide-react';
+import { usePopover } from '@/hooks/usePopover';
 
 interface AppointmentMoreMenuProps {
   title: string;
@@ -15,64 +16,40 @@ export function AppointmentMoreMenu({
   onReschedule,
   onCancel,
 }: AppointmentMoreMenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const popover = usePopover();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
     // Cerca del borde, el menú puede quedar fuera de la pantalla.
-    panelRef.current?.scrollIntoView({ block: 'nearest' });
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setIsOpen(false);
-      toggleRef.current?.focus();
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
+    if (popover.isOpen) {
+      panelRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [popover.isOpen]);
 
   const select = (action: () => void) => () => {
-    setIsOpen(false);
-    toggleRef.current?.focus();
+    popover.close();
     action();
   };
 
   return (
     <div
-      ref={containerRef}
+      ref={popover.containerRef}
       className="relative"
-      onBlur={({ relatedTarget, currentTarget }) => {
-        if (relatedTarget && !currentTarget.contains(relatedTarget)) {
-          setIsOpen(false);
-        }
-      }}
+      onBlur={popover.handleBlur}
     >
       <button
-        ref={toggleRef}
+        ref={popover.toggleRef}
         type="button"
-        aria-expanded={isOpen}
+        aria-expanded={popover.isOpen}
         aria-label={`Más opciones de ${title}`}
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={popover.toggle}
         className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-muted aria-expanded:text-foreground"
       >
         <Ellipsis className="size-5" aria-hidden="true" />
       </button>
 
       {/* En celular abre hacia arriba para que no lo tape la barra inferior. */}
-      {isOpen && (
+      {popover.isOpen && (
         <div
           ref={panelRef}
           className="absolute right-0 bottom-full z-20 mb-1 w-48 scroll-my-20 md:top-full md:bottom-auto md:mt-1 md:mb-0 rounded-xl border border-border bg-card p-1.5 shadow-lg"

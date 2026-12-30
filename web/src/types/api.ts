@@ -152,3 +152,18 @@ export interface CareAlert extends CareEvent {
   isOverdue: boolean;
   daysUntilDue: number;
 }
+
+/** Aviso de `/notifications`, generado por la API desde las alertas. */
+export interface CareNotification {
+  id: string;
+  petId: string;
+  type: CareEventCategory;
+  alertStatus: "UPCOMING" | "OVERDUE";
+  title: string;
+  message: string;
+  /** Id del turno, registro de salud o plan nutricional de origen */
+  relatedResourceId: string;
+  dueAt: string;
+  allDay: boolean;
+  readAt: string | null;
+}

@@ -1,11 +1,18 @@
 import type { CareEvent } from '@/types/api';
 import { formatTime, toDateInputValue } from '@/utils/formatters';
 
+/** El backend la usa para ubicar cada evento en el día local correcto. */
+export const getTimezone = (): string =>
+  Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 /**
  * Día local del evento. Los de día completo llegan como medianoche UTC:
  * convertirlos a hora local los movería al día anterior.
  */
-export const getEventDay = ({ allDay, dueDate }: CareEvent): string =>
+export const getEventDay = ({
+  allDay,
+  dueDate,
+}: Pick<CareEvent, 'allDay' | 'dueDate'>): string =>
   allDay ? dueDate.slice(0, 10) : toDateInputValue(new Date(dueDate));
 
 export function groupEventsByDay(

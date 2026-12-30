@@ -1,13 +1,10 @@
 import { mapAppointmentError as mapApiError } from '@/features/appointments/services/appointment.errors';
 import { apiClient } from '@/lib/api';
 import type { CareAlert, CareEvent } from '@/types/api';
+import { getTimezone } from '../utils/careEvents';
 import { reminderMockService } from './reminder.mock';
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
-
-/** El backend la usa para ubicar cada evento en el día local correcto. */
-const getTimezone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** Las comidas suman varias alertas por día y agotarían el límite de 100. */
 const ALERTS_LIMIT = 500;

@@ -1,44 +1,50 @@
+import { ChevronRight } from 'lucide-react';
+import { AppointmentDetailModal } from '@/features/appointments/components/AppointmentDetailModal';
 import type { CareEvent } from '@/types/api';
 import { formatLongDate, formatPortion, formatTime } from '@/utils/formatters';
 import { CARE_EVENT_CATEGORIES } from '../constants/careEvent.constants';
+import { useCareItemDetail } from '../hooks/useCareItemDetail';
 import { groupMeals, type Meal } from '../utils/careEvents';
+import { CategoryIcon } from './CategoryIcon';
 
-function CategoryIcon({ category }: Pick<CareEvent, 'category'>) {
-  const { icon: Icon, tone } = CARE_EVENT_CATEGORIES[category];
-  return (
-    <span
-      className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${tone}`}
-    >
-      <Icon className="size-4.5" aria-hidden="true" />
-    </span>
-  );
+interface EventItemProps {
+  event: CareEvent;
+  onOpen: () => void;
 }
 
-function EventItem({ event }: { event: CareEvent }) {
+function EventItem({ event, onOpen }: EventItemProps) {
   const { category, petName, title, allDay, dueDate, metadata } = event;
 
   return (
-    <li
-      data-testid="calendar-event"
-      className="flex items-start gap-3 rounded-xl border border-border p-3"
-    >
-      <CategoryIcon category={category} />
-      <div className="min-w-0 flex-1 wrap-anywhere">
-        <p className="font-semibold">{petName}</p>
-        <p className="text-sm">
-          {CARE_EVENT_CATEGORIES[category].label}: {title}
-        </p>
-        {metadata.professional && (
-          <p className="text-sm text-muted-foreground">
-            {metadata.professional.name}
-          </p>
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        data-testid="calendar-event"
+        className="flex w-full cursor-pointer items-start gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <CategoryIcon category={category} />
+        <span className="min-w-0 flex-1 wrap-anywhere">
+          <span className="block font-semibold">{petName}</span>
+          <span className="block text-sm">
+            {CARE_EVENT_CATEGORIES[category].label}: {title}
+          </span>
+          {metadata.professional && (
+            <span className="block text-sm text-muted-foreground">
+              {metadata.professional.name}
+            </span>
+          )}
+        </span>
+        {!allDay && (
+          <time dateTime={dueDate} className="shrink-0 text-sm font-semibold">
+            {formatTime(dueDate)} h
+          </time>
         )}
-      </div>
-      {!allDay && (
-        <time dateTime={dueDate} className="shrink-0 text-sm font-semibold">
-          {formatTime(dueDate)} h
-        </time>
-      )}
+        <ChevronRight
+          className="size-5 shrink-0 self-center text-muted-foreground"
+          aria-hidden="true"
+        />
+      </button>
     </li>
   );
 }
@@ -67,6 +73,7 @@ interface DayEventsProps {
 }
 
 export function DayEvents({ day, events }: DayEventsProps) {
+  const { appointmentId, openItem, closeDetail } = useCareItemDetail();
   const careEvents = events.filter(({ category }) => category !== 'NUTRITION');
   const meals = groupMeals(
     events.filter(({ category }) => category === 'NUTRITION'),
@@ -81,7 +88,11 @@ export function DayEvents({ day, events }: DayEventsProps) {
       {careEvents.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {careEvents.map((event) => (
-            <EventItem key={event.id} event={event} />
+            <EventItem
+              key={event.id}
+              event={event}
+              onOpen={() => openItem(event)}
+            />
           ))}
         </ul>
       ) : (
@@ -99,6 +110,13 @@ export function DayEvents({ day, events }: DayEventsProps) {
             ))}
           </ul>
         </div>
+      )}
+
+      {appointmentId && (
+        <AppointmentDetailModal
+          appointmentId={appointmentId}
+          onClose={closeDetail}
+        />
       )}
     </>
   );

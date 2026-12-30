@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import type { HealthRecordType } from '@/types/api';
 import { healthRecordService } from '../services/healthRecordService';
@@ -8,6 +13,12 @@ import type {
 } from '../types/healthRecord.types';
 
 const healthRecordsKey = (petId: string) => ['health-records', petId] as const;
+
+/** Las próximas dosis también aparecen en el calendario y los recordatorios. */
+const invalidateHealthRecords = (queryClient: QueryClient, petId: string) => {
+  queryClient.invalidateQueries({ queryKey: healthRecordsKey(petId) });
+  queryClient.invalidateQueries({ queryKey: ['care-events'] });
+};
 
 export function useHealthRecords(petId: string, type?: HealthRecordType) {
   const userId = useAuthStore((state) => state.user?.id);
@@ -29,7 +40,7 @@ export function useCreateHealthRecord(petId: string) {
     mutationFn: (payload: CreateHealthRecordPayload) =>
       healthRecordService.create(petId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: healthRecordsKey(petId) });
+      invalidateHealthRecords(queryClient, petId);
     },
   });
 }
@@ -47,7 +58,7 @@ export function useUpdateHealthRecord(petId: string) {
     }) => healthRecordService.update(petId, recordId, payload),
     // onSettled: si falla la subida del archivo, los campos ya se guardaron.
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: healthRecordsKey(petId) });
+      invalidateHealthRecords(queryClient, petId);
     },
   });
 }
@@ -59,7 +70,7 @@ export function useDeleteHealthRecord(petId: string) {
     mutationFn: (recordId: string) =>
       healthRecordService.remove(petId, recordId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: healthRecordsKey(petId) });
+      invalidateHealthRecords(queryClient, petId);
     },
   });
 }
