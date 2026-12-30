@@ -8,6 +8,7 @@ import professionalsRouter from '../modules/professionals/professionals.routes.j
 import appointmentsRouter from '../modules/appointments/appointments.routes.js';
 import eventsRoutes from '../modules/events/events.routes.js';
 import calendarRouter from '../modules/calendar/calendar.routes.js';
+import notificationsRouter from '../modules/notifications/notifications.routes.js';
 
 const apiRouter = Router();
 
@@ -19,5 +20,6 @@ apiRouter.use('/professionals', professionalsRouter);
 apiRouter.use('/appointments', appointmentsRouter);
 apiRouter.use('/events', eventsRoutes);
 apiRouter.use('/calendar', calendarRouter);
+apiRouter.use('/notifications', notificationsRouter);
 
 export default apiRouter;

@@ -24,6 +24,7 @@ model User {
   pets                Pet[]
   passwordResetTokens PasswordResetToken[]
   professionals       Professional[]
+  notifications       Notification[]
 
   @@map("users")
 }
@@ -61,6 +62,19 @@ enum AppointmentStatus {
   RESCHEDULED
 }
 
+enum NotificationType {
+  VACCINE
+  DEWORMING
+  VET_FOLLOW_UP
+  APPOINTMENT
+  NUTRITION
+}
+
+enum NotificationStatus {
+  UPCOMING
+  OVERDUE
+}
+
 model Pet {
   id            String     @id @default(uuid())
   name          String
@@ -79,6 +93,7 @@ model Pet {
   nutritionPlans NutritionPlan[]
   healthRecords  HealthRecord[]
   appointments   Appointment[]
+  notifications  Notification[]
 
   @@index([userId])
   @@map("pets")
@@ -186,4 +201,30 @@ model Appointment {
   @@index([professionalId])
   @@index([status, scheduledAt])
   @@map("appointments")
+}
+
+model Notification {
+  id                String             @id @default(uuid())
+  userId            String             @map("user_id")
+  petId             String?            @map("pet_id")
+  eventKey          String             @map("event_key")
+  type              NotificationType
+  alertStatus       NotificationStatus @map("alert_status")
+  title             String
+  message           String
+  relatedResourceId String?            @map("related_resource_id")
+  dueAt             DateTime           @map("due_at") @db.Timestamptz(3)
+  allDay            Boolean            @default(false) @map("all_day")
+  readAt            DateTime?          @map("read_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet  Pet? @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventKey])
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@index([petId])
+  @@map("notifications")
 }

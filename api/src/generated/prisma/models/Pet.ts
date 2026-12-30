@@ -272,6 +272,7 @@ export type PetWhereInput = {
   nutritionPlans?: Prisma.NutritionPlanListRelationFilter
   healthRecords?: Prisma.HealthRecordListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
 }
 
 export type PetOrderByWithRelationInput = {
@@ -290,6 +291,7 @@ export type PetOrderByWithRelationInput = {
   nutritionPlans?: Prisma.NutritionPlanOrderByRelationAggregateInput
   healthRecords?: Prisma.HealthRecordOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
 }
 
 export type PetWhereUniqueInput = Prisma.AtLeast<{
@@ -311,6 +313,7 @@ export type PetWhereUniqueInput = Prisma.AtLeast<{
   nutritionPlans?: Prisma.NutritionPlanListRelationFilter
   healthRecords?: Prisma.HealthRecordListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
 }, "id">
 
 export type PetOrderByWithAggregationInput = {
@@ -364,6 +367,7 @@ export type PetCreateInput = {
   nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
   healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateInput = {
@@ -381,6 +385,7 @@ export type PetUncheckedCreateInput = {
   nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
   healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetUpdateInput = {
@@ -398,6 +403,7 @@ export type PetUpdateInput = {
   nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
   healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateInput = {
@@ -415,6 +421,7 @@ export type PetUncheckedUpdateInput = {
   nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
   healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetCreateManyInput = {
@@ -525,6 +532,11 @@ export type PetScalarRelationFilter = {
   isNot?: Prisma.PetWhereInput
 }
 
+export type PetNullableScalarRelationFilter = {
+  is?: Prisma.PetWhereInput | null
+  isNot?: Prisma.PetWhereInput | null
+}
+
 export type PetCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.PetCreateWithoutUserInput, Prisma.PetUncheckedCreateWithoutUserInput> | Prisma.PetCreateWithoutUserInput[] | Prisma.PetUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.PetCreateOrConnectWithoutUserInput | Prisma.PetCreateOrConnectWithoutUserInput[]
@@ -633,6 +645,22 @@ export type PetUpdateOneRequiredWithoutAppointmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PetUpdateToOneWithWhereWithoutAppointmentsInput, Prisma.PetUpdateWithoutAppointmentsInput>, Prisma.PetUncheckedUpdateWithoutAppointmentsInput>
 }
 
+export type PetCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.PetCreateWithoutNotificationsInput, Prisma.PetUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.PetCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.PetWhereUniqueInput
+}
+
+export type PetUpdateOneWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.PetCreateWithoutNotificationsInput, Prisma.PetUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.PetCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.PetUpsertWithoutNotificationsInput
+  disconnect?: Prisma.PetWhereInput | boolean
+  delete?: Prisma.PetWhereInput | boolean
+  connect?: Prisma.PetWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PetUpdateToOneWithWhereWithoutNotificationsInput, Prisma.PetUpdateWithoutNotificationsInput>, Prisma.PetUncheckedUpdateWithoutNotificationsInput>
+}
+
 export type PetCreateWithoutUserInput = {
   id?: string
   name: string
@@ -647,6 +675,7 @@ export type PetCreateWithoutUserInput = {
   nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
   healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateWithoutUserInput = {
@@ -663,6 +692,7 @@ export type PetUncheckedCreateWithoutUserInput = {
   nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
   healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetCreateOrConnectWithoutUserInput = {
@@ -722,6 +752,7 @@ export type PetCreateWithoutNutritionPlansInput = {
   user: Prisma.UserCreateNestedOneWithoutPetsInput
   healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateWithoutNutritionPlansInput = {
@@ -738,6 +769,7 @@ export type PetUncheckedCreateWithoutNutritionPlansInput = {
   updatedAt?: Date | string
   healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetCreateOrConnectWithoutNutritionPlansInput = {
@@ -770,6 +802,7 @@ export type PetUpdateWithoutNutritionPlansInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
   healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateWithoutNutritionPlansInput = {
@@ -786,6 +819,7 @@ export type PetUncheckedUpdateWithoutNutritionPlansInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetCreateWithoutHealthRecordsInput = {
@@ -802,6 +836,7 @@ export type PetCreateWithoutHealthRecordsInput = {
   user: Prisma.UserCreateNestedOneWithoutPetsInput
   nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateWithoutHealthRecordsInput = {
@@ -818,6 +853,7 @@ export type PetUncheckedCreateWithoutHealthRecordsInput = {
   updatedAt?: Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetCreateOrConnectWithoutHealthRecordsInput = {
@@ -850,6 +886,7 @@ export type PetUpdateWithoutHealthRecordsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
   nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateWithoutHealthRecordsInput = {
@@ -866,6 +903,7 @@ export type PetUncheckedUpdateWithoutHealthRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetCreateWithoutAppointmentsInput = {
@@ -882,6 +920,7 @@ export type PetCreateWithoutAppointmentsInput = {
   user: Prisma.UserCreateNestedOneWithoutPetsInput
   nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
   healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutPetInput
 }
 
 export type PetUncheckedCreateWithoutAppointmentsInput = {
@@ -898,6 +937,7 @@ export type PetUncheckedCreateWithoutAppointmentsInput = {
   updatedAt?: Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
   healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutPetInput
 }
 
 export type PetCreateOrConnectWithoutAppointmentsInput = {
@@ -930,6 +970,7 @@ export type PetUpdateWithoutAppointmentsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
   nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
   healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateWithoutAppointmentsInput = {
@@ -946,6 +987,91 @@ export type PetUncheckedUpdateWithoutAppointmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
   healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPetNestedInput
+}
+
+export type PetCreateWithoutNotificationsInput = {
+  id?: string
+  name: string
+  species: $Enums.PetSpecies
+  breed: string
+  ageInMonths: number
+  weight: number
+  photoUrl?: string | null
+  photoPublicId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutPetsInput
+  nutritionPlans?: Prisma.NutritionPlanCreateNestedManyWithoutPetInput
+  healthRecords?: Prisma.HealthRecordCreateNestedManyWithoutPetInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutPetInput
+}
+
+export type PetUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  name: string
+  species: $Enums.PetSpecies
+  breed: string
+  ageInMonths: number
+  weight: number
+  photoUrl?: string | null
+  photoPublicId?: string | null
+  userId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  nutritionPlans?: Prisma.NutritionPlanUncheckedCreateNestedManyWithoutPetInput
+  healthRecords?: Prisma.HealthRecordUncheckedCreateNestedManyWithoutPetInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPetInput
+}
+
+export type PetCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.PetWhereUniqueInput
+  create: Prisma.XOR<Prisma.PetCreateWithoutNotificationsInput, Prisma.PetUncheckedCreateWithoutNotificationsInput>
+}
+
+export type PetUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.PetUpdateWithoutNotificationsInput, Prisma.PetUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.PetCreateWithoutNotificationsInput, Prisma.PetUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.PetWhereInput
+}
+
+export type PetUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.PetWhereInput
+  data: Prisma.XOR<Prisma.PetUpdateWithoutNotificationsInput, Prisma.PetUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type PetUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  species?: Prisma.EnumPetSpeciesFieldUpdateOperationsInput | $Enums.PetSpecies
+  breed?: Prisma.StringFieldUpdateOperationsInput | string
+  ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutPetsNestedInput
+  nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
+  healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutPetNestedInput
+}
+
+export type PetUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  species?: Prisma.EnumPetSpeciesFieldUpdateOperationsInput | $Enums.PetSpecies
+  breed?: Prisma.StringFieldUpdateOperationsInput | string
+  ageInMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
+  healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetCreateManyUserInput = {
@@ -975,6 +1101,7 @@ export type PetUpdateWithoutUserInput = {
   nutritionPlans?: Prisma.NutritionPlanUpdateManyWithoutPetNestedInput
   healthRecords?: Prisma.HealthRecordUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateWithoutUserInput = {
@@ -991,6 +1118,7 @@ export type PetUncheckedUpdateWithoutUserInput = {
   nutritionPlans?: Prisma.NutritionPlanUncheckedUpdateManyWithoutPetNestedInput
   healthRecords?: Prisma.HealthRecordUncheckedUpdateManyWithoutPetNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPetNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutPetNestedInput
 }
 
 export type PetUncheckedUpdateManyWithoutUserInput = {
@@ -1015,12 +1143,14 @@ export type PetCountOutputType = {
   nutritionPlans: number
   healthRecords: number
   appointments: number
+  notifications: number
 }
 
 export type PetCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   nutritionPlans?: boolean | PetCountOutputTypeCountNutritionPlansArgs
   healthRecords?: boolean | PetCountOutputTypeCountHealthRecordsArgs
   appointments?: boolean | PetCountOutputTypeCountAppointmentsArgs
+  notifications?: boolean | PetCountOutputTypeCountNotificationsArgs
 }
 
 /**
@@ -1054,6 +1184,13 @@ export type PetCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Type
   where?: Prisma.AppointmentWhereInput
 }
 
+/**
+ * PetCountOutputType without action
+ */
+export type PetCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
+}
+
 
 export type PetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1071,6 +1208,7 @@ export type PetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   nutritionPlans?: boolean | Prisma.Pet$nutritionPlansArgs<ExtArgs>
   healthRecords?: boolean | Prisma.Pet$healthRecordsArgs<ExtArgs>
   appointments?: boolean | Prisma.Pet$appointmentsArgs<ExtArgs>
+  notifications?: boolean | Prisma.Pet$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.PetCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pet"]>
 
@@ -1124,6 +1262,7 @@ export type PetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   nutritionPlans?: boolean | Prisma.Pet$nutritionPlansArgs<ExtArgs>
   healthRecords?: boolean | Prisma.Pet$healthRecordsArgs<ExtArgs>
   appointments?: boolean | Prisma.Pet$appointmentsArgs<ExtArgs>
+  notifications?: boolean | Prisma.Pet$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.PetCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1140,6 +1279,7 @@ export type $PetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     nutritionPlans: Prisma.$NutritionPlanPayload<ExtArgs>[]
     healthRecords: Prisma.$HealthRecordPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1551,6 +1691,7 @@ export interface Prisma__PetClient<T, Null = never, ExtArgs extends runtime.Type
   nutritionPlans<T extends Prisma.Pet$nutritionPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pet$nutritionPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NutritionPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   healthRecords<T extends Prisma.Pet$healthRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pet$healthRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HealthRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Pet$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pet$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.Pet$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pet$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2061,6 +2202,30 @@ export type Pet$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Pet.notifications
+ */
+export type Pet$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
 }
 
 /**

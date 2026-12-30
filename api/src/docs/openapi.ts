@@ -4,6 +4,11 @@ import {
   appointmentResponses,
 } from './appointments.openapi.js';
 import { calendarPaths, calendarSchemas } from './calendar.openapi.js';
+import {
+  notificationPaths,
+  notificationSchemas,
+  notificationResponses,
+} from './notifications.openapi.js';
 
 const professionalProperties = {
   name: {
@@ -112,11 +117,16 @@ Base de API: /api/v1
       name: 'Calendar',
       description: 'Consulta de eventos del calendario',
     },
+    {
+      name: 'Notifications',
+      description: 'Notificaciones y avisos del usuario autenticado',
+    },
   ],
 
   paths: {
     ...appointmentPaths,
     ...calendarPaths,
+    ...notificationPaths,
     '/health': {
       get: {
         tags: ['Health'],
@@ -1643,6 +1653,7 @@ Base de API: /api/v1
     schemas: {
       ...appointmentSchemas,
       ...calendarSchemas,
+      ...notificationSchemas,
       HealthResponse: {
         type: 'object',
         properties: {
@@ -2397,6 +2408,7 @@ Base de API: /api/v1
 
     responses: {
       ...appointmentResponses,
+      ...notificationResponses,
       ValidationError: {
         description: 'Los datos enviados no cumplen las validaciones.',
         content: {

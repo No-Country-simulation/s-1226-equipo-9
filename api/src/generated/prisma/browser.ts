@@ -52,3 +52,8 @@ export type Professional = Prisma.ProfessionalModel
  * 
  */
 export type Appointment = Prisma.AppointmentModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
