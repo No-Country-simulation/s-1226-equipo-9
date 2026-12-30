@@ -25,6 +25,83 @@ export function formatPortion(grams: number): string {
   return `${grams} g`;
 }
 
+const padTwo = (value: number): string => String(value).padStart(2, "0");
+
+/** Fecha local en el formato de `<input type="date">` (YYYY-MM-DD). */
+export function toDateInputValue(date: Date): string {
+  return `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}`;
+}
+
+/** Hora local en el formato de `<input type="time">` (HH:mm). */
+export function toTimeInputValue(date: Date): string {
+  return `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}`;
+}
+
+/** Hora local de 24 h: "16:30". */
+export function formatTime(isoDate: string): string {
+  return toTimeInputValue(new Date(isoDate));
+}
+
+/** Fecha local completa: "Sábado 2 de enero". Agrega el año si no es el actual. */
+export function formatLongDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  const isCurrentYear = date.getFullYear() === new Date().getFullYear();
+  const text = new Intl.DateTimeFormat("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: isCurrentYear ? undefined : "numeric",
+  })
+    .format(date)
+    .replace(",", "");
+
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Partes de la fecha local: "sáb", 2, "ene". El mes suma el año si no es el actual. */
+export function formatDayParts(isoDate: string) {
+  const date = new Date(isoDate);
+  const year = date.getFullYear();
+  const month = new Intl.DateTimeFormat("es-MX", { month: "short" }).format(date);
+
+  return {
+    weekday: new Intl.DateTimeFormat("es-MX", { weekday: "short" }).format(date),
+    day: date.getDate(),
+    month: year === new Date().getFullYear() ? month : `${month} ${year}`,
+  };
+}
+
+/** Distancia en días de calendario: "Hoy", "Mañana", "En 5 días", "Hace 2 días". */
+export function formatRelativeDay(isoDate: string): string {
+  const date = new Date(isoDate);
+  const today = new Date();
+  // Se compara en UTC para que un cambio de horario no altere la cuenta.
+  const days =
+    (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
+      Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) /
+    86_400_000;
+
+  if (days === 0) return "Hoy";
+  if (days === 1) return "Mañana";
+  if (days === -1) return "Ayer";
+  return days > 0 ? `En ${days} días` : `Hace ${-days} días`;
+}
+
+/** Muestra una fecha UTC en la zona horaria local, con hora de 24 h. */
+export function formatDateTime(isoDate: string): string {
+  const date = new Date(isoDate);
+  const weekday = new Intl.DateTimeFormat("es-MX", {
+    weekday: "short",
+  }).format(date);
+  const day = new Intl.DateTimeFormat("es-MX", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+
+  return `${weekday} ${day} · ${formatTime(isoDate)}`;
+}
+
 export function calculateAgeFromBirthDate(birthDateStr: string): {
   years: number;
   months: number;

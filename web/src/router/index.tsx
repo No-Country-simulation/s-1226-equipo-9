@@ -44,6 +44,12 @@ const loadPetDetailPage = async () => {
   return { Component: PetDetailPage };
 };
 
+const loadCalendarPage = async () => {
+  const { CalendarPage } =
+    await import("@/features/reminders/pages/CalendarPage");
+  return { Component: CalendarPage };
+};
+
 export const router = createBrowserRouter([
   {
     element: (
@@ -97,11 +103,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: ROUTES.calendar,
-                element: (
-                  <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                    Módulo de Calendario (en construcción)
-                  </div>
-                ),
+                lazy: loadCalendarPage,
               },
               {
                 path: ROUTES.professionals,
