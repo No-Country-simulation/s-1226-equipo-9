@@ -116,3 +116,54 @@ export type ProfessionalPayload = Omit<
   Professional,
   "id" | "createdAt" | "updatedAt"
 >;
+
+export type CareEventCategory =
+  | "VACCINE"
+  | "DEWORMING"
+  | "VET_FOLLOW_UP"
+  | "APPOINTMENT"
+  | "NUTRITION";
+
+/** Evento de `/calendar`: turno, próxima dosis, control o comida. */
+export interface CareEvent {
+  id: string;
+  category: CareEventCategory;
+  /** Id del turno, registro de salud o plan nutricional de origen */
+  sourceId: string;
+  petId: string;
+  petName: string;
+  title: string;
+  description: string | null;
+  /** UTC (ISO 8601). Si `allDay` es verdadero, solo importa la fecha */
+  dueDate: string;
+  allDay: boolean;
+  status: string | null;
+  metadata: {
+    /** Solo en turnos */
+    professional?: AppointmentProfessional | null;
+    /** Solo en comidas */
+    foodDescription?: string;
+    portionGrams?: number | null;
+  };
+}
+
+/** Evento de `/events/alerts`, próximo o vencido. */
+export interface CareAlert extends CareEvent {
+  isOverdue: boolean;
+  daysUntilDue: number;
+}
+
+/** Aviso de `/notifications`, generado por la API desde las alertas. */
+export interface CareNotification {
+  id: string;
+  petId: string;
+  type: CareEventCategory;
+  alertStatus: "UPCOMING" | "OVERDUE";
+  title: string;
+  message: string;
+  /** Id del turno, registro de salud o plan nutricional de origen */
+  relatedResourceId: string;
+  dueAt: string;
+  allDay: boolean;
+  readAt: string | null;
+}

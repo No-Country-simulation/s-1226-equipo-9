@@ -1,4 +1,5 @@
 import { AppointmentsSection } from '@/features/appointments/components/AppointmentsSection';
+import { CareCalendar } from '../components/CareCalendar';
 
 export function CalendarPage() {
   return (
@@ -6,11 +7,11 @@ export function CalendarPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Calendario</h1>
         <p className="text-sm text-muted-foreground">
-          Los turnos veterinarios de tus mascotas, en un solo lugar.
+          Turnos, vacunas, desparasitaciones y comidas de tus mascotas.
         </p>
       </div>
 
-      {/* FE-07.3 (#82): la vista mensual con refuerzos y comidas va aquí. */}
+      <CareCalendar />
       <AppointmentsSection />
     </div>
   );

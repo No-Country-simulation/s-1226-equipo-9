@@ -1,6 +1,6 @@
-//Slot para @Abbidev para conectar calendario.
 import { CalendarDays } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { UpcomingReminders } from "@/features/reminders/components/UpcomingReminders";
 import { ROUTES } from "@/router/paths";
 
 export function UpcomingRemindersSlot() {
@@ -22,10 +22,7 @@ export function UpcomingRemindersSlot() {
         </button>
       </div>
 
-      {/* TODO (Calendario): Reemplazar este contenedor con la lista <ol> de próximos recordatorios */}
-      <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center text-sm text-muted-foreground">
-        Próximos recordatorios de comida, vacunas y citas
-      </div>
+      <UpcomingReminders />
     </section>
   );
 }

@@ -2,15 +2,11 @@ import { AlertTriangle, CalendarClock } from 'lucide-react';
 import { Button, EmptyState } from '@/components/ui';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAppointmentsSection } from '../hooks/useAppointmentsSection';
-import type { AppointmentDialog } from '../types/appointment.types';
 import { AddAppointmentButton } from './AddAppointmentButton';
+import { AppointmentActionDialog } from './AppointmentActionDialog';
 import { AppointmentCard } from './AppointmentCard';
 import { AppointmentFilters } from './AppointmentFilters';
-import { AppointmentFormModal } from './AppointmentFormModal';
-import { CancelAppointmentDialog } from './CancelAppointmentDialog';
-import { CompleteAppointmentModal } from './CompleteAppointmentModal';
 import { NoPetsState } from './NoPetsState';
-import { RescheduleAppointmentModal } from './RescheduleAppointmentModal';
 
 function AppointmentsLoading() {
   return (
@@ -45,24 +41,6 @@ function AppointmentsError({ message, onRetry }: AppointmentsErrorProps) {
       />
     </div>
   );
-}
-
-interface ActiveDialogProps {
-  dialog: AppointmentDialog;
-  onClose: () => void;
-}
-
-function ActiveDialog({ dialog, onClose }: ActiveDialogProps) {
-  const props = { appointment: dialog.appointment, onClose };
-
-  if (dialog.action === 'EDIT') return <AppointmentFormModal {...props} />;
-  if (dialog.action === 'COMPLETE') {
-    return <CompleteAppointmentModal {...props} />;
-  }
-  if (dialog.action === 'RESCHEDULE') {
-    return <RescheduleAppointmentModal {...props} />;
-  }
-  return <CancelAppointmentDialog {...props} />;
 }
 
 function AppointmentsContent() {
@@ -127,7 +105,10 @@ function AppointmentsContent() {
       )}
 
       {section.dialog && (
-        <ActiveDialog dialog={section.dialog} onClose={section.closeDialog} />
+        <AppointmentActionDialog
+          dialog={section.dialog}
+          onClose={section.closeDialog}
+        />
       )}
     </>
   );
