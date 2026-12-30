@@ -55,7 +55,7 @@ export function LoginPage() {
           {...register("password")}
         />
         <button
-          data-testid="login-forgot-password-button"
+          data-testid="forgot-password-trigger"
           type="button"
           onClick={() => setIsForgotOpen(true)}
           className="self-end text-sm font-medium text-primary hover:underline cursor-pointer"

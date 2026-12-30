@@ -6,6 +6,7 @@ interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   label?: string;
   error?: string;
   helperText?: string;
+  "data-testid"?: string;
 }
 
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(

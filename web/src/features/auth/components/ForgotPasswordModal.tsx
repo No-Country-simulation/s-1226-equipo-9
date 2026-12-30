@@ -37,7 +37,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
     >
       {successMessage ? (
         <div
-          data-testid="forgot-password-success-message"
+          data-testid="forgot-password-success"
           className="space-y-4 py-2 text-center"
         >
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -64,7 +64,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
         >
           {serverError && (
             <div
-              data-testid="forgot-password-error-message"
+              data-testid="forgot-password-error"
               role="alert"
               className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
             >

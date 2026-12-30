@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { authService } from '../services/authService';
+import { getUserFacingErrorMessage } from '../services/auth.errors';
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
@@ -15,11 +16,13 @@ export function useForgotPasswordForm() {
     resolver: zodResolver(forgotPasswordSchema),
     mode: 'onChange',
   });
-const resetAll = () => {
-  form.reset();
-  setSuccessMessage(null);
-  setServerError(null);
-};
+
+  const resetAll = () => {
+    form.reset();
+    setSuccessMessage(null);
+    setServerError(null);
+  };
+
   const onSubmit = form.handleSubmit(async ({ email }) => {
     setServerError(null);
     setSuccessMessage(null);
@@ -27,9 +30,10 @@ const resetAll = () => {
       const res = await authService.requestPasswordReset(email);
       setSuccessMessage(res.message);
     } catch (error: unknown) {
-      setServerError(
-        error instanceof Error ? error.message : 'No pudimos procesar la solicitud. Intenta nuevamente.',
-      );
+      setServerError(getUserFacingErrorMessage(
+        error,
+        'No pudimos procesar la solicitud. Intenta nuevamente.',
+      ));
     }
   });
 
