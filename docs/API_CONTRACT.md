@@ -438,7 +438,7 @@ Registra una dieta y sus horarios.
 **Reglas de validación y valores permitidos:**
 * `dietType` *(obligatorio)*: `"BALANCED"` | `"SOFT"` | `"LOW_CARB"` | `"SUPPLEMENT"` | `"OTHER"`.
 * `foodDescription` *(obligatorio)*: Detalle del alimento o suplementación.
-* `portionGrams` *(obligatorio)*: Número mayor a 0 con la cantidad de la ración medida en gramos (ej. `150`).
+* `portionGrams` *(opcional)*: Número entero mayor a 0 con la cantidad de la ración medida en gramos (ej. `150`). Si se omite o se envía `null`, se guarda como `null`.
 * `feedingTimes` *(obligatorio)*: Arreglo de strings con horas en formato 24h (`HH:mm`).
 * `reminderActive` *(obligatorio)*: Booleano (`true` | `false`).
 
