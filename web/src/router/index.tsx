@@ -22,6 +22,12 @@ const loadRegisterPage = async () => {
   return { Component: RegisterPage };
 };
 
+const loadResetPasswordPage = async () => {
+  const { ResetPasswordPage } =
+    await import("@/features/auth/pages/ResetPasswordPage");
+  return { Component: ResetPasswordPage };
+};
+
 const loadDashboardPlaceholder = async () => {
   const { DashboardPlaceholder } =
     await import("@/features/dashboard/pages/DashboardPlaceholder");
@@ -61,6 +67,10 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.home,
         lazy: loadLandingPage,
+      },
+      {
+        path: ROUTES.resetPassword,
+        lazy: loadResetPasswordPage,
       },
       {
         element: <PublicOnlyRoute />,

@@ -13,7 +13,8 @@
 * **Validación en tiempo real (Bloqueo de envío):** Si el campo de correo o contraseña está vacío o no cumple el formato, el botón de envío se bloquea en Frontend y muestra un mensaje de error debajo del campo correspondiente.
 * **Mensajes de error en Login:** Por seguridad estándar, tanto si la contraseña es incorrecta como si el correo no existe en la base de datos, se muestra el mismo mensaje genérico: `"Correo o contraseña incorrectos"`.
 * **Feedback al registrarse exitosamente:** Se muestra una notificación tipo *Toast* verde (`"¡Cuenta creada con éxito!"`) y se redirige automáticamente al **Dashboard** con la sesión iniciada.
-* **Recuperación de contraseña:** En el MVP se gestiona mediante flujo de solicitud por correo electrónico (`POST /auth/forgot-password` / modal de recuperación).
+* **Recuperación de contraseña:** El modal solicita el correo mediante `POST /auth/forgot-password` y muestra una respuesta genérica, exista o no la cuenta. El enlace recibido vence a los 30 minutos, es de un solo uso y una nueva solicitud invalida el anterior. En `/reset-password` se valida y confirma la nueva contraseña antes de enviarla con `POST /auth/reset-password`.
+* **Modo simulado:** Con `VITE_USE_MOCKS=true` la solicitud es simulada y no envía correos; el restablecimiento no está disponible. Para el flujo real se requiere desactivar los mocks y configurar `FRONTEND_URL` y el correo de la API.
 
 ---
 
