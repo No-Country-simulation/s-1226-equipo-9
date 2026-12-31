@@ -4,10 +4,9 @@ import {
   Paperclip,
   Pencil,
   Trash2,
-  type LucideIcon,
 } from 'lucide-react';
 import type { HealthRecord } from '@/types/api';
-import { Badge } from '@/components/ui';
+import { Badge, CardAction } from '@/components/ui';
 import {
   formatDateOnly,
   formatDaysUntil,
@@ -32,26 +31,6 @@ interface HealthRecordCardProps {
   onEdit: (record: HealthRecord) => void;
   onDelete: (record: HealthRecord) => void;
   onOpenAttachment: (record: HealthRecord) => void;
-}
-
-interface CardActionProps {
-  label: string;
-  icon: LucideIcon;
-  className: string;
-  onClick: () => void;
-}
-
-function CardAction({ label, icon: Icon, className, onClick }: CardActionProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
-    >
-      <Icon className="size-4" aria-hidden="true" />
-    </button>
-  );
 }
 
 function NextDueDate({ date }: { date: string }) {

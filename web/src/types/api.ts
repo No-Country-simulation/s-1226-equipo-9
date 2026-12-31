@@ -50,8 +50,8 @@ export interface NutritionPlan {
   petId: string;
   dietType: DietType;
   foodDescription: string;
-  /** Cantidad de la ración en gramos (ej. 150) */
-  portionGrams: number;
+  /** Cantidad de la ración en gramos (ej. 150); null si no se indicó */
+  portionGrams: number | null;
   feedingTimes: string[];
   reminderActive: boolean;
 }

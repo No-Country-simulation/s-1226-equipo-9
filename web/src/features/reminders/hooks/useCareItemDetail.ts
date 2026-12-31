@@ -9,13 +9,17 @@ interface CareItem {
   petId: string;
 }
 
-/** Los turnos abren su detalle; el resto lleva a la salud de la mascota. */
-export function useCareItemDetail() {
+/**
+ * Los turnos abren su detalle; el resto lleva a la salud de la mascota.
+ * `onOpenHealth` reemplaza esa navegación cuando ya se está en su perfil.
+ */
+export function useCareItemDetail(onOpenHealth?: () => void) {
   const navigate = useNavigate();
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
   const openItem = ({ category, sourceId, petId }: CareItem) => {
     if (category === 'APPOINTMENT') setAppointmentId(sourceId);
+    else if (onOpenHealth) onOpenHealth();
     else void navigate(generatePath(ROUTES.petDetail, { id: petId }));
   };
 

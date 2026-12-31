@@ -3,7 +3,8 @@ import { getMonthStart, getMonthWeeks, getToday } from '@/utils/calendar';
 import { groupEventsByDay } from '../utils/careEvents';
 import { useCalendarEvents } from './useCareEvents';
 
-export function useCareCalendar() {
+/** Con `petId` solo muestra los eventos de esa mascota. */
+export function useCareCalendar(petId?: string) {
   const [today] = useState(getToday);
   // El mes visible siempre es el del día elegido.
   const [selectedDay, setSelectedDay] = useState(today);
@@ -13,7 +14,10 @@ export function useCareCalendar() {
     weeks[0][0],
     weeks[weeks.length - 1][6],
   );
-  const eventsByDay = groupEventsByDay(data ?? []);
+  const events = data ?? [];
+  const eventsByDay = groupEventsByDay(
+    petId ? events.filter((event) => event.petId === petId) : events,
+  );
 
   const moveMonth = (amount: number) => () => {
     const start = getMonthStart(selectedDay, amount);

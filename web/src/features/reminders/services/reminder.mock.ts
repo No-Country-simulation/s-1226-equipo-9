@@ -1,5 +1,6 @@
 import { appointmentMockService } from '@/features/appointments/services/appointment.mock';
 import { healthRecordMockService } from '@/features/health/services/healthRecord.mock';
+import { nutritionMockService } from '@/features/nutrition/services/nutrition.mock';
 import { petMockService } from '@/features/pets/services/pet.mock';
 import type { CareAlert, CareEvent, HealthRecordType } from '@/types/api';
 import { addDays, getToday, parseDay } from '@/utils/calendar';
@@ -10,24 +11,6 @@ const HEALTH_CATEGORIES = {
   DEWORMING: 'DEWORMING',
   VET_VISIT: 'VET_FOLLOW_UP',
 } as const satisfies Record<HealthRecordType, CareEvent['category']>;
-
-// Los petId corresponden a las mascotas de pet.mock.ts.
-const MOCK_FEEDING_PLANS = [
-  {
-    id: 'nutrition-01',
-    petId: 'pet-01',
-    foodDescription: 'Alimento adulto raza grande',
-    portionGrams: 350,
-    feedingTimes: ['08:00', '20:00'],
-  },
-  {
-    id: 'nutrition-02',
-    petId: 'pet-02',
-    foodDescription: 'Alimento para gatitos',
-    portionGrams: 60,
-    feedingTimes: ['07:30', '14:00', '21:00'],
-  },
-];
 
 const getAppointmentEvents = async (): Promise<CareEvent[]> => {
   const appointments = await appointmentMockService.getAll();
@@ -85,10 +68,15 @@ const getFeedingEvents = async (
   endDate: string,
 ): Promise<CareEvent[]> => {
   const pets = await petMockService.getAll();
+  const plansByPet = await Promise.all(
+    pets.map(({ id }) => nutritionMockService.getAll(id)),
+  );
+  // Igual que la API: solo los planes con recordatorio generan eventos.
+  const plans = plansByPet.flat().filter(({ reminderActive }) => reminderActive);
   const events: CareEvent[] = [];
 
   for (let day = startDate; day <= endDate; day = addDays(day, 1)) {
-    for (const plan of MOCK_FEEDING_PLANS) {
+    for (const plan of plans) {
       const pet = pets.find(({ id }) => id === plan.petId);
       if (!pet) continue;
 

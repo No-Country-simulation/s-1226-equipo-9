@@ -1,5 +1,5 @@
 import type { CareEvent } from '@/types/api';
-import { formatTime, toDateInputValue } from '@/utils/formatters';
+import { toDateInputValue } from '@/utils/formatters';
 
 /** El backend la usa para ubicar cada evento en el día local correcto. */
 export const getTimezone = (): string =>
@@ -28,31 +28,16 @@ export function groupEventsByDay(
   return groups;
 }
 
-export interface Meal {
-  id: string;
-  petName: string;
-  food: string;
-  portionGrams?: number | null;
-  times: string[];
-}
+const isToday = (event: CareEvent): boolean =>
+  getEventDay(event) === toDateInputValue(new Date());
 
-/** Une las tomas de un mismo plan en una sola fila con todos sus horarios. */
-export function groupMeals(events: CareEvent[]): Meal[] {
-  const meals = new Map<string, Meal>();
-  for (const event of events) {
-    const time = formatTime(event.dueDate);
-    const meal = meals.get(event.sourceId);
-    if (meal) {
-      meal.times.push(time);
-      continue;
-    }
-    meals.set(event.sourceId, {
-      id: event.sourceId,
-      petName: event.petName,
-      food: event.metadata.foodDescription ?? event.title,
-      portionGrams: event.metadata.portionGrams,
-      times: [time],
-    });
-  }
-  return [...meals.values()];
-}
+const isPast = ({ dueDate }: CareEvent): boolean =>
+  new Date(dueDate).getTime() < Date.now();
+
+/** La hora ya pasó. No implica que la mascota haya comido. */
+export const isPastMealToday = (meal: CareEvent): boolean =>
+  isToday(meal) && isPast(meal);
+
+/** Hora de la próxima comida de hoy; pueden coincidir varias mascotas. */
+export const getNextMealDate = (meals: CareEvent[]): string | undefined =>
+  meals.find((meal) => isToday(meal) && !isPast(meal))?.dueDate;
