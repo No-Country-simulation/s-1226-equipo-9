@@ -1,18 +1,29 @@
+import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { CareEvent } from '@/types/api';
-import { formatTime } from '@/utils/formatters';
 import { CARE_EVENT_CATEGORIES } from '../constants/careEvent.constants';
 import { CategoryIcon } from './CategoryIcon';
+import { EventTime } from './EventTime';
 
 interface EventItemProps {
   event: CareEvent;
-  /** Primera línea: la mascota o la fecha, según la lista. */
+  /** Dato principal: la mascota, el evento o la fecha, según la lista. */
   heading: string;
+  /** Segunda línea. Por defecto, "Vacuna: Rabia". */
+  detail?: string;
+  badge?: ReactNode;
   onOpen: () => void;
 }
 
-export function EventItem({ event, heading, onOpen }: EventItemProps) {
+export function EventItem({
+  event,
+  heading,
+  detail,
+  badge,
+  onOpen,
+}: EventItemProps) {
   const { category, title, allDay, dueDate, metadata } = event;
+  const { label } = CARE_EVENT_CATEGORIES[category];
 
   return (
     <li>
@@ -20,13 +31,16 @@ export function EventItem({ event, heading, onOpen }: EventItemProps) {
         type="button"
         onClick={onOpen}
         data-testid="calendar-event"
-        className="flex w-full cursor-pointer items-start gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <CategoryIcon category={category} />
         <span className="min-w-0 flex-1 wrap-anywhere">
-          <span className="block font-semibold">{heading}</span>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-lg leading-snug font-bold">{heading}</span>
+            {badge}
+          </span>
           <span className="block text-sm">
-            {CARE_EVENT_CATEGORIES[category].label}: {title}
+            {detail ?? `${label}: ${title}`}
           </span>
           {metadata.professional && (
             <span className="block text-sm text-muted-foreground">
@@ -34,13 +48,9 @@ export function EventItem({ event, heading, onOpen }: EventItemProps) {
             </span>
           )}
         </span>
-        {!allDay && (
-          <time dateTime={dueDate} className="shrink-0 text-sm font-semibold">
-            {formatTime(dueDate)} h
-          </time>
-        )}
+        {!allDay && <EventTime dueDate={dueDate} className="text-lg" />}
         <ChevronRight
-          className="size-5 shrink-0 self-center text-muted-foreground"
+          className="size-5 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
       </button>

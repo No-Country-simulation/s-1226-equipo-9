@@ -1,12 +1,19 @@
-import { Button } from '@/components/ui';
+import { Badge, Button } from '@/components/ui';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AppointmentDetailModal } from '@/features/appointments/components/AppointmentDetailModal';
-import { formatLongDate, formatRelativeDay } from '@/utils/formatters';
+import {
+  formatLongDate,
+  formatRelativeDay,
+  getDaysUntil,
+} from '@/utils/formatters';
 import { useUpcomingPetEvents } from '../hooks/useCareEvents';
 import { useCareItemDetail } from '../hooks/useCareItemDetail';
 import { getEventDay } from '../utils/careEvents';
 import { CareCalendar } from './CareCalendar';
 import { EventItem } from './EventItem';
+
+/** Desde esta cercanía el evento se marca en ámbar, como en Salud. */
+const SOON_DAYS = 7;
 
 interface PetCalendarProps {
   petId: string;
@@ -50,12 +57,19 @@ function UpcomingEvents({ petId, petName, onOpenHealth }: PetCalendarProps) {
     <>
       <ul className="grid gap-2 lg:grid-cols-2">
         {events.map((event) => {
-          const day = `${getEventDay(event)}T00:00:00`;
+          const eventDay = getEventDay(event);
+          const day = `${eventDay}T00:00:00`;
+          const isSoon = getDaysUntil(eventDay) <= SOON_DAYS;
           return (
             <EventItem
               key={event.id}
               event={event}
-              heading={`${formatRelativeDay(day)} · ${formatLongDate(day)}`}
+              heading={formatLongDate(day)}
+              badge={
+                <Badge variant={isSoon ? 'alert' : 'default'}>
+                  {formatRelativeDay(day)}
+                </Badge>
+              }
               onOpen={() => openItem(event)}
             />
           );
@@ -80,7 +94,7 @@ export function PetCalendar(props: PetCalendarProps) {
         aria-labelledby="pet-upcoming-events"
         className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
       >
-        <h2 id="pet-upcoming-events" className="font-bold">
+        <h2 id="pet-upcoming-events" className="text-lg font-bold">
           Próximos 30 días
         </h2>
         <UpcomingEvents {...props} />

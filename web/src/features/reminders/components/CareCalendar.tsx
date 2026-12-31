@@ -90,8 +90,9 @@ function CalendarLegend() {
 
 function DayPanel({
   calendar,
+  petId,
   onOpenHealth,
-}: CalendarProps & Pick<CareCalendarProps, 'onOpenHealth'>) {
+}: CalendarProps & CareCalendarProps) {
   if (calendar.isPending) {
     return (
       <div
@@ -124,6 +125,7 @@ function DayPanel({
     <DayEvents
       day={calendar.selectedDay}
       events={calendar.selectedEvents}
+      isSinglePet={Boolean(petId)}
       onOpenHealth={onOpenHealth}
     />
   );
@@ -157,7 +159,11 @@ export function CareCalendar({ petId, onOpenHealth }: CareCalendarProps) {
           data-testid="calendar-day-panel"
           className="flex flex-col gap-3 p-4 lg:absolute lg:inset-0 lg:overflow-y-auto"
         >
-          <DayPanel calendar={calendar} onOpenHealth={onOpenHealth} />
+          <DayPanel
+            calendar={calendar}
+            petId={petId}
+            onOpenHealth={onOpenHealth}
+          />
         </div>
       </div>
     </section>
