@@ -10,6 +10,13 @@ import { useCareCalendar } from '../hooks/useCareCalendar';
 import { CalendarMonth } from './CalendarMonth';
 import { DayEvents } from './DayEvents';
 
+interface CareCalendarProps {
+  /** Sin valor, muestra los eventos de todas las mascotas. */
+  petId?: string;
+  /** Qué hacer al abrir una vacuna o control dentro del perfil. */
+  onOpenHealth?: () => void;
+}
+
 interface CalendarProps {
   calendar: ReturnType<typeof useCareCalendar>;
 }
@@ -81,7 +88,10 @@ function CalendarLegend() {
   );
 }
 
-function DayPanel({ calendar }: CalendarProps) {
+function DayPanel({
+  calendar,
+  onOpenHealth,
+}: CalendarProps & Pick<CareCalendarProps, 'onOpenHealth'>) {
   if (calendar.isPending) {
     return (
       <div
@@ -111,12 +121,16 @@ function DayPanel({ calendar }: CalendarProps) {
     );
   }
   return (
-    <DayEvents day={calendar.selectedDay} events={calendar.selectedEvents} />
+    <DayEvents
+      day={calendar.selectedDay}
+      events={calendar.selectedEvents}
+      onOpenHealth={onOpenHealth}
+    />
   );
 }
 
-export function CareCalendar() {
-  const calendar = useCareCalendar();
+export function CareCalendar({ petId, onOpenHealth }: CareCalendarProps) {
+  const calendar = useCareCalendar(petId);
 
   return (
     <section
@@ -143,7 +157,7 @@ export function CareCalendar() {
           data-testid="calendar-day-panel"
           className="flex flex-col gap-3 p-4 lg:absolute lg:inset-0 lg:overflow-y-auto"
         >
-          <DayPanel calendar={calendar} />
+          <DayPanel calendar={calendar} onOpenHealth={onOpenHealth} />
         </div>
       </div>
     </section>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { CalendarDays, HeartPulse, UtensilsCrossed } from 'lucide-react';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { HealthRecordsSection } from '@/features/health/components/HealthRecordsSection';
 import { NutritionSection } from '@/features/nutrition/components/NutritionSection';
+import { PetCalendar } from '@/features/reminders/components/PetCalendar';
 
 export type PetDetailTabKey = 'salud' | 'nutricion' | 'calendario';
 
@@ -26,16 +26,18 @@ const TABS = [
     key: 'calendario' as const,
     label: 'Calendario',
     icon: CalendarDays,
-    title: 'Calendario y recordatorios',
-    getDescription: (name: string) =>
-      `Aquí se mostrarán los próximos refuerzos y citas programadas para ${name}.`,
   },
 ];
 
 export function PetDetailTabs({ petId, petName }: PetDetailTabsProps) {
   const [activeTab, setActiveTab] = useState<PetDetailTabKey>('salud');
   const current = TABS.find((t) => t.key === activeTab) ?? TABS[0];
-  const CurrentIcon = current.icon;
+
+  const openHealth = () => {
+    setActiveTab('salud');
+    // El botón que se tocó desaparece: el foco pasa a la pestaña que se abre.
+    document.getElementById('pet-tab-salud')?.focus();
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -82,10 +84,10 @@ export function PetDetailTabs({ petId, petName }: PetDetailTabsProps) {
           <NutritionSection petId={petId} petName={petName} />
         )}
         {current.key === 'calendario' && (
-          <EmptyState
-            icon={<CurrentIcon className="size-8" />}
-            title={current.title}
-            description={current.getDescription(petName)}
+          <PetCalendar
+            petId={petId}
+            petName={petName}
+            onOpenHealth={openHealth}
           />
         )}
       </div>

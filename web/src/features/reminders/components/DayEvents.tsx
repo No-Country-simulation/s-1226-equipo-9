@@ -1,53 +1,10 @@
-import { ChevronRight } from 'lucide-react';
 import { AppointmentDetailModal } from '@/features/appointments/components/AppointmentDetailModal';
 import type { CareEvent } from '@/types/api';
-import { formatLongDate, formatPortion, formatTime } from '@/utils/formatters';
-import { CARE_EVENT_CATEGORIES } from '../constants/careEvent.constants';
+import { formatLongDate, formatPortion } from '@/utils/formatters';
 import { useCareItemDetail } from '../hooks/useCareItemDetail';
 import { groupMeals, type Meal } from '../utils/careEvents';
 import { CategoryIcon } from './CategoryIcon';
-
-interface EventItemProps {
-  event: CareEvent;
-  onOpen: () => void;
-}
-
-function EventItem({ event, onOpen }: EventItemProps) {
-  const { category, petName, title, allDay, dueDate, metadata } = event;
-
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={onOpen}
-        data-testid="calendar-event"
-        className="flex w-full cursor-pointer items-start gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <CategoryIcon category={category} />
-        <span className="min-w-0 flex-1 wrap-anywhere">
-          <span className="block font-semibold">{petName}</span>
-          <span className="block text-sm">
-            {CARE_EVENT_CATEGORIES[category].label}: {title}
-          </span>
-          {metadata.professional && (
-            <span className="block text-sm text-muted-foreground">
-              {metadata.professional.name}
-            </span>
-          )}
-        </span>
-        {!allDay && (
-          <time dateTime={dueDate} className="shrink-0 text-sm font-semibold">
-            {formatTime(dueDate)} h
-          </time>
-        )}
-        <ChevronRight
-          className="size-5 shrink-0 self-center text-muted-foreground"
-          aria-hidden="true"
-        />
-      </button>
-    </li>
-  );
-}
+import { EventItem } from './EventItem';
 
 function MealItem({ meal }: { meal: Meal }) {
   return (
@@ -70,10 +27,12 @@ function MealItem({ meal }: { meal: Meal }) {
 interface DayEventsProps {
   day: string;
   events: CareEvent[];
+  onOpenHealth?: () => void;
 }
 
-export function DayEvents({ day, events }: DayEventsProps) {
-  const { appointmentId, openItem, closeDetail } = useCareItemDetail();
+export function DayEvents({ day, events, onOpenHealth }: DayEventsProps) {
+  const { appointmentId, openItem, closeDetail } =
+    useCareItemDetail(onOpenHealth);
   const careEvents = events.filter(({ category }) => category !== 'NUTRITION');
   const meals = groupMeals(
     events.filter(({ category }) => category === 'NUTRITION'),
@@ -91,6 +50,7 @@ export function DayEvents({ day, events }: DayEventsProps) {
             <EventItem
               key={event.id}
               event={event}
+              heading={event.petName}
               onOpen={() => openItem(event)}
             />
           ))}
