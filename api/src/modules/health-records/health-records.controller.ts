@@ -31,15 +31,15 @@ export const listHealthRecordsHandler: RequestHandler<PetParams> = async (
     throw new AppError(
       400,
       'VALIDATION_ERROR',
-      'Parámetro type inválido',
+      'Parámetros de consulta inválidos',
       parsed.error.issues.map((i) => ({
-        field: i.path.join('.') || 'type',
+        field: i.path.join('.') || 'query',
         message: i.message,
       }))
     );
   }
 
-  const records = await listHealthRecords(petId, userId, parsed.data.type);
+  const records = await listHealthRecords(petId, userId, parsed.data);
   res.status(200).json(records);
 };
 

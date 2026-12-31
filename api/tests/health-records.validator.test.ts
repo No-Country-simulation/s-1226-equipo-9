@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   createHealthRecordSchema,
+  listHealthRecordsQuerySchema,
   updateHealthRecordSchema,
 } from '../src/modules/health-records/health-records.validator';
 
@@ -94,6 +95,79 @@ describe('createHealthRecordSchema', () => {
       createHealthRecordSchema.safeParse({ ...baseVaccine, attachmentUrl })
         .success
     ).toBe(false);
+  });
+});
+
+describe('listHealthRecordsQuerySchema', () => {
+  it('acepta consulta vacía y el filtro type existente', () => {
+    expect(listHealthRecordsQuerySchema.safeParse({}).success).toBe(true);
+    expect(
+      listHealthRecordsQuerySchema.safeParse({ type: 'VACCINE' }).success
+    ).toBe(true);
+  });
+
+  it('acepta filtros de fecha individuales y combinados', () => {
+    expect(
+      listHealthRecordsQuerySchema.safeParse({
+        type: 'DEWORMING',
+        from: '2026-01-01',
+        to: '2026-12-31',
+        nextDueFrom: '2026-02-01',
+        nextDueTo: '2026-02-28',
+      }).success
+    ).toBe(true);
+    expect(
+      listHealthRecordsQuerySchema.safeParse({ from: '2026-01-01' }).success
+    ).toBe(true);
+    expect(
+      listHealthRecordsQuerySchema.safeParse({ nextDueTo: '2026-12-31' })
+        .success
+    ).toBe(true);
+  });
+
+  it('rechaza fechas con formato inválido o inexistentes', () => {
+    for (const value of ['2026-2-1', '01/02/2026', '2026-02-31', '2026-13-01']) {
+      expect(
+        listHealthRecordsQuerySchema.safeParse({ from: value }).success
+      ).toBe(false);
+      expect(
+        listHealthRecordsQuerySchema.safeParse({ nextDueTo: value }).success
+      ).toBe(false);
+    }
+  });
+
+  it('rechaza rangos de aplicación invertidos', () => {
+    const result = listHealthRecordsQuerySchema.safeParse({
+      from: '2026-12-31',
+      to: '2026-01-01',
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].path).toEqual(['to']);
+    }
+  });
+
+  it('rechaza rangos de vencimiento invertidos', () => {
+    const result = listHealthRecordsQuerySchema.safeParse({
+      nextDueFrom: '2026-12-31',
+      nextDueTo: '2026-01-01',
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].path).toEqual(['nextDueTo']);
+    }
+  });
+
+  it('rechaza type inválido', () => {
+    expect(
+      listHealthRecordsQuerySchema.safeParse({ type: 'OTHER' }).success
+    ).toBe(false);
+  });
+
+  it('ignora parámetros desconocidos para mantener compatibilidad', () => {
+    expect(
+      listHealthRecordsQuerySchema.safeParse({ foo: 'bar' }).success
+    ).toBe(true);
   });
 });
 

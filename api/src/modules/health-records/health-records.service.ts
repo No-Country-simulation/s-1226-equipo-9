@@ -19,6 +19,7 @@ import {
 } from './health-records.types.js';
 import type {
   CreateHealthRecordInput,
+  ListHealthRecordsQuery,
   UpdateHealthRecordInput,
 } from './health-records.validator.js';
 
@@ -38,17 +39,37 @@ const safeDeleteFile = async (publicId: string | null): Promise<void> => {
 export const listHealthRecords = async (
   petId: string,
   userId: string,
-  type?: CreateHealthRecordInput['type']
+  filters: ListHealthRecordsQuery = {}
 ): Promise<HealthRecord[]> => {
   await ensurePetOwnership(petId, userId);
+
+  const { type, from, to, nextDueFrom, nextDueTo } = filters;
+
+  const appliedDate =
+    from || to
+      ? {
+          ...(from ? { gte: parseDateOnly(from) } : {}),
+          ...(to ? { lte: parseDateOnly(to) } : {}),
+        }
+      : undefined;
+
+  const nextDueDate =
+    nextDueFrom || nextDueTo
+      ? {
+          ...(nextDueFrom ? { gte: parseDateOnly(nextDueFrom) } : {}),
+          ...(nextDueTo ? { lte: parseDateOnly(nextDueTo) } : {}),
+        }
+      : undefined;
 
   const records = await prisma.healthRecord.findMany({
     where: {
       petId,
       pet: { userId },
       ...(type ? { type } : {}),
+      ...(appliedDate ? { appliedDate } : {}),
+      ...(nextDueDate ? { nextDueDate } : {}),
     },
-    orderBy: { appliedDate: 'desc' },
+    orderBy: [{ appliedDate: 'desc' }, { createdAt: 'desc' }],
   });
 
   return records.map(toHealthRecordDTO);

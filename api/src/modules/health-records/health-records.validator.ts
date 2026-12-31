@@ -87,11 +87,38 @@ export const updateHealthRecordSchema = updateHealthRecordFieldsSchema.refine(
   }
 );
 
-export const listHealthRecordsQuerySchema = z.object({
-  type: healthRecordTypeSchema.optional(),
+const queryDateSchema = z.iso.date({
+  error: 'Formato de fecha inválido (YYYY-MM-DD)',
 });
+
+export const listHealthRecordsQuerySchema = z
+  .object({
+    type: healthRecordTypeSchema.optional(),
+    from: queryDateSchema.optional(),
+    to: queryDateSchema.optional(),
+    nextDueFrom: queryDateSchema.optional(),
+    nextDueTo: queryDateSchema.optional(),
+  })
+  .refine(
+    ({ from, to }) => !from || !to || from <= to,
+    {
+      path: ['to'],
+      message: 'to debe ser mayor o igual a from',
+    }
+  )
+  .refine(
+    ({ nextDueFrom, nextDueTo }) =>
+      !nextDueFrom || !nextDueTo || nextDueFrom <= nextDueTo,
+    {
+      path: ['nextDueTo'],
+      message: 'nextDueTo debe ser mayor o igual a nextDueFrom',
+    }
+  );
 
 export type CreateHealthRecordInput = z.infer<typeof createHealthRecordSchema>;
 export type UpdateHealthRecordInput = z.infer<typeof updateHealthRecordSchema>;
+export type ListHealthRecordsQuery = z.infer<
+  typeof listHealthRecordsQuerySchema
+>;
 export type HealthRecordType = z.infer<typeof healthRecordTypeSchema>;
 export type VisitReason = z.infer<typeof visitReasonSchema>;

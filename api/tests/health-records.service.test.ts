@@ -73,13 +73,118 @@ describe('health-records.service', () => {
     prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
     prismaMock.healthRecord.findMany.mockResolvedValue([dbRecord]);
 
-    const res = await listHealthRecords('pet-1', 'user-1', 'VACCINE');
+    const res = await listHealthRecords('pet-1', 'user-1', {
+      type: 'VACCINE',
+    });
     expect(res).toHaveLength(1);
     expect(res[0].appliedDate).toBe('2026-12-21');
     expect(prismaMock.healthRecord.findMany).toHaveBeenCalledWith({
       where: { petId: 'pet-1', pet: { userId: 'user-1' }, type: 'VACCINE' },
-      orderBy: { appliedDate: 'desc' },
+      orderBy: [{ appliedDate: 'desc' }, { createdAt: 'desc' }],
     });
+  });
+
+  it('filtra por rango de fecha de aplicación', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findMany.mockResolvedValue([dbRecord]);
+
+    await listHealthRecords('pet-1', 'user-1', {
+      from: '2026-01-01',
+      to: '2026-12-31',
+    });
+
+    expect(prismaMock.healthRecord.findMany).toHaveBeenCalledWith({
+      where: {
+        petId: 'pet-1',
+        pet: { userId: 'user-1' },
+        appliedDate: {
+          gte: new Date('2026-01-01T00:00:00.000Z'),
+          lte: new Date('2026-12-31T00:00:00.000Z'),
+        },
+      },
+      orderBy: [{ appliedDate: 'desc' }, { createdAt: 'desc' }],
+    });
+  });
+
+  it('filtra por rango de próximo vencimiento', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findMany.mockResolvedValue([dbRecord]);
+
+    await listHealthRecords('pet-1', 'user-1', {
+      nextDueFrom: '2026-02-01',
+      nextDueTo: '2026-02-28',
+    });
+
+    expect(prismaMock.healthRecord.findMany).toHaveBeenCalledWith({
+      where: {
+        petId: 'pet-1',
+        pet: { userId: 'user-1' },
+        nextDueDate: {
+          gte: new Date('2026-02-01T00:00:00.000Z'),
+          lte: new Date('2026-02-28T00:00:00.000Z'),
+        },
+      },
+      orderBy: [{ appliedDate: 'desc' }, { createdAt: 'desc' }],
+    });
+  });
+
+  it('combina todos los filtros con el aislamiento por usuario', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findMany.mockResolvedValue([]);
+
+    await listHealthRecords('pet-1', 'user-1', {
+      type: 'DEWORMING',
+      from: '2026-01-01',
+      to: '2026-06-30',
+      nextDueFrom: '2026-07-01',
+      nextDueTo: '2026-12-31',
+    });
+
+    expect(prismaMock.healthRecord.findMany).toHaveBeenCalledWith({
+      where: {
+        petId: 'pet-1',
+        pet: { userId: 'user-1' },
+        type: 'DEWORMING',
+        appliedDate: {
+          gte: new Date('2026-01-01T00:00:00.000Z'),
+          lte: new Date('2026-06-30T00:00:00.000Z'),
+        },
+        nextDueDate: {
+          gte: new Date('2026-07-01T00:00:00.000Z'),
+          lte: new Date('2026-12-31T00:00:00.000Z'),
+        },
+      },
+      orderBy: [{ appliedDate: 'desc' }, { createdAt: 'desc' }],
+    });
+  });
+
+  it('soporta límites abiertos en los rangos', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue({ id: 'pet-1' });
+    prismaMock.healthRecord.findMany.mockResolvedValue([]);
+
+    await listHealthRecords('pet-1', 'user-1', {
+      from: '2026-01-01',
+      nextDueTo: '2026-12-31',
+    });
+
+    expect(prismaMock.healthRecord.findMany).toHaveBeenCalledWith({
+      where: {
+        petId: 'pet-1',
+        pet: { userId: 'user-1' },
+        appliedDate: { gte: new Date('2026-01-01T00:00:00.000Z') },
+        nextDueDate: { lte: new Date('2026-12-31T00:00:00.000Z') },
+      },
+      orderBy: [{ appliedDate: 'desc' }, { createdAt: 'desc' }],
+    });
+  });
+
+  it('no consulta registros si la mascota es ajena', async () => {
+    prismaMock.pet.findFirst.mockResolvedValue(null);
+
+    await expect(
+      listHealthRecords('pet-1', 'user-x', { type: 'VACCINE' })
+    ).rejects.toMatchObject({ statusCode: 404, code: 'PET_NOT_FOUND' });
+    expect(prismaMock.healthRecord.findMany).not.toHaveBeenCalled();
   });
 
   it('lanza 404 PET_NOT_FOUND si la mascota es ajena', async () => {

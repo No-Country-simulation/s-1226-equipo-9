@@ -1124,14 +1124,64 @@ Base de API: /api/v1
             name: 'type',
             in: 'query',
             required: false,
+            description: 'Filtra por tipo de registro médico',
             schema: {
               $ref: '#/components/schemas/HealthRecordType',
+            },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            required: false,
+            description:
+              'Fecha mínima de aplicación (inclusive, formato YYYY-MM-DD)',
+            schema: {
+              type: 'string',
+              format: 'date',
+              example: '2026-01-01',
+            },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            required: false,
+            description:
+              'Fecha máxima de aplicación (inclusive, formato YYYY-MM-DD)',
+            schema: {
+              type: 'string',
+              format: 'date',
+              example: '2026-12-31',
+            },
+          },
+          {
+            name: 'nextDueFrom',
+            in: 'query',
+            required: false,
+            description:
+              'Fecha mínima de próximo vencimiento (inclusive, formato YYYY-MM-DD)',
+            schema: {
+              type: 'string',
+              format: 'date',
+              example: '2026-01-01',
+            },
+          },
+          {
+            name: 'nextDueTo',
+            in: 'query',
+            required: false,
+            description:
+              'Fecha máxima de próximo vencimiento (inclusive, formato YYYY-MM-DD)',
+            schema: {
+              type: 'string',
+              format: 'date',
+              example: '2026-12-31',
             },
           },
         ],
         responses: {
           '200': {
-            description: 'Listado de registros médicos',
+            description:
+              'Listado de registros médicos ordenado por fecha de aplicación descendente',
             content: {
               'application/json': {
                 schema: {
@@ -1142,6 +1192,9 @@ Base de API: /api/v1
                 },
               },
             },
+          },
+          '400': {
+            $ref: '#/components/responses/ValidationError',
           },
           '401': {
             $ref: '#/components/responses/Unauthorized',
