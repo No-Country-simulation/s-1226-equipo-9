@@ -1,24 +1,25 @@
 import './landing.css';
-import { LandingHeader } from './components/LandingHeader';
-import { LandingHero } from './components/LandingHero';
-import { CareMarquee } from './components/CareMarquee';
-import { BenefitsSection } from './components/BenefitsSection';
-import { HowItWorksSection } from './components/HowItWorksSection';
-import { ProductPreviewSection } from './components/ProductPreviewSection';
-import { StoriesSection } from './components/StoriesSection';
+import { AppSection } from './components/AppSection';
+import { ClosingSection } from './components/ClosingSection';
+import { FaqSection } from './components/FaqSection';
+import { FeaturesSection } from './components/FeaturesSection';
 import { LandingFooter } from './components/LandingFooter';
+import { LandingHero } from './components/LandingHero';
+import { StepsSection } from './components/StepsSection';
 
 export function LandingPage() {
   return (
-    <main className="landing antialiased overflow-hidden bg-background text-foreground">
-      <LandingHeader />
-      <LandingHero />
-      <CareMarquee />
-      <BenefitsSection />
-      <HowItWorksSection />
-      <ProductPreviewSection />
-      <StoriesSection />
+    // overflow-x-clip (y no hidden) para que funcione el sticky del recorrido.
+    <div className="landing overflow-x-clip bg-white text-foreground antialiased">
+      <main>
+        <LandingHero />
+        <AppSection />
+        <FeaturesSection />
+        <StepsSection />
+        <FaqSection />
+        <ClosingSection />
+      </main>
       <LandingFooter />
-    </main>
+    </div>
   );
 }
