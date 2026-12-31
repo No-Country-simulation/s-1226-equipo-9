@@ -1,28 +1,50 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/landing/fonts/plus-jakarta-sans.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Los colores son los de la app (src/index.css); aquí solo cambia la letra. */
 .landing {
-  --color-secondary: #e7f5f3;
-  --color-accent: #f8d928;
-  --color-accent-foreground: #173331;
-  --radius-xl: 1.4rem;
-  --radius-2xl: 1.8rem;
-  --radius-3xl: 2.2rem;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-@keyframes landing-marquee {
+.landing-display {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  word-spacing: 0.08em;
+  text-wrap: balance;
+}
+
+.landing :focus-visible {
+  outline: 3px solid var(--color-accent-foreground);
+  outline-offset: 3px;
+}
+
+/* Entrada del hero: una sola vez, al cargar. El orden lo da `--delay`. */
+@keyframes landing-rise {
   from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
+    opacity: 0;
+    transform: translateY(1.25rem);
   }
 }
 
-.landing-marquee {
-  animation: landing-marquee 32s linear infinite;
+@keyframes landing-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .landing-marquee {
-    animation: none;
-    transform: none;
+@media (prefers-reduced-motion: no-preference) {
+  .landing-rise {
+    animation: landing-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s)
+      backwards;
+  }
+
+  .landing-pop {
+    animation: landing-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s)
+      backwards;
   }
 }

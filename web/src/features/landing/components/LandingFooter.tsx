@@ -1,16 +1,12 @@
-import { Link } from 'react-router-dom';
-import { ROUTES } from '@/router/paths';
+import { BrandLogo } from './BrandLogo';
 
 export function LandingFooter() {
   return (
-    <footer className="mx-auto flex max-w-7xl flex-col gap-3 border-t border-border px-5 py-7 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-      <a href="#inicio" className="font-bold tracking-tight text-foreground">
-        Pet Health
-      </a>
-      <p>Hecho con cariño para quienes cuidan con el corazón.</p>
-      <Link to={ROUTES.login} className="font-medium text-primary hover:underline">
-        Abrir la aplicación
-      </Link>
+    <footer className="mx-auto flex max-w-[77.5rem] flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between lg:px-5">
+      <BrandLogo />
+      <p className="text-muted-foreground">
+        Proyecto desarrollado en No Country.
+      </p>
     </footer>
   );
 }

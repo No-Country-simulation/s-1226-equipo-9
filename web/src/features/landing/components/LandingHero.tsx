@@ -1,95 +1,58 @@
-import { ArrowDown, ArrowRight, CalendarDays, Heart, PawPrint, Sparkles, Stethoscope } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AnimatedContent } from '@/components/ui';
 import { ROUTES } from '@/router/paths';
+import { HeroPhone } from './HeroPhone';
+import { LandingHeader } from './LandingHeader';
 
 export function LandingHero() {
   return (
-    <section
-      id="inicio"
-      className="relative isolate mx-auto grid max-w-7xl items-center gap-10 overflow-hidden px-5 pb-16 pt-8 sm:px-8 md:pb-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-12 lg:pt-14"
-    >
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <PawPrint
-          className="absolute -left-5 top-12 size-36 rotate-[-24deg] text-primary/25 blur-[2px] sm:left-8 sm:size-48"
-          strokeWidth={2.5}
-        />
-        <PawPrint
-          className="absolute left-[49%] top-[58%] size-24 rotate-[18deg] text-accent/70 blur-[3px] sm:size-32"
-          strokeWidth={2.5}
-        />
-        <PawPrint
-          className="absolute right-[-2rem] top-8 size-44 rotate-[24deg] text-primary/20 blur-[3px] sm:right-8 sm:size-56"
-          strokeWidth={2.5}
-        />
-      </div>
+    <section id="inicio" className="bg-background">
+      <LandingHeader />
 
-      <AnimatedContent className="relative z-10" distance={32} threshold={0.15} once={false}>
-        <h1 className="max-w-xl font-sans text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-balance sm:text-6xl lg:text-7xl">
-          Su bienestar es <span className="text-primary">tu tranquilidad.</span>
-        </h1>
-        <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-          La vida con ellos ya es bastante movida. Organiza vacunas, citas y cuidados en un solo lugar, y
-          disfruta más cada momento juntos.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mx-auto grid max-w-[77.5rem] items-center gap-10 px-4 pb-14 pt-5 lg:grid-cols-[1fr_33rem] lg:gap-8 lg:px-5 lg:pb-24 lg:pt-10">
+        <div>
+          <h1 className="landing-rise landing-display text-[clamp(2.2rem,5vw,4.5rem)] leading-[1.12]">
+            Te ayudamos
+            <br />
+            a cuidar la salud
+            <br />
+            <span className="lg:text-primary">de tus mascotas</span>
+          </h1>
+          <p className="landing-rise mt-4 [--delay:0.1s] max-w-[34rem] leading-relaxed text-muted-foreground lg:mt-6 lg:text-[1.35rem]">
+            Registra sus vacunas, visitas al veterinario y comidas en un solo
+            lugar. Te avisamos antes de cada vacuna.
+          </p>
           <Link
             to={ROUTES.register}
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-primary px-7 text-base font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
+            className="landing-rise mt-6 flex [--delay:0.2s] min-h-14 items-center justify-center rounded-2xl bg-primary px-12 text-lg font-bold text-white transition-colors hover:bg-accent-foreground sm:inline-flex lg:mt-9 lg:min-h-[4.25rem] lg:text-xl"
           >
-            Empieza a cuidar mejor <ArrowRight size={18} aria-hidden="true" />
+            Empezar
           </Link>
-          <a
-            href="#cuidado"
-            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-foreground hover:bg-secondary"
-          >
-            Conoce Pet Health <ArrowDown size={16} aria-hidden="true" />
-          </a>
         </div>
-        <div className="mt-10 flex items-center gap-3 text-sm text-muted-foreground">
-          <div className="flex -space-x-2" aria-hidden="true">
-            <span className="flex size-9 items-center justify-center rounded-full border-2 border-background bg-secondary text-primary">
-              <Heart size={14} />
-            </span>
-            <span className="flex size-9 items-center justify-center rounded-full border-2 border-background bg-accent text-accent-foreground">
-              <Stethoscope size={14} />
-            </span>
-            <span className="flex size-9 items-center justify-center rounded-full border-2 border-background bg-muted text-foreground">
-              <Sparkles size={14} />
-            </span>
-          </div>
-          <span>Pequeños cuidados. Mucho amor.</span>
-        </div>
-      </AnimatedContent>
 
-      <AnimatedContent className="relative mx-auto w-full max-w-2xl" distance={36} threshold={0.15} once={false}>
-        <div className="relative aspect-[1.13/1]">
+        <div className="relative mx-auto flex aspect-[1/1.24] w-full max-w-[20.5rem] items-center justify-center lg:max-w-none">
+          <div
+            aria-hidden="true"
+            className="landing-pop absolute top-1/2 aspect-square w-full -translate-y-1/2 rounded-full bg-brand-green-light"
+          />
+          <div className="landing-rise relative [--delay:0.15s]">
+            <HeroPhone />
+          </div>
           <img
-            src="/landing/dog-cutout.png"
-            alt="Perro sentado"
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-contain object-left-bottom"
+            src="/landing/foto-toby.webp"
+            alt="Toby, un gato siamés"
+            width={400}
+            height={400}
+            className="landing-pop absolute right-0 [--delay:0.5s] top-[13%] hidden size-[8.6rem] rounded-full border-8 border-white lg:block xl:-right-5"
           />
           <img
-            src="/landing/cat-cutout.png"
-            alt="Gato acompañando al perro en el hero"
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-contain object-right-bottom"
+            src="/landing/foto-luna.webp"
+            alt="Luna, una perra mestiza"
+            width={400}
+            height={400}
+            className="landing-pop absolute bottom-[8%] [--delay:0.6s] left-0 hidden size-40 rounded-full border-8 border-white lg:block xl:-left-12"
           />
         </div>
-        <div className="absolute bottom-5 left-4 flex max-w-[230px] items-center gap-3 rounded-2xl bg-background p-3.5 shadow-xl sm:bottom-8 sm:left-[-1.5rem] sm:p-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-            <CalendarDays size={20} aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block text-sm font-bold">Un cuidado menos que olvidar</span>
-            <span className="mt-1 block text-xs text-muted-foreground">Recordatorios en el momento justo</span>
-          </span>
-        </div>
-        <span className="absolute right-4 top-4 rounded-full bg-background/95 px-4 py-2 text-xs font-bold text-primary shadow-sm sm:right-6 sm:top-6">
-          Hecho para sus mejores días
-        </span>
-      </AnimatedContent>
+      </div>
     </section>
   );
 }
