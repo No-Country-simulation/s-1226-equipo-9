@@ -199,10 +199,11 @@ Crea un nuevo perfil de mascota.
 * `name`, `species`, `breed`, `ageInMonths`, `weight`: Obligatorios.
 * `ageInMonths`: Número entero (`integer`) mayor o igual a 0, expresado en meses.
 * `photoUrl` *(opcional)*: URL segura generada por Cloudinary (`string` o `null`).
-* `healthBackground` *(opcional)*: Antecedentes declarados por la persona usuaria. No es obligatorio para crear la mascota.
-  * `conditions`: arreglo opcional de objetos con `name` obligatorio, `diagnosedAt` y `notes` opcionales, y `status` opcional (`ACTIVE` | `CONTROLLED` | `RESOLVED`).
-  * `allergies`: arreglo opcional de textos.
-  * `currentMedications`: arreglo opcional de objetos con `name` obligatorio e `instructions` opcional.
+* `healthBackground` *(opcional)*: Antecedentes declarados por la persona usuaria. No es obligatorio para crear la mascota y no genera registros médicos.
+  * `conditions`: arreglo opcional de hasta 50 objetos con `name` obligatorio (1 a 100 caracteres), `diagnosedAt` opcional en formato `YYYY-MM`, `status` opcional (`ACTIVE` | `CONTROLLED` | `RESOLVED`; por defecto `ACTIVE`) y `notes` opcional (hasta 500 caracteres).
+  * `allergies`: arreglo opcional de hasta 50 textos no vacíos de hasta 100 caracteres.
+  * `currentMedications`: arreglo opcional de hasta 50 objetos con `name` obligatorio (1 a 100 caracteres) e `instructions` opcional (hasta 500 caracteres).
+  * Si se omite `healthBackground` o alguna de sus listas, se guardan como listas vacías. Las respuestas siempre devuelven el bloque completo con las tres listas.
 
 * **Request Body:**
 ```json
@@ -236,6 +237,10 @@ Crea un nuevo perfil de mascota.
 
 ### `PUT /pets/:id` & `DELETE /pets/:id`
 Actualiza o elimina una mascota específica del usuario autenticado (`404 PET_NOT_FOUND` si no existe o es ajena; si se elimina, también se limpian en Cloudinary su foto y los adjuntos de sus registros médicos).
+
+* Para actualizar `healthBackground`, enviar el bloque completo con `conditions`, `allergies` y `currentMedications`; reemplaza los antecedentes anteriores y no crea registros médicos.
+* Las listas vacías permiten limpiar los antecedentes. Si se omite `healthBackground`, los antecedentes existentes no se modifican.
+* Los antecedentes solo pueden consultarse y modificarse mediante los endpoints de mascotas del usuario propietario.
 
 ### `PUT /pets/:id/photo` & `DELETE /pets/:id/photo`
 Sube o reemplaza la foto de una mascota propia o la elimina.

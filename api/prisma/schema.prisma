@@ -76,14 +76,15 @@ enum NotificationStatus {
 }
 
 model Pet {
-  id            String     @id @default(uuid())
-  name          String
-  species       PetSpecies
-  breed         String
-  ageInMonths   Int        @map("age_in_months")
-  weight        Float
-  photoUrl      String?    @map("photo_url")
-  photoPublicId String?    @map("photo_public_id")
+  id               String     @id @default(uuid())
+  name             String
+  species          PetSpecies
+  breed            String
+  ageInMonths      Int        @map("age_in_months")
+  weight           Float
+  photoUrl         String?    @map("photo_url")
+  photoPublicId    String?    @map("photo_public_id")
+  healthBackground Json       @default("{\"conditions\":[],\"allergies\":[],\"currentMedications\":[]}") @map("health_background")
 
   userId String @map("user_id")
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)

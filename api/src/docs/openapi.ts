@@ -374,7 +374,8 @@ Base de API: /api/v1
       post: {
         tags: ['Pets'],
         summary: 'Registrar una mascota',
-        description: 'Crea una mascota asociada al usuario autenticado.',
+        description:
+          'Crea una mascota asociada al usuario autenticado. Permite registrar antecedentes de salud opcionales sin crear registros médicos.',
         operationId: 'createPet',
         security: [{ bearerAuth: [] }],
         requestBody: {
@@ -392,6 +393,23 @@ Base de API: /api/v1
                 weight: 25.5,
                 photoUrl:
                   'https://res.cloudinary.com/example/image/upload/luna.jpg',
+                healthBackground: {
+                  conditions: [
+                    {
+                      name: 'Dermatitis',
+                      diagnosedAt: '2026-04',
+                      status: 'CONTROLLED',
+                      notes: 'Controlada con seguimiento veterinario',
+                    },
+                  ],
+                  allergies: ['Pollo'],
+                  currentMedications: [
+                    {
+                      name: 'Antihistamínico',
+                      instructions: 'Según indicación veterinaria',
+                    },
+                  ],
+                },
               },
             },
           },
@@ -474,7 +492,7 @@ Base de API: /api/v1
         tags: ['Pets'],
         summary: 'Obtener una mascota',
         description:
-          'Obtiene una mascota del usuario autenticado por su identificador.',
+          'Obtiene una mascota del usuario autenticado por su identificador, incluidos sus antecedentes de salud. Una mascota ajena o inexistente responde 404 PET_NOT_FOUND.',
         operationId: 'getPetById',
         security: [{ bearerAuth: [] }],
         responses: {
@@ -507,7 +525,7 @@ Base de API: /api/v1
         tags: ['Pets'],
         summary: 'Actualizar una mascota',
         description:
-          'Actualiza los datos de una mascota perteneciente al usuario autenticado.',
+          'Actualiza los datos de una mascota perteneciente al usuario autenticado. Si se envía healthBackground, el bloque reemplaza al anterior y deben incluirse sus tres listas. Los antecedentes se actualizan independientemente del historial médico y no crean registros médicos.',
         operationId: 'updatePet',
         security: [{ bearerAuth: [] }],
         requestBody: {
@@ -1815,6 +1833,137 @@ Base de API: /api/v1
         },
       },
 
+      ConditionStatus: {
+        type: 'string',
+        enum: ['ACTIVE', 'CONTROLLED', 'RESOLVED'],
+        description:
+          'Estado declarado de una condición de salud: activa, controlada o resuelta.',
+        example: 'CONTROLLED',
+      },
+
+      HealthCondition: {
+        type: 'object',
+        required: ['name'],
+        properties: {
+          name: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 100,
+            description: 'Nombre de la condición o enfermedad diagnosticada.',
+            example: 'Dermatitis',
+          },
+          diagnosedAt: {
+            type: 'string',
+            pattern: '^\\d{4}-(0[1-9]|1[0-2])$',
+            description: 'Fecha aproximada del diagnóstico en formato YYYY-MM.',
+            example: '2026-04',
+          },
+          status: {
+            allOf: [
+              {
+                $ref: '#/components/schemas/ConditionStatus',
+              },
+            ],
+            default: 'ACTIVE',
+            description: 'Si se omite, se guarda como ACTIVE.',
+          },
+          notes: {
+            type: 'string',
+            maxLength: 500,
+            description: 'Observaciones declaradas por el usuario.',
+            example: 'Controlada con seguimiento veterinario',
+          },
+        },
+      },
+
+      CurrentMedication: {
+        type: 'object',
+        required: ['name'],
+        properties: {
+          name: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 100,
+            description: 'Nombre del medicamento actual.',
+            example: 'Antihistamínico',
+          },
+          instructions: {
+            type: 'string',
+            maxLength: 500,
+            description:
+              'Indicaciones u observaciones declaradas por el usuario.',
+            example: 'Según indicación veterinaria',
+          },
+        },
+      },
+
+      CreateHealthBackground: {
+        type: 'object',
+        description:
+          'Antecedentes declarados por el usuario. Las listas omitidas se guardan vacías.',
+        properties: {
+          conditions: {
+            type: 'array',
+            maxItems: 50,
+            items: {
+              $ref: '#/components/schemas/HealthCondition',
+            },
+            default: [],
+          },
+          allergies: {
+            type: 'array',
+            maxItems: 50,
+            default: [],
+            items: {
+              type: 'string',
+              minLength: 1,
+              maxLength: 100,
+            },
+            example: ['Pollo'],
+          },
+          currentMedications: {
+            type: 'array',
+            maxItems: 50,
+            items: {
+              $ref: '#/components/schemas/CurrentMedication',
+            },
+            default: [],
+          },
+        },
+      },
+
+      HealthBackground: {
+        type: 'object',
+        description:
+          'Antecedentes de salud declarados por el usuario. No generan registros médicos automáticamente.',
+        required: ['conditions', 'allergies', 'currentMedications'],
+        properties: {
+          conditions: {
+            type: 'array',
+            maxItems: 50,
+            items: {
+              $ref: '#/components/schemas/HealthCondition',
+            },
+          },
+          allergies: {
+            type: 'array',
+            maxItems: 50,
+            items: {
+              type: 'string',
+              minLength: 1,
+              maxLength: 100,
+            },
+          },
+          currentMedications: {
+            type: 'array',
+            maxItems: 50,
+            items: {
+              $ref: '#/components/schemas/CurrentMedication',
+            },
+          },
+        },
+      },
+
       CreatePetRequest: {
         type: 'object',
         required: ['name', 'species', 'breed', 'ageInMonths', 'weight'],
@@ -1851,6 +2000,15 @@ Base de API: /api/v1
             format: 'uri',
             nullable: true,
             example: 'https://res.cloudinary.com/example/image/upload/luna.jpg',
+          },
+          healthBackground: {
+            allOf: [
+              {
+                $ref: '#/components/schemas/CreateHealthBackground',
+              },
+            ],
+            description:
+              'Opcional. Si se omite, la mascota se crea con antecedentes vacíos.',
           },
         },
       },
@@ -1889,6 +2047,15 @@ Base de API: /api/v1
             format: 'uri',
             nullable: true,
           },
+          healthBackground: {
+            allOf: [
+              {
+                $ref: '#/components/schemas/HealthBackground',
+              },
+            ],
+            description:
+              'Opcional. Si se omite, los antecedentes no se modifican. Si se envía, reemplaza el bloque completo y deben incluirse las tres listas; usar listas vacías para limpiar su contenido.',
+          },
         },
       },
 
@@ -1901,6 +2068,7 @@ Base de API: /api/v1
           'breed',
           'ageInMonths',
           'weight',
+          'healthBackground',
           'userId',
           'createdAt',
           'updatedAt',
@@ -1943,6 +2111,9 @@ Base de API: /api/v1
             type: 'string',
             nullable: true,
             description: 'Identificador del recurso en Cloudinary',
+          },
+          healthBackground: {
+            $ref: '#/components/schemas/HealthBackground',
           },
           userId: {
             type: 'string',

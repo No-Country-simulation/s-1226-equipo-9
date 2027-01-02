@@ -8,43 +8,71 @@ import {
   ensurePetOwnership,
   ensureUserOwnedResource,
 } from '../../services/ownership.service.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import {
+  createEmptyHealthBackground,
+  type CreatePetInput,
+  type HealthBackground,
+  type UpdatePetInput,
+} from './pets.types.js';
 
-interface CreatePetInput {
-  name: string;
-  species: 'Perro' | 'Gato' | 'Otro';
-  breed: string;
-  ageInMonths: number;
-  weight: number;
-  photoUrl?: string | null;
-}
+const toHealthBackgroundJson = (
+  healthBackground: HealthBackground
+): Prisma.InputJsonValue =>
+  healthBackground as unknown as Prisma.InputJsonValue;
 
-interface UpdatePetInput {
-  name?: string;
-  species?: 'Perro' | 'Gato' | 'Otro';
-  breed?: string;
-  ageInMonths?: number;
-  weight?: number;
-  photoUrl?: string | null;
-}
+const normalizeHealthBackground = (value: unknown): HealthBackground => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return createEmptyHealthBackground();
+  }
+
+  const stored = value as Partial<Record<keyof HealthBackground, unknown>>;
+
+  return {
+    conditions: Array.isArray(stored.conditions)
+      ? (stored.conditions as HealthBackground['conditions'])
+      : [],
+    allergies: Array.isArray(stored.allergies)
+      ? (stored.allergies as string[])
+      : [],
+    currentMedications: Array.isArray(stored.currentMedications)
+      ? (stored.currentMedications as HealthBackground['currentMedications'])
+      : [],
+  };
+};
+
+const normalizePet = <T extends { healthBackground?: unknown }>(pet: T) => ({
+  ...pet,
+  healthBackground: normalizeHealthBackground(pet.healthBackground),
+});
 
 export const createPet = async (userId: string, data: CreatePetInput) => {
-  return prisma.pet.create({
+  const { healthBackground: inputHealthBackground, ...petData } = data;
+  const healthBackground =
+    inputHealthBackground ?? createEmptyHealthBackground();
+
+  const pet = await prisma.pet.create({
     data: {
-      ...data,
+      ...petData,
+      healthBackground: toHealthBackgroundJson(healthBackground),
       userId,
     },
   });
+
+  return normalizePet(pet);
 };
 
 export const getPetsByUser = async (userId: string) => {
-  return prisma.pet.findMany({
+  const pets = await prisma.pet.findMany({
     where: { userId },
     orderBy: { createdAt: 'desc' },
   });
+
+  return pets.map(normalizePet);
 };
 
 export const getPetById = async (petId: string, userId: string) => {
-  return ensureUserOwnedResource(
+  const pet = await ensureUserOwnedResource(
     () =>
       prisma.pet.findFirst({
         where: {
@@ -54,6 +82,8 @@ export const getPetById = async (petId: string, userId: string) => {
       }),
     'PET_NOT_FOUND'
   );
+
+  return normalizePet(pet);
 };
 
 export const updatePet = async (
@@ -63,11 +93,21 @@ export const updatePet = async (
 ) => {
   await ensurePetOwnership(petId, userId);
 
+  const { healthBackground, ...petData } = data;
+  const updateData = {
+    ...petData,
+    ...(healthBackground !== undefined
+      ? { healthBackground: toHealthBackgroundJson(healthBackground) }
+      : {}),
+  };
+
   try {
-    return await prisma.pet.update({
+    const pet = await prisma.pet.update({
       where: { id: petId, userId },
-      data,
+      data: updateData,
     });
+
+    return normalizePet(pet);
   } catch (error) {
     if (isPrismaRecordNotFound(error)) {
       throw createResourceNotFoundError('PET_NOT_FOUND');
@@ -160,7 +200,7 @@ export const uploadPetPhoto = async (
 
   await safeDeletePetPhoto(pet.photoPublicId);
 
-  return updatedPet;
+  return normalizePet(updatedPet);
 };
 
 export const deletePetPhoto = async (
