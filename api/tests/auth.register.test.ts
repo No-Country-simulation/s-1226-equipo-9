@@ -28,6 +28,7 @@ interface CreateUserArgs {
     id: boolean;
     name: boolean;
     email: boolean;
+    tokenVersion: boolean;
   };
 }
 
@@ -51,6 +52,7 @@ describe('POST /api/v1/auth/register', () => {
       id: 'user-1',
       name: 'Aracely',
       email: 'aracely@example.com',
+      tokenVersion: 0,
     });
   });
 
@@ -85,9 +87,15 @@ describe('POST /api/v1/auth/register', () => {
     expect(
       await bcrypt.compare(validPayload.password, createArgs.data.passwordHash)
     ).toBe(true);
+    expect(createArgs.select).toEqual({
+      id: true,
+      name: true,
+      email: true,
+      tokenVersion: true,
+    });
   });
 
-  it('firma un token JWT con el id del usuario y la expiración configurada', async () => {
+  it('firma un token JWT con el id del usuario, la versión y la expiración configurada', async () => {
     const response = await request(app)
       .post('/api/v1/auth/register')
       .send(validPayload);
@@ -97,7 +105,7 @@ describe('POST /api/v1/auth/register', () => {
       process.env.JWT_SECRET as string
     );
 
-    expect(decoded).toMatchObject({ sub: 'user-1' });
+    expect(decoded).toMatchObject({ sub: 'user-1', tokenVersion: 0 });
     expect(typeof decoded).toBe('object');
 
     if (typeof decoded === 'object' && decoded.exp && decoded.iat) {

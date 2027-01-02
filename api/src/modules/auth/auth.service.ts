@@ -59,12 +59,16 @@ export const registerUser = async (
   try {
     const user = await prisma.user.create({
       data: { name, email, passwordHash },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, tokenVersion: true },
     });
 
     return {
-      user,
-      token: signAuthToken(user.id),
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+      },
+      token: signAuthToken(user.id, user.tokenVersion),
     };
   } catch (error) {
     if (isUniqueConstraintError(error)) {
@@ -89,6 +93,7 @@ export const loginUser = async (input: LoginInput): Promise<AuthResult> => {
       name: true,
       email: true,
       passwordHash: true,
+      tokenVersion: true,
     },
   });
 
@@ -107,6 +112,6 @@ export const loginUser = async (input: LoginInput): Promise<AuthResult> => {
       name: user.name,
       email: user.email,
     },
-    token: signAuthToken(user.id),
+    token: signAuthToken(user.id, user.tokenVersion),
   };
 };

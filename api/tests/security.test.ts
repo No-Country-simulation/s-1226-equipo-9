@@ -2,15 +2,23 @@ import express from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.hoisted(() => {
+const { prismaMock } = vi.hoisted(() => {
   process.env.RATE_LIMIT_LOGIN_MAX = '2';
   process.env.RATE_LIMIT_REGISTER_MAX = '2';
   process.env.RATE_LIMIT_FORGOT_MAX = '2';
   process.env.RATE_LIMIT_RESET_MAX = '2';
+
+  return {
+    prismaMock: {
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ tokenVersion: 0 }),
+      },
+    },
+  };
 });
 
 vi.mock('../src/config/database.js', () => ({
-  prisma: {},
+  prisma: prismaMock,
 }));
 
 import app from '../src/app.js';
@@ -51,7 +59,7 @@ describe('API security', () => {
   });
 
   it('should reject invalid UUID parameters', async () => {
-    const token = signAuthToken('user-1');
+    const token = signAuthToken('user-1', 0);
 
     const response = await request(app)
       .get('/api/v1/pets/invalid-id')

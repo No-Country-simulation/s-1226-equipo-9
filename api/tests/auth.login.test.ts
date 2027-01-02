@@ -44,6 +44,7 @@ beforeEach(() => {
     name: 'Aracely',
     email: 'aracely@example.com',
     passwordHash,
+    tokenVersion: 0,
   });
 });
 
@@ -75,11 +76,12 @@ describe('POST /api/v1/auth/login', () => {
         name: true,
         email: true,
         passwordHash: true,
+        tokenVersion: true,
       },
     });
   });
 
-  it('firma un token JWT con el id del usuario y la expiración configurada', async () => {
+  it('firma un token JWT con el id del usuario, la versión y la expiración configurada', async () => {
     const response = await request(app)
       .post('/api/v1/auth/login')
       .send(validPayload);
@@ -90,7 +92,7 @@ describe('POST /api/v1/auth/login', () => {
     );
 
     expect(typeof decoded).toBe('object');
-    expect(decoded).toMatchObject({ sub: 'user-1' });
+    expect(decoded).toMatchObject({ sub: 'user-1', tokenVersion: 0 });
 
     if (typeof decoded === 'object' && decoded.exp && decoded.iat) {
       expect(decoded.exp - decoded.iat).toBe(60 * 60);
@@ -155,6 +157,7 @@ describe('POST /api/v1/auth/login', () => {
       name: 'Aracely',
       email: 'aracely@example.com',
       passwordHash,
+      tokenVersion: 0,
     });
 
     const wrongPasswordResponse = await request(app)

@@ -4,6 +4,7 @@ import request from 'supertest';
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
+    user: { findUnique: vi.fn() },
     pet: { findMany: vi.fn() },
     healthRecord: { findMany: vi.fn() },
     appointment: { findMany: vi.fn() },
@@ -30,7 +31,7 @@ const userId = 'user-1';
 const petId = '22222222-2222-4222-8222-222222222222';
 
 const auth = {
-  Authorization: `Bearer ${signAuthToken(userId)}`,
+  Authorization: `Bearer ${signAuthToken(userId, 0)}`,
 };
 
 const validQuery = {
@@ -42,6 +43,7 @@ describe('Calendar API', () => {
   beforeEach(() => {
     vi.resetAllMocks();
 
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
     prismaMock.pet.findMany.mockResolvedValue([{ id: petId, name: 'Luna' }]);
 
     prismaMock.healthRecord.findMany.mockResolvedValue([]);

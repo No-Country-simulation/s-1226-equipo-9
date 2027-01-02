@@ -68,6 +68,8 @@ API REST para la gestión de mascotas, historial clínico,
 nutrición y profesionales veterinarios.
 
 Los endpoints protegidos requieren autenticación mediante JWT Bearer.
+Los tokens emitidos antes de un restablecimiento exitoso de contraseña
+dejan de ser válidos y las rutas privadas responden 401 INVALID_TOKEN.
 
 Base de API: /api/v1
   `,
@@ -259,7 +261,7 @@ Base de API: /api/v1
         tags: ['Authentication'],
         summary: 'Solicitar recuperación de contraseña',
         description:
-          'Solicita un enlace para restablecer la contraseña. La respuesta es genérica para evitar revelar si el correo está registrado.',
+          'Solicita un enlace para restablecer la contraseña. La respuesta es genérica para evitar revelar si el correo está registrado. Solicitar el enlace no invalida las sesiones activas.',
         operationId: 'forgotPassword',
         requestBody: {
           required: true,
@@ -315,7 +317,7 @@ Base de API: /api/v1
         tags: ['Authentication'],
         summary: 'Restablecer contraseña',
         description:
-          'Permite establecer una nueva contraseña utilizando un token válido, vigente y de un solo uso.',
+          'Permite establecer una nueva contraseña utilizando un token válido, vigente y de un solo uso. Un restablecimiento exitoso invalida todos los JWT emitidos anteriormente para el usuario; esos tokens reciben 401 INVALID_TOKEN. Los intentos fallidos no invalidan sesiones legítimas y las sesiones de otros usuarios no se ven afectadas.',
         operationId: 'resetPassword',
         requestBody: {
           required: true,
@@ -342,7 +344,8 @@ Base de API: /api/v1
         },
         responses: {
           '200': {
-            description: 'Contraseña restablecida correctamente',
+            description:
+              'Contraseña restablecida correctamente. Las sesiones anteriores del usuario quedan invalidadas.',
             content: {
               'application/json': {
                 schema: {
@@ -1723,7 +1726,7 @@ Base de API: /api/v1
         scheme: 'bearer',
         bearerFormat: 'JWT',
         description:
-          'Ingresar el token JWT recibido al registrarse o iniciar sesión.',
+          'Ingresar el token JWT recibido al registrarse o iniciar sesión. Los tokens emitidos antes de un restablecimiento exitoso de contraseña son rechazados con 401 INVALID_TOKEN; el frontend debe descartar la sesión y redirigir a Login.',
       },
     },
 
@@ -2699,7 +2702,7 @@ Base de API: /api/v1
 
       Unauthorized: {
         description:
-          'No se proporcionó un token válido. Códigos posibles: `AUTH_TOKEN_REQUIRED`, `INVALID_AUTH_FORMAT` o `INVALID_TOKEN`.',
+          'No se proporcionó un token válido, expiró o fue invalidado tras un restablecimiento de contraseña. Códigos posibles: `AUTH_TOKEN_REQUIRED`, `INVALID_AUTH_FORMAT` o `INVALID_TOKEN`.',
         content: {
           'application/json': {
             schema: {
