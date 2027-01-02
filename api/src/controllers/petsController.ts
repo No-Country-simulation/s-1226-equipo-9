@@ -1,3 +1,4 @@
+﻿import { RequestHandler } from 'express';
 import { Request, Response, NextFunction } from 'express';
 import { HttpError } from '../lib/httpError';
 import { PrismaClient, Pet } from '@prisma/client';
@@ -132,4 +133,29 @@ export const deletePetNutritionPlan = async (req: Request, res: Response, next: 
     next(error);
   }
 };
+
+
+
+// ===== STUBS Msg 7 - CodeDome los implementa =====
+
+export const getPetHealthRecords: RequestHandler = (_req, res) => {
+  res.status(501).json({ error: 'Not implemented', route: 'GET /pets/:id/health' });
+};
+
+export const createPetHealthRecord: RequestHandler = (_req, res) => {
+  res.status(501).json({ error: 'Not implemented', route: 'POST /pets/:id/health' });
+};
+
+export const updatePetHealthRecord: RequestHandler = (_req, res) => {
+  res.status(501).json({ error: 'Not implemented', route: 'PUT /pets/:id/health/:recordId' });
+};
+
+export const getPetNutritionPlans: RequestHandler = (_req, res) => {
+  res.status(501).json({ error: 'Not implemented', route: 'GET /pets/:id/nutrition' });
+};
+
+export const createPetNutritionPlan: RequestHandler = (_req, res) => {
+  res.status(501).json({ error: 'Not implemented', route: 'POST /pets/:id/nutrition' });
+};
+
 

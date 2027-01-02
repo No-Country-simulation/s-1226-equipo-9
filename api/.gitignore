@@ -10,3 +10,6 @@ dist/
 
 # Archivos de configuración
 .env.example
+
+.env
+
