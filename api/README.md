@@ -419,6 +419,39 @@ del repositorio y en la sección Checks de cada Pull Request.
 
 ---
 
+### Envío de correos con Gmail API
+
+El backend utiliza Gmail API mediante HTTPS y OAuth 2.0
+para el envío de correos de recuperación de contraseña,
+permitiendo su funcionamiento en Render Free sin depender
+de conexiones SMTP.
+
+#### Configuración
+
+- Habilitar Gmail API en Google Cloud.
+- Configurar las credenciales OAuth 2.0.
+- Generar un refresh token con el permiso:
+  `https://www.googleapis.com/auth/gmail.send`.
+
+Configurar las siguientes variables de entorno:
+
+```env
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REFRESH_TOKEN=
+EMAIL_FROM=
+```
+
+Las credenciales deben permanecer exclusivamente en el backend.
+
+Si la aplicación OAuth se encuentra en modo Testing,
+el refresh token puede vencer después de siete días.
+
+Las pruebas automatizadas utilizan mocks, sin realizar
+peticiones reales a Google ni enviar correos.
+
+---
+
 ## Gestión de archivos con Cloudinary
 
 El backend integra Cloudinary como servicio de almacenamiento
