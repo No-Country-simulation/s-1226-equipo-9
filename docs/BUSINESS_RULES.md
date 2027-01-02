@@ -29,7 +29,8 @@
 * **Edición de perfil:** En el MVP **todos los datos** del perfil de la mascota son editables.
 * **Antecedentes de salud dentro del perfil:** Las enfermedades o condiciones diagnosticadas, alergias o reacciones conocidas y medicación actual pertenecen al perfil de la mascota. Son datos opcionales, pueden registrarse durante el alta o después y pueden editarse sin crear un registro médico.
   * Se permite registrar más de una condición, alergia o medicación.
-  * Cada condición puede incluir nombre, fecha aproximada de diagnóstico, estado (`ACTIVE`, `CONTROLLED`, `RESOLVED`) y notas.
+  * Cada condición puede incluir nombre, fecha aproximada de diagnóstico (`YYYY-MM`), estado (`ACTIVE`, `CONTROLLED`, `RESOLVED`) y notas. Si no se informa el estado, se guarda como `ACTIVE`.
+  * La actualización de antecedentes reemplaza el bloque completo y es independiente de los registros médicos; no crea vacunas, desparasitaciones ni visitas veterinarias.
   * Las alergias y medicaciones se presentan como información declarada por la persona usuaria; la app no diagnostica ni recomienda tratamientos.
   * Estos antecedentes no reemplazan vacunas, desparasitaciones ni visitas veterinarias del historial de salud.
 * **Eliminación de perfil con historial:**

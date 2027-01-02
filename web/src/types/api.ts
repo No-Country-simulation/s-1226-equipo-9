@@ -11,6 +11,27 @@ export interface AuthResponse {
 
 export type PetSpecies = 'Perro' | 'Gato' | 'Otro';
 
+export type ConditionStatus = 'ACTIVE' | 'CONTROLLED' | 'RESOLVED';
+
+export interface HealthCondition {
+  name: string;
+  /** Fecha aproximada del diagnóstico en formato YYYY-MM */
+  diagnosedAt?: string;
+  status: ConditionStatus;
+  notes?: string;
+}
+
+export interface CurrentMedication {
+  name: string;
+  instructions?: string;
+}
+
+export interface HealthBackground {
+  conditions: HealthCondition[];
+  allergies: string[];
+  currentMedications: CurrentMedication[];
+}
+
 export interface Pet {
   id: string;
   name: string;
@@ -20,6 +41,7 @@ export interface Pet {
   ageInMonths: number;
   weight: number;
   photoUrl?: string | null;
+  healthBackground?: HealthBackground;
 }
 
 export type HealthRecordType = "VACCINE" | "DEWORMING" | "VET_VISIT";

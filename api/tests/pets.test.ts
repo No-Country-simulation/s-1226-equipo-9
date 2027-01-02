@@ -48,11 +48,18 @@ const validPetInput = {
   photoUrl: null,
 };
 
+const emptyHealthBackground = {
+  conditions: [],
+  allergies: [],
+  currentMedications: [],
+};
+
 const mockPet = {
   id: petId,
   ...validPetInput,
   userId,
   photoPublicId: null,
+  healthBackground: emptyHealthBackground,
   createdAt: new Date('2026-12-18T10:00:00.000Z'),
   updatedAt: new Date('2026-12-18T10:00:00.000Z'),
 };
@@ -83,6 +90,7 @@ describe('Pets API', () => {
       expect(prismaMock.pet.create).toHaveBeenCalledWith({
         data: {
           ...validPetInput,
+          healthBackground: emptyHealthBackground,
           userId,
         },
       });
@@ -120,6 +128,7 @@ describe('Pets API', () => {
       expect(prismaMock.pet.create).toHaveBeenCalledWith({
         data: {
           ...validPetInput,
+          healthBackground: emptyHealthBackground,
           userId,
         },
       });
