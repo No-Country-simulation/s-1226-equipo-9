@@ -107,9 +107,9 @@ Solicita el envío de un enlace de recuperación de contraseña al correo regist
 La respuesta exitosa es la misma si el correo no existe. El enlace apunta a
 `FRONTEND_URL/reset-password?token=...`, vence a los 30 minutos y es de un solo uso.
 Una nueva solicitud invalida los enlaces anteriores, pero no invalida las sesiones activas.
-Para el envío real, la API requiere `FRONTEND_URL`, `SMTP_USER`,
-`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` y `EMAIL_FROM`.
-El frontend debe ejecutarse sin `VITE_USE_MOCKS=true`; en modo simulado no se envía correo.
+Para el envío real de correos mediante Gmail API por HTTPS,
+la API requiere `FRONTEND_URL`, `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` y `EMAIL_FROM`.
 
 ### `POST /auth/reset-password`
 * **Request Body:**
