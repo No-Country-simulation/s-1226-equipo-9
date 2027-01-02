@@ -4,6 +4,9 @@ import request from 'supertest';
 
 const { prismaMock, getCareAlertsMock } = vi.hoisted(() => ({
   prismaMock: {
+    user: {
+      findUnique: vi.fn(),
+    },
     notification: {
       findMany: vi.fn(),
       findFirst: vi.fn(),
@@ -41,7 +44,7 @@ const petId = '22222222-2222-4222-8222-222222222222';
 const notificationId = '33333333-3333-4333-8333-333333333333';
 
 const auth = {
-  Authorization: `Bearer ${signAuthToken(userId)}`,
+  Authorization: `Bearer ${signAuthToken(userId, 0)}`,
 };
 
 const alert: CareAlert = {
@@ -87,6 +90,8 @@ const notification = {
 describe('Notifications API', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
 
     getCareAlertsMock.mockResolvedValue([]);
 

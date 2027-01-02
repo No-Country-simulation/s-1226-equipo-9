@@ -3,6 +3,9 @@ import request from 'supertest';
 
 const { prismaMock, cloudinaryMock } = vi.hoisted(() => ({
   prismaMock: {
+    user: {
+      findUnique: vi.fn(),
+    },
     pet: {
       create: vi.fn(),
       findMany: vi.fn(),
@@ -36,8 +39,8 @@ const userId = 'user-1';
 const otherUserId = 'user-2';
 const petId = '11111111-1111-4111-8111-111111111111';
 
-const token = signAuthToken(userId);
-const otherUserToken = signAuthToken(otherUserId);
+const token = signAuthToken(userId, 0);
+const otherUserToken = signAuthToken(otherUserId, 0);
 
 const validPetInput = {
   name: 'Luna',
@@ -67,6 +70,7 @@ const mockPet = {
 describe('Pets API', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
     prismaMock.healthRecord.findMany.mockResolvedValue([]);
     cloudinaryMock.deleteFile.mockResolvedValue(undefined);
   });

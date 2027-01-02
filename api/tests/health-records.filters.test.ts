@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
+    user: {
+      findUnique: vi.fn(),
+    },
     pet: {
       findFirst: vi.fn(),
     },
@@ -29,7 +32,7 @@ const USER_ID = 'user-1';
 const PET_ID = '11111111-1111-4111-8111-111111111111';
 const PET_URL = `/api/v1/pets/${PET_ID}/health-records`;
 const auth = {
-  Authorization: `Bearer ${signAuthToken(USER_ID)}`,
+  Authorization: `Bearer ${signAuthToken(USER_ID, 0)}`,
 };
 
 const now = new Date('2026-12-21T10:00:00.000Z');
@@ -53,6 +56,7 @@ const record = {
 describe('GET /pets/:petId/health-records filtros ([BE-018])', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
     prismaMock.pet.findFirst.mockResolvedValue({ id: PET_ID });
     prismaMock.healthRecord.findMany.mockResolvedValue([record]);
   });
@@ -121,9 +125,7 @@ describe('GET /pets/:petId/health-records filtros ([BE-018])', () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
     expect(res.body.error.details).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ field: 'to' }),
-      ])
+      expect.arrayContaining([expect.objectContaining({ field: 'to' })])
     );
     expect(prismaMock.healthRecord.findMany).not.toHaveBeenCalled();
   });
@@ -137,9 +139,7 @@ describe('GET /pets/:petId/health-records filtros ([BE-018])', () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
     expect(res.body.error.details).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ field: 'nextDueTo' }),
-      ])
+      expect.arrayContaining([expect.objectContaining({ field: 'nextDueTo' })])
     );
   });
 

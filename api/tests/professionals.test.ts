@@ -3,6 +3,9 @@ import request from 'supertest';
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
+    user: {
+      findUnique: vi.fn(),
+    },
     professional: {
       create: vi.fn(),
       findMany: vi.fn(),
@@ -33,8 +36,8 @@ const otherUserId = 'user-2';
 
 const professionalId = '11111111-1111-4111-8111-111111111111';
 
-const token = signAuthToken(userId);
-const otherUserToken = signAuthToken(otherUserId);
+const token = signAuthToken(userId, 0);
+const otherUserToken = signAuthToken(otherUserId, 0);
 
 const validProfessionalInput = {
   name: 'Dra. Laura Pérez',
@@ -57,6 +60,7 @@ const mockProfessional = {
 describe('Professionals API', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
   });
 
   describe('POST /professionals', () => {

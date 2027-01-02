@@ -28,6 +28,9 @@ const { prismaMock, txMock } = vi.hoisted(() => {
     txMock,
     prismaMock: {
       ...txMock,
+      user: {
+        findUnique: vi.fn(),
+      },
       $transaction: vi.fn(),
     },
   };
@@ -63,7 +66,7 @@ const professionalId = '33333333-3333-4333-8333-333333333333';
 
 const healthRecordId = '44444444-4444-4444-8444-444444444444';
 
-const token = signAuthToken(userId);
+const token = signAuthToken(userId, 0);
 
 const auth = {
   Authorization: `Bearer ${token}`,
@@ -135,6 +138,8 @@ const mockHealthRecord = {
 describe('Appointments API', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
 
     prismaMock.$transaction.mockImplementation(async (callback) =>
       callback(txMock)

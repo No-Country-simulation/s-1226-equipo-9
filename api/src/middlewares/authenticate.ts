@@ -1,9 +1,13 @@
 import type { Request, RequestHandler } from 'express';
 
+import { prisma } from '../config/database.js';
 import { AppError } from '../errors/AppError.js';
-import { verifyAuthToken } from '../utils/jwt.js';
+import { verifyAuthToken, type AuthTokenPayload } from '../utils/jwt.js';
 
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
+
+const INVALID_TOKEN_ERROR = () =>
+  new AppError(401, 'INVALID_TOKEN', 'Token inválido o expirado');
 
 export const requireAuthenticatedUserId = (req: Request): string => {
   if (!req.userId) {
@@ -17,7 +21,7 @@ export const requireAuthenticatedUserId = (req: Request): string => {
   return req.userId;
 };
 
-export const authenticate: RequestHandler = (req, _res, next) => {
+export const authenticate: RequestHandler = async (req, _res, next) => {
   const authorization = req.headers.authorization?.trim();
 
   if (!authorization) {
@@ -44,10 +48,29 @@ export const authenticate: RequestHandler = (req, _res, next) => {
     return;
   }
 
+  let tokenPayload: AuthTokenPayload;
+
   try {
-    req.userId = verifyAuthToken(match[1]);
-    next();
+    tokenPayload = verifyAuthToken(match[1]);
   } catch {
-    next(new AppError(401, 'INVALID_TOKEN', 'Token inválido o expirado'));
+    next(INVALID_TOKEN_ERROR());
+    return;
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: tokenPayload.userId },
+      select: { tokenVersion: true },
+    });
+
+    if (!user || user.tokenVersion !== tokenPayload.tokenVersion) {
+      next(INVALID_TOKEN_ERROR());
+      return;
+    }
+
+    req.userId = tokenPayload.userId;
+    next();
+  } catch (error) {
+    next(error);
   }
 };

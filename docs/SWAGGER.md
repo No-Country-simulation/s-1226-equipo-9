@@ -39,7 +39,10 @@ La API utiliza JWT Bearer para los endpoints que requieren
 autenticación.
 
 Los endpoints públicos de registro e inicio de sesión
-no requieren un token.
+no requieren un token. Un restablecimiento de contraseña exitoso
+invalida los tokens emitidos anteriormente para ese usuario; las
+rutas privadas responden `401 INVALID_TOKEN` y el frontend debe
+descartar la sesión y volver a Login.
 
 Para agregar documentación de una ruta protegida:
 

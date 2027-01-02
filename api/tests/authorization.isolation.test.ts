@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { prismaMock, cloudinaryMock } = vi.hoisted(() => ({
   prismaMock: {
+    user: {
+      findUnique: vi.fn(),
+    },
     pet: {
       findFirst: vi.fn(),
       findMany: vi.fn(),
@@ -51,8 +54,8 @@ const NP_MISSING = '55555555-5555-4555-8555-555555555555';
 const HR_A = '66666666-6666-4666-8666-666666666666';
 const HR_MISSING = '77777777-7777-4777-8777-777777777777';
 
-const tokenA = signAuthToken(USER_A);
-const tokenB = signAuthToken(USER_B);
+const tokenA = signAuthToken(USER_A, 0);
+const tokenB = signAuthToken(USER_B, 0);
 
 const now = new Date('2026-12-24T10:00:00.000Z');
 const appliedDate = new Date('2026-12-20T00:00:00.000Z');
@@ -106,6 +109,7 @@ const cloudinaryPublicId = 'pet-health-tracker/health-records/cartilla';
 describe('Autorización y aislamiento de datos entre usuarios ([BE-012])', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
     cloudinaryMock.uploadFile.mockResolvedValue({
       publicId: cloudinaryPublicId,
       url: cloudinaryPdfUrl,

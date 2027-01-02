@@ -3,6 +3,9 @@ import request from 'supertest';
 
 const { prismaMock, cloudinaryMock } = vi.hoisted(() => ({
   prismaMock: {
+    user: {
+      findUnique: vi.fn(),
+    },
     pet: {
       create: vi.fn(),
       findMany: vi.fn(),
@@ -34,7 +37,7 @@ import { signAuthToken } from '../src/utils/jwt.js';
 const userId = 'user-1';
 const petId = '11111111-1111-4111-8111-111111111111';
 
-const token = signAuthToken(userId);
+const token = signAuthToken(userId, 0);
 
 const BASE_URL = `/api/v1/pets/${petId}/photo`;
 
@@ -65,6 +68,7 @@ describe('Pets Cloudinary API', () => {
   beforeEach(() => {
     vi.resetAllMocks();
 
+    prismaMock.user.findUnique.mockResolvedValue({ tokenVersion: 0 });
     cloudinaryMock.uploadFile.mockResolvedValue({
       publicId: photoPublicId,
       url: photoUrl,

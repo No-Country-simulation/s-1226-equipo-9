@@ -106,7 +106,7 @@ Solicita el envío de un enlace de recuperación de contraseña al correo regist
 
 La respuesta exitosa es la misma si el correo no existe. El enlace apunta a
 `FRONTEND_URL/reset-password?token=...`, vence a los 30 minutos y es de un solo uso.
-Una nueva solicitud invalida los enlaces anteriores.
+Una nueva solicitud invalida los enlaces anteriores, pero no invalida las sesiones activas.
 Para el envío real, la API requiere `FRONTEND_URL`, `SMTP_USER`,
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` y `EMAIL_FROM`.
 El frontend debe ejecutarse sin `VITE_USE_MOCKS=true`; en modo simulado no se envía correo.
@@ -132,19 +132,32 @@ una minúscula y un número.
   `400 INVALID_OR_EXPIRED_RESET_TOKEN` para un enlace inválido, usado o expirado.
   Ambos endpoints pueden responder `429` por límite de solicitudes.
 
+Un restablecimiento exitoso invalida todos los JWT emitidos anteriormente para
+ese usuario: las rutas privadas responden `401 INVALID_TOKEN` con esos tokens.
+Los intentos fallidos no invalidan sesiones legítimas. El usuario puede iniciar
+sesión con la nueva contraseña y el token emitido después funciona normalmente.
+Las sesiones de otros usuarios no resultan afectadas.
+
+**Comportamiento esperado para Frontend:** ante cualquier respuesta `401`,
+descartar el token almacenado y redirigir a Login. El interceptor de
+`web/src/lib/api.ts` ya aplica este comportamiento.
+
 ### Autenticación de rutas privadas
 Las rutas privadas requieren el encabezado:
 ```http
 Authorization: Bearer <token>
 ```
-El token debe estar firmado con `JWT_SECRET`, no estar expirado e incluir el identificador del usuario en el claim `sub`.
+El token debe estar firmado con `JWT_SECRET`, no estar expirado, incluir el
+identificador del usuario en el claim `sub` y corresponder a la versión de
+sesión vigente del usuario. Los tokens emitidos antes de un restablecimiento
+exitoso de contraseña dejan de ser válidos.
 
 **Errores (`401`):**
 | Caso | `code` | `message` |
 |---|---|---|
 | Falta el header | `AUTH_TOKEN_REQUIRED` | `Token de autenticación requerido` |
 | Formato distinto a Bearer | `INVALID_AUTH_FORMAT` | `Formato de autenticación inválido. Use Bearer <token>` |
-| Firma inválida, token expirado o sin `sub` | `INVALID_TOKEN` | `Token inválido o expirado` |
+| Firma inválida, token expirado, sin `sub`/versión o sesión invalidada | `INVALID_TOKEN` | `Token inválido o expirado` |
 
 ```json
 {
