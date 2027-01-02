@@ -217,6 +217,36 @@ npx prisma generate
 npx prisma studio
 ```
 
+### Ejecutar el seed de desarrollo
+
+El seed genera usuarios, mascotas, antecedentes de salud, registros médicos, planes nutricionales, profesionales y turnos de ejemplo para desarrollo, QA y demostraciones.
+
+Requisitos:
+
+- Tener las migraciones aplicadas en la base de datos de destino.
+- Ejecutar únicamente con `NODE_ENV=development` o `NODE_ENV=test`.
+- Verificar que `DIRECT_URL`/`DATABASE_URL` apunten a la base local o de desarrollo autorizada.
+
+Comando desde `api/`:
+
+```bash
+npx prisma db seed
+```
+
+El script se niega a ejecutarse si `NODE_ENV` es `production` o distinto de `development`/`test`.
+
+#### Usuarios demo
+
+Todos usan la contraseña de prueba `DemoPass123` (solo para entornos autorizados):
+
+| Email                    | Nombre      | Mascotas   |
+| ------------------------ | ----------- | ---------- |
+| `ana.demo@example.com`   | Ana Torres  | Luna, Milo |
+| `bruno.demo@example.com` | Bruno Gómez | Rocky      |
+| `carla.demo@example.com` | Carla Díaz  | Nala       |
+
+El seed usa IDs determinísticos y `upsert`: repetir la ejecución no duplica registros y solo crea o actualiza los registros propios del seed. No elimina datos ni modifica usuarios, mascotas u otros recursos ajenos al conjunto seed. Si un email reservado o un ID del seed ya pertenece a otro recurso, la ejecución se aborta con un error.
+
 **Importante:** ejecutar los comandos de Prisma con las variables del entorno correspondiente. Antes de crear o aplicar migraciones, verificar qué base de datos está seleccionada.
 
 ---
