@@ -148,7 +148,6 @@ export const env = {
   rateLimitForgotMax,
   rateLimitResetMax,
 
-  smtpUser: process.env.SMTP_USER,
   googleClientId: process.env.GOOGLE_CLIENT_ID,
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
   googleRefreshToken: process.env.GOOGLE_REFRESH_TOKEN,
